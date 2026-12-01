@@ -463,4 +463,109 @@ final class FeedbackTest extends TestCase
             @rmdir($dir);
         }
     }
+
+    // ── Remontée vers le hub Arrimage ──────────────────────────────────────
+
+    /** Active la remontée avec un faux hub ; renvoie la liste des envois reçus (par référence). */
+    private function fakeHub(array &$received, int $status = 200): void
+    {
+        feedback_arrimage_settings_save(['enabled' => true, 'hub_url' => 'http://hub.test/api/v1/feedback', 'api_key' => 'arr_test_0123456789abcdef']);
+        $GLOBALS['feedback_arrimage_transport'] = static function (array $payload, array $settings) use (&$received, &$status): array {
+            $received[] = $payload;
+            return [$status, '{"ok":' . ($status === 200 ? 'true' : 'false') . '}'];
+        };
+    }
+
+    public function testArrimageIsSilentWithoutKey(): void
+    {
+        $calls = 0;
+        $GLOBALS['feedback_arrimage_transport'] = static function () use (&$calls): array { $calls++; return [200, '']; };
+        $this->add('Un retour sans hub configuré, rien ne part.');
+        unset($GLOBALS['feedback_arrimage_transport']);
+        self::assertSame(0, $calls);
+        self::assertSame(0, feedback_arrimage_status()['queued']);
+    }
+
+    public function testArrimageReceivesCreatedThenUpdatedWithoutInternalNotes(): void
+    {
+        $received = [];
+        $this->fakeHub($received);
+        $f = $this->add('Le panier se vide quand on change de page.', 'bug', ['severity' => 'blocker', 'url' => 'https://brocs.test/demo/panier.php']);
+        feedback_note_add($f['id'], 'Note interne confidentielle', 'Équipe');
+        feedback_update($f['id'], ['status' => 'in_progress'], 'Équipe');
+        unset($GLOBALS['feedback_arrimage_transport']);
+
+        self::assertCount(2, $received, 'Une note interne ne déclenche pas d’envoi.');
+        [$created, $updated] = $received;
+        self::assertSame('created', $created['event']);
+        self::assertSame($f['id'], $created['external_id']);
+        self::assertSame('bug', $created['type']);
+        self::assertSame('blocker', $created['severity']);
+        self::assertSame('high', $created['priority']);
+        self::assertSame('https://brocs.test/demo/panier.php', $created['page']);
+        self::assertSame(['name' => 'Testeur Démo', 'email' => 'testeur@example.test'], $created['author']);
+        self::assertSame('demo', $created['context']['boutique']);
+        self::assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/', $created['at']);
+        self::assertSame('updated', $updated['event']);
+        self::assertSame('in_progress', $updated['status']);
+        self::assertStringNotContainsString('confidentielle', json_encode($received));
+        self::assertSame(0, feedback_arrimage_status()['queued']);
+    }
+
+    public function testArrimageKeepsQueueWhenHubIsDownThenFlushes(): void
+    {
+        $received = [];
+        $this->fakeHub($received, 0);
+        $f = $this->add('Le hub est injoignable pendant ce retour.');
+        self::assertSame(1, feedback_arrimage_status()['queued']);
+
+        $GLOBALS['feedback_arrimage_transport'] = static function (array $payload) use (&$received): array { $received[] = $payload; return [200, '{"ok":true}']; };
+        self::assertSame(0, feedback_arrimage_flush()['sent'], 'Le délai avant nouvelle tentative est respecté.');
+        $counts = feedback_arrimage_flush(50, true);
+        unset($GLOBALS['feedback_arrimage_transport']);
+        self::assertSame(1, $counts['sent']);
+        self::assertSame($f['id'], end($received)['external_id']);
+        self::assertSame(0, feedback_arrimage_status()['queued']);
+    }
+
+    public function testArrimageRefusalIsSetAsideAndCanBeRetried(): void
+    {
+        $received = [];
+        $this->fakeHub($received, 401);
+        $this->add('La clé du hub est mauvaise pour ce retour.');
+        $state = feedback_arrimage_status();
+        self::assertSame(0, $state['queued']);
+        self::assertSame(1, $state['failed']);
+        self::assertStringStartsWith('401', $state['last_error']);
+
+        self::assertSame(1, feedback_arrimage_retry_failed());
+        $GLOBALS['feedback_arrimage_transport'] = static fn (): array => [200, '{"ok":true}'];
+        self::assertSame(1, feedback_arrimage_flush(50, true)['sent']);
+        unset($GLOBALS['feedback_arrimage_transport']);
+        self::assertSame(['queued' => 0, 'failed' => 0], array_slice(feedback_arrimage_status(), 0, 2));
+    }
+
+    public function testArrimageSettingsKeepKeyAndRejectBadValues(): void
+    {
+        feedback_arrimage_settings_save(['enabled' => true, 'hub_url' => '', 'api_key' => 'arr_test_0123456789abcdef']);
+        $kept = feedback_arrimage_settings_save(['enabled' => true, 'hub_url' => 'http://arrimage.com.test/api/v1/feedback', 'api_key' => '']);
+        self::assertSame('arr_test_0123456789abcdef', $kept['api_key'], 'Un champ clé vide garde la clé enregistrée.');
+        self::assertSame('http://arrimage.com.test/api/v1/feedback', $kept['hub_url']);
+        self::assertSame('', feedback_arrimage_settings_save(['enabled' => true, 'forget_key' => true])['api_key']);
+        $this->expectException(InvalidArgumentException::class);
+        feedback_arrimage_settings_save(['hub_url' => 'javascript:alert(1)']);
+    }
+
+    public function testArrimageBackfillQueuesExistingRecordsOldestFirst(): void
+    {
+        $a = $this->add('Premier retour reçu avant la connexion au hub.');
+        $b = $this->add('Second retour reçu avant la connexion au hub.', 'idea');
+        $received = [];
+        $this->fakeHub($received);
+        self::assertSame(2, feedback_arrimage_backfill());
+        feedback_arrimage_flush(50, true);
+        unset($GLOBALS['feedback_arrimage_transport']);
+        $ids = array_column(array_filter($received, static fn ($p): bool => $p['event'] === 'created'), 'external_id');
+        self::assertEqualsCanonicalizing([$a['id'], $b['id']], $ids);
+    }
 }
