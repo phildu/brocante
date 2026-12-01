@@ -73,6 +73,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             portail_flash($sent > 0
                 ? $sent . ' relance(s) envoyée(s).'
                 : "Aucune relance envoyée : les testeurs ont répondu récemment, la relance est déjà partie, ou leur adresse e-mail manque.", $sent > 0 ? 'ok' : 'error');
+        } elseif ($action === 'arrimage') {
+            $wasActive = feedback_arrimage_active();
+            $saved = feedback_arrimage_settings_save([
+                'enabled' => !empty($_POST['arrimage_enabled']),
+                'hub_url' => (string) ($_POST['arrimage_url'] ?? ''),
+                'api_key' => (string) ($_POST['arrimage_key'] ?? ''),
+                'forget_key' => !empty($_POST['arrimage_forget']),
+            ]);
+            $queued = !$wasActive && feedback_arrimage_active($saved) && !empty($_POST['arrimage_backfill']) ? feedback_arrimage_backfill() : 0;
+            $sent = feedback_arrimage_flush(200, true);
+            portail_flash('Remontée vers Arrimage enregistrée.'
+                . ($queued > 0 ? ' ' . $queued . ' retour(s) existant(s) mis en file.' : '')
+                . ($sent['sent'] > 0 ? ' ' . $sent['sent'] . ' envoi(s) parti(s).' : '')
+                . ($sent['failed'] + $sent['retry'] > 0 ? ' Certains envois ont échoué : voir l’état ci-dessous.' : ''),
+                $sent['failed'] + $sent['retry'] > 0 ? 'error' : 'ok');
+        } elseif ($action === 'arrimage_flush') {
+            $retried = feedback_arrimage_retry_failed();
+            $sent = feedback_arrimage_flush(200, true);
+            portail_flash($sent['sent'] . ' envoi(s) parti(s)' . ($retried > 0 ? ', dont ' . $retried . ' envoi(s) refusé(s) remis en file' : '')
+                . ($sent['failed'] + $sent['retry'] > 0 ? '. Échecs : ' . ($sent['failed'] + $sent['retry']) . ' (voir l’état).' : '.'),
+                $sent['failed'] + $sent['retry'] > 0 ? 'error' : 'ok');
         } else {
             portail_flash('Action inconnue.', 'error');
         }
@@ -87,6 +108,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $settings = feedback_settings_load();
+$arrimage = feedback_arrimage_settings();
+$arrimageState = feedback_arrimage_status();
 $all = feedback_all();
 $list = feedback_filter_list($all, $filters);
 $stats = feedback_stats($all, $settings);
@@ -340,6 +363,43 @@ if (function_exists('saas_config')) {
         </fieldset>
         <p class="muted" style="margin:0;font-size:.8rem;">Les boutiques sans adresse e-mail ne peuvent pas recevoir de relance ni de réponse : renseignez l’identifiant de connexion de la boutique avec une adresse, ou répondez depuis la fiche du retour en saisissant l’adresse.</p>
         <div><button class="btn btn-primary" type="submit">Enregistrer le programme</button></div>
+      </form>
+    </details>
+
+    <details class="ocard fb-program"<?= $arrimageState['failed'] > 0 ? ' open' : '' ?>>
+      <summary style="cursor:pointer;display:flex;align-items:center;gap:10px;flex-wrap:wrap;list-style:none;">
+        <h2 style="margin:0;">Remontée vers Arrimage</h2>
+        <span class="fb-chip"<?= feedback_arrimage_active($arrimage) ? ' data-tone="ok"' : '' ?>><?= feedback_arrimage_active($arrimage) ? 'active' : ($arrimage['api_key'] === '' ? 'aucune clé' : 'coupée') ?></span>
+        <?php if ($arrimageState['queued'] > 0): ?><span class="fb-chip" data-tone="doing"><?= (int) $arrimageState['queued'] ?> en attente</span><?php endif; ?>
+        <?php if ($arrimageState['failed'] > 0): ?><span class="fb-chip" data-tone="error"><?= (int) $arrimageState['failed'] ?> refusé(s)</span><?php endif; ?>
+        <span class="muted" style="font-size:.78rem;margin-left:auto;">copie de chaque retour vers le hub arrimage.com (tous projets)</span>
+      </summary>
+      <form method="post" style="display:grid;gap:12px;">
+        <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="arrimage"><input type="hidden" name="back" value="<?= e($backQuery) ?>">
+        <label class="fb-toggle"><input type="checkbox" name="arrimage_enabled" value="1"<?= $arrimage['enabled'] ? ' checked' : '' ?>><span><strong>Envoyer les retours au hub Arrimage</strong><br><span class="muted">Chaque nouveau retour, changement de statut ou réponse au testeur part vers le hub. Les notes internes restent ici.</span></span></label>
+        <div class="fb-row2">
+          <label>Adresse de l’API du hub
+            <input type="url" name="arrimage_url" value="<?= e($arrimage['hub_url']) ?>" placeholder="<?= e(FEEDBACK_ARRIMAGE_DEFAULT_URL) ?>">
+          </label>
+          <label>Clé du projet <?= $arrimage['api_key'] !== '' ? '(enregistrée : …' . e(substr($arrimage['api_key'], -4)) . ' — laisser vide pour la garder)' : '(admin du hub → Projets)' ?>
+            <input type="password" name="arrimage_key" value="" autocomplete="off" placeholder="arr_…">
+          </label>
+        </div>
+        <?php if (!feedback_arrimage_active($arrimage)): ?>
+          <label><input type="checkbox" name="arrimage_backfill" value="1" checked> À l’activation, envoyer aussi les <?= count($all) ?> retour(s) déjà reçus</label>
+        <?php endif; ?>
+        <?php if ($arrimage['api_key'] !== ''): ?>
+          <label><input type="checkbox" name="arrimage_forget" value="1"> Oublier la clé enregistrée</label>
+        <?php endif; ?>
+        <?php if ($arrimageState['last_error'] !== ''): ?>
+          <p class="muted" style="margin:0;font-size:.8rem;">Dernière erreur du hub : <?= e($arrimageState['last_error']) ?></p>
+        <?php endif; ?>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary" type="submit">Enregistrer</button>
+          <?php if ($arrimageState['queued'] + $arrimageState['failed'] > 0): ?>
+            <button class="btn" type="submit" name="action" value="arrimage_flush">Renvoyer maintenant</button>
+          <?php endif; ?>
+        </div>
       </form>
     </details>
 

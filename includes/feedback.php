@@ -46,6 +46,9 @@ const FEEDBACK_MAX_RECORDS = 5000;
 const FEEDBACK_HOURLY_LIMIT = 10;
 const FEEDBACK_CUSTOMER_HOURLY_LIMIT = 5;
 
+// Remontée vers le hub Arrimage (arrimage.com) : inactive tant qu'aucune clé n'est réglée.
+require_once __DIR__ . '/feedback-arrimage.php';
+
 function feedback_data_dir(): string
 {
     return defined('FEEDBACK_DATA_DIR')
@@ -749,6 +752,7 @@ function feedback_add(array $in, ?int $accountId = null, string $accountName = '
         return feedback_record_normalize($duplicate);
     }
     feedback_notify_new($created);
+    feedback_arrimage_push($created, 'created');
     return feedback_record_normalize($created);
 }
 
@@ -778,6 +782,7 @@ function feedback_update(string $id, array $changes, string $by = ''): array
         }
         throw new InvalidArgumentException('Retour introuvable.');
     });
+    feedback_arrimage_push($updated, 'updated');
     return feedback_record_normalize($updated);
 }
 
@@ -842,6 +847,7 @@ function feedback_reply(string $id, string $text, string $by = '', string $to = 
         }
         throw new InvalidArgumentException('Retour introuvable.');
     });
+    feedback_arrimage_push($updated, 'updated');
     return feedback_record_normalize($updated);
 }
 
