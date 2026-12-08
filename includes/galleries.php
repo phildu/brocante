@@ -702,7 +702,7 @@ function catalogue_remote(string $url): ?array
     if (is_array($data) && isset($data['shop'], $data['products']) && is_array($data['products'])) {
         return $data;
     }
-    // Site déjà en ligne hors Brocs (Shopify, WooCommerce, PrestaShop…) : lecture par connecteur.
+    // Site déjà en ligne hors bricbrok (Shopify, WooCommerce, PrestaShop…) : lecture par connecteur.
     require_once __DIR__ . '/shop-connectors.php';
     $linked = connector_catalogue($url);
     if ($linked) return $linked;

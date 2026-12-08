@@ -75,7 +75,7 @@ http_response_code($error ? 400 : 200);
 <main class="login-card">
   <div class="login-brand">
     <span class="mark" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg></span>
-    <div><b>brocs</b><small>Espace galerie</small></div>
+    <div><b>bricbrok</b><small>Espace galerie</small></div>
   </div>
 <?php if ($resetMode && !$linkOk && !$error): ?>
   <h1>Lien non valable</h1>

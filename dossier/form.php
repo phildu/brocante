@@ -115,7 +115,7 @@ function ddoc_render_form(array $p, array $errors, array $warnings): void
 {
     ?>
     <form class="form-card dossier-form" method="post" action="/dossier/generer.php" id="dossier-form">
-      <input type="hidden" name="brand" value="<?= ddoc_e($p['brand'] ?? 'Brocs') ?>">
+      <input type="hidden" name="brand" value="<?= ddoc_e($p['brand'] ?? 'bricbrok') ?>">
       <?php if ($errors): ?>
         <div class="notice error"><?= ddoc_e($errors['form'] ?? "Le dossier n'a pas pu être généré : corrigez les champs signalés, puis relancez la préparation.") ?></div>
       <?php endif; ?>

@@ -99,7 +99,7 @@ fv_layout_start('Tournées & terrain', [
   <div class="fv-print-only fv-route-print-head">
     <div>
       <span class="fv-eyebrow">Feuille de tournée</span>
-      <h1><?= e(fv_setting('marque_nom', 'Brocs')) ?> — <?= e($filters['ville'] !== '' ? $filters['ville'] : 'tournée du jour') ?></h1>
+      <h1><?= e(fv_setting('marque_nom', 'bricbrok')) ?> — <?= e($filters['ville'] !== '' ? $filters['ville'] : 'tournée du jour') ?></h1>
       <p><?= e(date('d/m/Y')) ?> · <?= count($selected) ?> arrêt<?= count($selected) > 1 ? 's' : '' ?><?= $member ? ' · ' . e($member['name']) : '' ?></p>
     </div>
   </div>

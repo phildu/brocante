@@ -224,7 +224,7 @@ function fv_ia_prompt(array $prospect, bool $hasAudio): string
         ? "Tu reçois l'enregistrement d'un appel de prospection téléphonique."
         : "Tu reçois le verbatim d'un appel de prospection téléphonique.";
 
-    return $source . " Tu travailles pour l'espace des forces de vente de Brocs, plateforme de boutiques en ligne "
+    return $source . " Tu travailles pour l'espace des forces de vente de bricbrok, plateforme de boutiques en ligne "
         . "pour brocanteurs, galeries et marchés.\n\n"
         . "Fiche du prospect : « " . $business . " »" . ($city !== '' ? ', ' . $city : '') . ($kind !== '' ? ' (' . $kind . ')' : '') . ".\n\n"
         . "Transcris fidèlement ce qui est dit, en français, sans corriger le sens et sans rien inventer. "

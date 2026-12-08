@@ -60,7 +60,7 @@ if ($admin = ga_current()) {
 http_response_code($error ? 401 : 200);
 
 // Habillage : nom, logo et couleur d'accent de la galerie visée (couleur du bouton lisible : texte clair ou foncé selon la luminosité).
-$brandName = $target ? (string) $target['name'] : 'brocs';
+$brandName = $target ? (string) $target['name'] : 'bricbrok';
 $brandLogo = $target ? trim((string) ($target['style']['logo'] ?? '')) : '';
 $accent = $target ? (string) $target['accent'] : '';
 $accentInk = '';

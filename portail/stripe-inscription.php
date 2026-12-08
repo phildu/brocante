@@ -27,7 +27,7 @@ if ($key !== null) {
 if ($key === null) {
     $status = 404;
     $title = 'Lien d’inscription invalide';
-    $text = 'Ce lien n’est plus valable. Demandez un nouveau lien à votre contact Brocs.';
+    $text = 'Ce lien n’est plus valable. Demandez un nouveau lien à votre contact bricbrok.';
 } elseif (cm_connect_ready($key)) {
     $ready = true;
     $title = 'Votre compte de paiement est déjà validé';
@@ -48,7 +48,7 @@ if ($key === null) {
     }
     $status = 502;
     $title = 'Inscription momentanément indisponible';
-    $text = 'Réessayez dans quelques instants ou prévenez votre contact Brocs.';
+    $text = 'Réessayez dans quelques instants ou prévenez votre contact bricbrok.';
 }
 
 http_response_code($status);
@@ -58,7 +58,7 @@ http_response_code($status);
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title><?= e($title) ?> — Brocs</title>
+<title><?= e($title) ?> — bricbrok</title>
 <link href="/assets/fonts.css" rel="stylesheet">
 <link rel="stylesheet" href="/portail/portail.css">
 <link rel="stylesheet" href="/portail/admin.css?v=2">
@@ -68,7 +68,7 @@ http_response_code($status);
 <main class="login-card">
   <div class="login-brand">
     <span class="mark" aria-hidden="true">B</span>
-    <div><b>brocs</b><small>Paiements en ligne</small></div>
+    <div><b>bricbrok</b><small>Paiements en ligne</small></div>
   </div>
   <h1><?= e($title) ?></h1>
   <?php if ($name !== ''): ?><p class="hint"><?= e($name) ?></p><?php endif; ?>

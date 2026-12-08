@@ -157,7 +157,7 @@ fv_layout_start('Appels', [
     <section class="fv-card">
       <div class="fv-card-head"><div><h2>Script d’appel</h2><p>Trois phrases, puis des questions. Adaptez, ne récitez pas.</p></div></div>
       <div class="fv-card-body fv-script">
-        <details open><summary>1 · Ouvrir</summary><p>« Bonjour, je suis <?= e($member ? $member['name'] : 'de la part de ' . fv_setting('marque_nom', 'Brocs')) ?>. Je vous appelle au sujet des commerces de <?= e($focus['city'] !== '' ? $focus['city'] : 'votre quartier') ?> : avez-vous deux minutes ? »</p></details>
+        <details open><summary>1 · Ouvrir</summary><p>« Bonjour, je suis <?= e($member ? $member['name'] : 'de la part de ' . fv_setting('marque_nom', 'bricbrok')) ?>. Je vous appelle au sujet des commerces de <?= e($focus['city'] !== '' ? $focus['city'] : 'votre quartier') ?> : avez-vous deux minutes ? »</p></details>
         <details><summary>2 · Le constat</summary><p>« Beaucoup de boutiques perdent des ventes parce qu’elles ne sont pas trouvables en ligne, ou dépendent d’une place de marché qui prend une commission. »</p></details>
         <details><summary>3 · La proposition</summary><p><?= e(fv_setting('offre_pitch', 'Votre boutique en ligne prête en 48 h, sans commission sur vos ventes.')) ?></p><p><?= e(fv_setting('offre_prix', '')) ?></p></details>
         <details><summary>4 · Qualifier</summary><p>« Aujourd’hui, comment vos clients vous trouvent-ils ? Vendez-vous déjà en ligne ? Qui s’occuperait de la boutique au quotidien ? »</p></details>

@@ -6,7 +6,7 @@ lp_render([
     'type' => 'marche-de-noel',
     'path' => '/marche-de-noel/',
     'accent' => '#a3333d',
-    'title' => 'Marché de Noël : chalets, plan et réservations — Brocs',
+    'title' => 'Marché de Noël : chalets, plan et réservations — bricbrok',
     'description' => "Marché de Noël sans cahier : les exposants réservent leur chalet en ligne, vous validez. Plan des allées, tarifs par zone et page publique éphémère.",
     'eyebrow' => 'Organisateurs de marché de Noël',
     'h1' => 'Un marché de Noël qui se réserve en ligne, pas au téléphone.',
@@ -58,9 +58,9 @@ lp_render([
     ],
     'roi_text' => "Les recettes de chalets restent les vôtres : la plateforme n'encaisse rien sur les places et ne prend aucune commission. Elle remplace le carnet, le plan au feutre et la liste de diffusion.",
 
-    'live_title' => 'Des marchés de Noël déjà préparés avec Brocs',
+    'live_title' => 'Des marchés de Noël déjà préparés avec bricbrok',
     'faq' => [
-        ["Est-ce que la plateforme prend une commission sur les chalets ?", "Non. Vous fixez le prix de vos chalets et vous encaissez comme aujourd'hui (espèces, chèque, régie ou votre propre moyen de paiement). Brocs facture uniquement l'abonnement de l'offre choisie."],
+        ["Est-ce que la plateforme prend une commission sur les chalets ?", "Non. Vous fixez le prix de vos chalets et vous encaissez comme aujourd'hui (espèces, chèque, régie ou votre propre moyen de paiement). bricbrok facture uniquement l'abonnement de l'offre choisie."],
         ["Combien de chalets peut-on accueillir ?", "L'offre Essentiel couvre 35 exposants, l'offre Pro 120. Au-delà, le plafond se règle : écrivez-nous avant l'événement, pas la veille."],
         ["Le marché dure deux week-ends : peut-on facturer par durée ?", "Oui. Les tarifs sont les vôtres et peuvent dépendre de la zone comme de la durée. Les réservations restent regroupées sur une seule page."],
         ["Nos exposants ne sont pas à l'aise avec l'informatique", "Vous pouvez réserver une place à leur nom : le plan est le même, la saisie prend une minute. La page publique reste consultable sans compte, sur téléphone."],

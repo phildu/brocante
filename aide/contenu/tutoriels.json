@@ -325,7 +325,7 @@
         },
         {
           "titre": "Encaisser en mode réel",
-          "texte": "Basculez le mode actif en réel. Les nouvelles commandes sont encaissées réellement ; les commandes en attente d'un mode restent vérifiables après la bascule. Le client paie sur la page sécurisée du prestataire, jamais sur le serveur Brocs.",
+          "texte": "Basculez le mode actif en réel. Les nouvelles commandes sont encaissées réellement ; les commandes en attente d'un mode restent vérifiables après la bascule. Le client paie sur la page sécurisée du prestataire, jamais sur le serveur bricbrok.",
           "a_voir": "Le bandeau « Mode réel » et les commandes qui arrivent avec leur moyen de paiement.",
           "lien": null
         },

@@ -302,7 +302,7 @@ footer{margin-top:26px;color:var(--muted);font-size:11.5px;text-align:center}
 <div class="page">
 <header class="top">
   <div>
-    <p class="eyebrow">Brocs · Prospection</p>
+    <p class="eyebrow">bricbrok · Prospection</p>
     <h1>Qualité des sites et réseaux sociaux</h1>
     <p class="sub">Classement des prospects par priorité d'appel. Un commerce joignable dont la présence en ligne est faible passe avant un commerce déjà bien équipé.</p>
   </div>

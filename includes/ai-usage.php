@@ -476,7 +476,7 @@ function ai_send_balance_alert(string $alertType, string $subject, string $messa
     }
 
     $siteName = tenant('name') ?: 'Boutique';
-    $fullBody = $message . "\n\n---\nNotification automatique générée par la plateforme Brocs pour : $siteName\nDate : " . date('d/m/Y H:i:s') . "\n";
+    $fullBody = $message . "\n\n---\nNotification automatique générée par la plateforme bricbrok pour : $siteName\nDate : " . date('d/m/Y H:i:s') . "\n";
 
     require_once __DIR__ . '/saas.php';
     $sent = false;

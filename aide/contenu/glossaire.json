@@ -17,7 +17,7 @@
     },
     {
       "terme": "Vendeur",
-      "definition": "La personne ou l'entreprise qui tient une boutique sur Brocs. Elle publie ses pièces, fixe ses prix et prépare ses commandes depuis l'administration de sa boutique.",
+      "definition": "La personne ou l'entreprise qui tient une boutique sur bricbrok. Elle publie ses pièces, fixe ses prix et prépare ses commandes depuis l'administration de sa boutique.",
       "exemple": "Un brocanteur publie une commode depuis le Studio et reçoit la commande dans son administration.",
       "voir": ["Boutique", "Studio"]
     },
@@ -89,7 +89,7 @@
     },
     {
       "terme": "Dossier de subvention",
-      "definition": "Un ensemble de documents préremplis pour demander une aide publique : lettre d'accompagnement, note de cadrage, budget, calendrier et pièces à joindre. Le générateur Brocs ne remplace pas le dépôt officiel auprès du financeur.",
+      "definition": "Un ensemble de documents préremplis pour demander une aide publique : lettre d'accompagnement, note de cadrage, budget, calendrier et pièces à joindre. Le générateur bricbrok ne remplace pas le dépôt officiel auprès du financeur.",
       "exemple": "Une association de commerçants prépare son dossier sur /dossier/, télécharge le ZIP et le dépose auprès de sa commune.",
       "voir": ["Registre de police", "Quartier marchand"]
     },

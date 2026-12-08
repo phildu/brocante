@@ -131,7 +131,7 @@
     box.appendChild(el('p', 'aide-msg-who', 'Assistant'));
     var trimmed = question.trim();
     if (!trimmed) {
-      box.appendChild(el('p', null, 'Posez une question sur Brocs : plan, emplacement, paiement, Studio, registre…'));
+      box.appendChild(el('p', null, 'Posez une question sur bricbrok : plan, emplacement, paiement, Studio, registre…'));
       log.appendChild(box);
       return;
     }

@@ -7,7 +7,7 @@
     {
       "id": "vendeur-ouvrir-boutique",
       "role": "vendeur",
-      "question": "Comment ouvrir ma boutique sur Brocs ?",
+      "question": "Comment ouvrir ma boutique sur bricbrok ?",
       "reponse": "Ouvrez /inscription/ et choisissez « Je veux vendre en ligne ». Indiquez où vous vendez (chez vous, dans une galerie, sur un marché ou un vide-grenier), remplissez votre identité et votre design, puis choisissez une offre. Vos accès arrivent par e-mail ; l'administration de la boutique se trouve ensuite sur /admin/.",
       "mots_cles": ["ouvrir", "créer", "boutique", "inscription", "compte", "vendeur", "offre", "essai"],
       "liens": [
@@ -203,7 +203,7 @@
       "id": "visiteur-paiement",
       "role": "visiteur",
       "question": "Quels moyens de paiement puis-je utiliser ?",
-      "reponse": "Cela dépend de la boutique : carte bancaire via Stripe ou Monetico, Wero (via Stripe), PayPal, Revolut, SumUp, ou virement SEPA. Vous êtes redirigé vers la page sécurisée du prestataire choisi ; Brocs ne stocke aucune donnée bancaire. Pour un virement SEPA, la commande est réservée et le vendeur confirme la réception du virement.",
+      "reponse": "Cela dépend de la boutique : carte bancaire via Stripe ou Monetico, Wero (via Stripe), PayPal, Revolut, SumUp, ou virement SEPA. Vous êtes redirigé vers la page sécurisée du prestataire choisi ; bricbrok ne stocke aucune donnée bancaire. Pour un virement SEPA, la commande est réservée et le vendeur confirme la réception du virement.",
       "mots_cles": ["paiement", "carte", "stripe", "paypal", "revolut", "sumup", "wero", "sepa", "virement", "sécurisé"],
       "liens": [
         {"libelle": "Passer à la caisse", "url": "/checkout.php"}
@@ -262,7 +262,7 @@
     {
       "id": "commune-organiser",
       "role": "commune",
-      "question": "Une commune peut-elle organiser un vide-grenier ou un marché sur Brocs ?",
+      "question": "Une commune peut-elle organiser un vide-grenier ou un marché sur bricbrok ?",
       "reponse": "Oui. Créez une galerie du type vide-grenier ou marché aux puces depuis /galerie/creer.php, dessinez le plan, ouvrez les demandes d'emplacement et publiez la page de l'événement. La commune garde la maîtrise de l'autorisation d'occupation du domaine public et des démarches qui lui incombent.",
       "mots_cles": ["commune", "organiser", "vide-grenier", "marché", "domaine public", "mairie", "événement"],
       "liens": [
@@ -274,7 +274,7 @@
       "id": "commune-autorisation",
       "role": "commune",
       "question": "La plateforme remplace-t-elle l'autorisation en mairie ?",
-      "reponse": "Non. Brocs gère le plan, les demandes d'emplacement, la page publique et le registre, mais les démarches administratives restent celles de la commune ou de l'organisateur : autorisation d'occupation du domaine public, déclaration éventuelle et assurance. Le registre de police se dépose en mairie dans les 8 jours.",
+      "reponse": "Non. bricbrok gère le plan, les demandes d'emplacement, la page publique et le registre, mais les démarches administratives restent celles de la commune ou de l'organisateur : autorisation d'occupation du domaine public, déclaration éventuelle et assurance. Le registre de police se dépose en mairie dans les 8 jours.",
       "mots_cles": ["autorisation", "mairie", "domaine public", "déclaration", "assurance", "commune", "registre"],
       "liens": [
         {"libelle": "Questions des communes", "url": "/vide-greniers/"},
@@ -366,7 +366,7 @@
     {
       "id": "tous-mobile",
       "role": "tous",
-      "question": "Brocs fonctionne-t-il sur téléphone ?",
+      "question": "bricbrok fonctionne-t-il sur téléphone ?",
       "reponse": "Oui : les pages publiques, le panier, le compte et les administrations sont utilisables sur téléphone. Les boutiques et l'espace visiteur peuvent s'installer sur l'écran d'accueil, et le Studio est conçu d'abord pour le téléphone. La caméra du Studio exige une adresse sécurisée (https).",
       "mots_cles": ["téléphone", "mobile", "responsive", "application", "pwa", "studio", "tablette"],
       "liens": [

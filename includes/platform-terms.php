@@ -14,7 +14,7 @@ function platform_terms_version(): string
 
 function platform_terms_identity(): array
 {
-    $cfg = function_exists('saas_config') ? saas_config() : ['name' => 'Brocs', 'contact' => ''];
+    $cfg = function_exists('saas_config') ? saas_config() : ['name' => 'bricbrok', 'contact' => ''];
     $dir = (function_exists('saas_data_dir') ? saas_data_dir() : dirname(__DIR__) . '/data') . '/saas';
     $saved = is_file($dir . '/identite.json') ? (json_decode((string) @file_get_contents($dir . '/identite.json'), true) ?: []) : [];
     $str = static fn (string $key, int $max): string => mb_substr(trim((string) ($saved[$key] ?? '')), 0, $max);
@@ -22,7 +22,7 @@ function platform_terms_identity(): array
     $registered = strlen($siret) === 14;
     $mediatorUrl = $str('mediator_url', 200);
     return [
-        'name' => (string) ($cfg['name'] ?: 'Brocs'),
+        'name' => (string) ($cfg['name'] ?: 'bricbrok'),
         'registered' => $registered,
         'editor' => $str('editor', 120) ?: ($registered ? '[Raison sociale à compléter]' : ''),
         'siret' => $registered ? substr($siret, 0, 3) . ' ' . substr($siret, 3, 3) . ' ' . substr($siret, 6, 3) . ' ' . substr($siret, 9, 5) : '',

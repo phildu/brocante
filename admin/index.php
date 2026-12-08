@@ -518,7 +518,7 @@ $visitTitle = shop_presence_mode() === 'online' ? 'La boutique' : "Visiter l'ate
         </div>
 
         <h3 style="margin-top:24px;">Revolut Merchant</h3>
-        <p class="hint">Compte Revolut Business avec l’option « Merchant » activée. La clé API se crée dans le tableau de bord Revolut (Merchant → API). Revolut encaisse sur le compte du commerçant : comme pour Monetico et PayPal, la commission Brocs reste facturée séparément, sans éclatement automatique.</p>
+        <p class="hint">Compte Revolut Business avec l’option « Merchant » activée. La clé API se crée dans le tableau de bord Revolut (Merchant → API). Revolut encaisse sur le compte du commerçant : comme pour Monetico et PayPal, la commission bricbrok reste facturée séparément, sans éclatement automatique.</p>
         <div class="field-row-2">
           <div class="field">
             <label>Clé API secrète</label>

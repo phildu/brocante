@@ -675,7 +675,7 @@ function rc_mail(string $to, string $subject, string $body): bool
         @file_put_contents(PORTAIL_ROOT . '/data/mail-outbox.log', '[' . date('c') . "] À : $to\nObjet : $subject\n$body\n----\n", FILE_APPEND | LOCK_EX);
     }
     $from = 'noreply@' . (!$local ? preg_replace('/^[^.]+\.(?=[^.]+\.[^.]+$)/', '', $host) : 'localhost.localdomain');
-    $headers = "From: Brocs recrutement <$from>\r\nContent-Type: text/plain; charset=UTF-8\r\nMIME-Version: 1.0";
+    $headers = "From: bricbrok recrutement <$from>\r\nContent-Type: text/plain; charset=UTF-8\r\nMIME-Version: 1.0";
     return function_exists('mail') && @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, $headers);
 }
 

@@ -68,7 +68,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 portail_flash("Aucun fournisseur complet dans les réglages du portail : enregistrez d'abord les identifiants.", 'error');
                 break;
             }
-            $body = 'Brocs : test SMS du portail.';
+            $body = 'bricbrok : test SMS du portail.';
             if ($provider === 'ovh') {
                 $answer = '';
                 $ok = sms_send_ovh($to, $body, sms_ovh_config(SMS_SOURCE_SHARED), $answer);

@@ -21,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     sleep(1);
     $error = 'Adresse ou code d’accès incorrect. Vérifiez le code remis par la direction.';
 }
-$brand = fv_setting('marque_nom', 'Brocs');
+$brand = fv_setting('marque_nom', 'bricbrok');
 ?><!DOCTYPE html>
 <html lang="fr">
 <head>

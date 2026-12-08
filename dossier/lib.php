@@ -75,7 +75,7 @@ function ddoc_taille_for(int $members): string
 function ddoc_defaults(): array
 {
     return [
-        'brand' => 'Brocs',
+        'brand' => 'bricbrok',
         'assoc_name' => '', 'assoc_address' => '', 'assoc_cp' => '', 'assoc_city' => '',
         'siret' => '', 'rep_name' => '', 'rep_role' => 'Président',
         'letter_date' => date('Y-m-d'),

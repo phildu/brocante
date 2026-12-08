@@ -6,7 +6,7 @@ lp_render([
     'type' => 'marche-producteurs',
     'path' => '/marche-producteurs/',
     'accent' => '#7a6a2f',
-    'title' => 'Marché des producteurs et créateurs : stands et plan — Brocs',
+    'title' => 'Marché des producteurs et créateurs : stands et plan — bricbrok',
     'description' => "Producteurs locaux, artisans et créateurs réunis : plan des stands, tarifs par zone, réservations en ligne et page publique. Sans cahier ni tableur.",
     'eyebrow' => 'Organisateurs de marché de producteurs',
     'h1' => 'Les producteurs et créateurs du territoire, réunis sur une même place.',
@@ -56,7 +56,7 @@ lp_render([
         ['3', "zones tarifaires possibles, au lieu d'un prix unique négocié"],
         ['1', "page publique à partager, au lieu d'une affiche par allée"],
     ],
-    'roi_text' => "Les droits de place restent ceux de la structure qui gère le marché : Brocs ne prélève aucune commission sur les places ni sur les ventes des exposants.",
+    'roi_text' => "Les droits de place restent ceux de la structure qui gère le marché : bricbrok ne prélève aucune commission sur les places ni sur les ventes des exposants.",
 
     'live_title' => 'Des marchés de producteurs déjà en ligne',
     'faq' => [

@@ -233,11 +233,11 @@ function wd_alert(array $issues, array &$state): void
     }
     $host = preg_replace('/:\d+$/', '', (string) ($_SERVER['HTTP_HOST'] ?? 'localhost'));
     $origin = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https' : 'http') . '://' . ($host !== '' ? $host : 'localhost');
-    $body = "Surveillance Brocs — " . date('d/m/Y H:i') . "\n\n"
+    $body = "Surveillance bricbrok — " . date('d/m/Y H:i') . "\n\n"
         . implode("\n", $lines) . "\n\n"
         . "Détail et sonde : $origin/health.php\n"
         . "Journal : data/logs/ (fichiers wd-AAAA-MM-JJ.log).\n";
-    $ok = wd_mail($to, 'Brocs — alerte : ' . implode(', ', $sent), $body);
+    $ok = wd_mail($to, 'bricbrok — alerte : ' . implode(', ', $sent), $body);
     wd_log('alert', ['keys' => $sent, 'sent' => $ok]);
     wd_json_write(wd_dir() . '/state.json', $state);
 }
@@ -251,7 +251,7 @@ function wd_mail(string $to, string $subject, string $body): bool
         @file_put_contents(wd_root() . '/data/mail-outbox.log', '[' . date('c') . "] À : $to\nObjet : $subject\n$body\n----\n", FILE_APPEND | LOCK_EX);
     }
     $from = 'alerte@' . ($local ? 'localhost.localdomain' : preg_replace('/^[^.]+\.(?=[^.]+\.[^.]+$)/', '', $host));
-    $headers = "From: Surveillance Brocs <$from>\r\nContent-Type: text/plain; charset=UTF-8\r\nMIME-Version: 1.0";
+    $headers = "From: Surveillance bricbrok <$from>\r\nContent-Type: text/plain; charset=UTF-8\r\nMIME-Version: 1.0";
     return function_exists('mail') && @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, $headers);
 }
 

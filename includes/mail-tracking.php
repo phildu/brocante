@@ -23,7 +23,7 @@ const MAIL_OPEN_SOURCES = [
     'recu' => 'Reçu / comptabilité',
     'caisse' => 'Vente en caisse (avis au gérant)',
     'galerie' => 'Abonnements et demandes de galerie',
-    'plateforme' => 'Plateforme Brocs',
+    'plateforme' => 'Plateforme bricbrok',
 ];
 
 /** Signification lisible d'une source de suivi. */

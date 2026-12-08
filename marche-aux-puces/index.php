@@ -6,7 +6,7 @@ lp_render([
     'type' => 'puces',
     'path' => '/marche-aux-puces/',
     'accent' => '#2f6b4f',
-    'title' => 'Marché aux puces : plan, emplacements et marchands — Brocs',
+    'title' => 'Marché aux puces : plan, emplacements et marchands — bricbrok',
     'description' => "Plan des allées, emplacements numérotés, tarifs par zone, page publique avec les marchands et leurs trouvailles. Sans cahier ni tableur.",
     'eyebrow' => 'Gestionnaires de marché aux puces',
     'h1' => 'Vos emplacements numérotés, vos tarifs par zone, vos marchands présentés.',
@@ -56,7 +56,7 @@ lp_render([
         ['3', "zones tarifaires possibles, au lieu d'un prix unique négocié"],
         ['1', "page publique à partager, au lieu d'une affiche par allée"],
     ],
-    'roi_text' => "Les recettes d'emplacements restent celles de la structure qui gère le marché : Brocs ne prélève aucune commission sur les places ni sur les ventes des marchands.",
+    'roi_text' => "Les recettes d'emplacements restent celles de la structure qui gère le marché : bricbrok ne prélève aucune commission sur les places ni sur les ventes des marchands.",
 
     'live_title' => 'Des marchés aux puces déjà en ligne',
     'faq' => [

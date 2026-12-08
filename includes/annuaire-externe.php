@@ -1,6 +1,6 @@
 <?php
 
-// Fiches d'annuaire pour les commerces qui ont déjà leur propre site (hors Brocs).
+// Fiches d'annuaire pour les commerces qui ont déjà leur propre site (hors bricbrok).
 // Le commerçant saisit l'adresse de son site, la page d'accueil est lue une fois (includes/site-analyzer.php),
 // la fiche est proposée à la correction puis soumise à validation. Une fois validée, elle rejoint l'annuaire public
 // et son catalogue est lu par le connecteur de sa solution (Shopify, WooCommerce, PrestaShop) quand elle expose un flux.
@@ -161,7 +161,7 @@ function annuaire_ext_platform_label(string $platform): string
         'shopify' => 'Shopify',
         'woocommerce' => 'WooCommerce',
         'prestashop' => 'PrestaShop',
-        'brocs' => 'Boutique Brocs',
+        'brocs' => 'Boutique bricbrok',
         'wix' => 'Wix',
         'squarespace' => 'Squarespace',
         'generic' => 'Site existant',

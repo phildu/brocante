@@ -6,7 +6,7 @@ lp_render([
     'type' => 'marchande',
     'path' => '/galerie-marchande/',
     'accent' => '#6a4a86',
-    'title' => 'Galerie marchande en ligne : réunir vos commerces — Brocs',
+    'title' => 'Galerie marchande en ligne : réunir vos commerces — bricbrok',
     'description' => "Une galerie, plusieurs commerces : annuaire, plan, nouveautés et bourse d'échanges sur une page. Chaque commerce garde sa boutique et son paiement.",
     'eyebrow' => 'Galerie marchande',
     'h1' => 'Une seule adresse pour les commerces qui se recommandent entre eux.',
@@ -16,7 +16,7 @@ lp_render([
     'audience_lede' => "La galerie marchande réunit des commerces qui ont déjà une activité. Elle ne les remplace pas : elle leur donne une adresse commune et une visibilité qui se cumule.",
     'audience' => [
         ['Galerie physique', 'Des exposants sous un même toit', "Vous louez des espaces ou vous accueillez des dépôts-ventes. La page prolonge la visite : qui est là, qui vend quoi, quelles pièces sont arrivées cette semaine."],
-        ['Antiquaire · brocanteur', 'Votre boutique et celles de vos confrères', "Vous avez déjà une boutique Brocs. Vous créez la galerie qui réunit vos voisins : le public circule de boutique en boutique sans changer d'adresse."],
+        ['Antiquaire · brocanteur', 'Votre boutique et celles de vos confrères', "Vous avez déjà une boutique bricbrok. Vous créez la galerie qui réunit vos voisins : le public circule de boutique en boutique sans changer d'adresse."],
         ['Association de commerçants', 'Une vitrine commune', "L'association anime la rue ou le village. La galerie donne une page unique aux adhérents et un support pour les animations et les promotions."],
         ['Collectif de créateurs', 'Un lieu partagé, des comptes séparés', "Ateliers et boutiques partagent un local. Chacun encaisse ses ventes ; la galerie présente le collectif et son actualité."],
     ],

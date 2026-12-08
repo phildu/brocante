@@ -544,7 +544,7 @@ function aide_answer(string $question): array
     $refusal = static function (string $message) use ($contact, $mailto): array {
         return ['ok' => false, 'message' => $message, 'contact' => $contact, 'mailto' => $mailto, 'article' => null, 'tutoriel' => null];
     };
-    if ($question === '') return $refusal("Posez une question sur Brocs : plan, emplacement, paiement, Studio, registre…");
+    if ($question === '') return $refusal("Posez une question sur bricbrok : plan, emplacement, paiement, Studio, registre…");
     if (AIDE_IA_ENABLED) {
         // Point d'extension : brancher ici un service génératif, en conservant le repli local ci-dessous.
     }
