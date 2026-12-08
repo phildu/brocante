@@ -106,13 +106,20 @@ saas_page_start($cfg['name'] . ' — ' . $cfg['tagline'], 'Boutique en ligne, ga
   .hero.has-banner .actions .btn.ghost { color: #fff; border-color: rgba(255, 255, 255, .55); background: rgba(255, 255, 255, .10); }
   .hero.has-banner .actions .btn.ghost:hover { background: rgba(255, 255, 255, .2); }
   .hero.has-banner .actions .btn.light { color: #1c1a17; }
+  /* Sans bandeau réglé au portail : illustration de brocante à droite du texte (dessous sur mobile). */
+  .hero.has-illu > .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(28px, 4vw, 56px); align-items: center; }
+  .hero.has-illu h1 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); }
+  .hero-illu { margin: 0; border-radius: 18px; overflow: hidden; border: 6px solid var(--bg); box-shadow: 0 24px 60px -24px rgba(0, 0, 0, .55); transform: rotate(1.2deg); background: var(--bg); }
+  .hero-illu img { display: block; width: 100%; height: auto; }
+  @media (max-width: 900px) { .hero.has-illu > .wrap { grid-template-columns: 1fr; } .hero-illu { transform: none; } }
   section[id] { scroll-margin-top: 120px; }
   @media (max-width: 700px) { .band-nav { position: static; } section[id] { scroll-margin-top: 90px; } }
 </style>
 
-<section class="hero<?= $homeBanners ? ' has-banner' : '' ?>">
+<section class="hero<?= $homeBanners ? ' has-banner' : ' has-illu' ?>">
   <?= banner_slides_html($homeBanners, (int) $home['overlay'], 'center', (bool) $home['slideshow']) ?>
   <div class="wrap">
+  <div class="hero-text">
   <p class="eyebrow"><?= $e($homeEyebrow) ?></p>
   <h1><?= $e($homeTitle) ?></h1>
   <p class="lede"><?= $e($homeLede) ?></p>
@@ -127,6 +134,14 @@ saas_page_start($cfg['name'] . ' — ' . $cfg['tagline'], 'Boutique en ligne, ga
     <li><strong><?= (int) $pieces ?></strong>pièce<?= $pieces > 1 ? 's' : '' ?> en ligne</li>
     <li><strong><?= count($live) ?></strong>galerie<?= count($live) > 1 ? 's' : '' ?> et marché<?= count($live) > 1 ? 's' : '' ?></li>
   </ul>
+  </div>
+  <?php if (!$homeBanners): ?>
+  <figure class="hero-illu">
+    <img src="/assets/bricbrok/accueil-brocante-1600.webp" srcset="/assets/bricbrok/accueil-brocante-800.webp 800w, /assets/bricbrok/accueil-brocante-1600.webp 1600w"
+      sizes="(max-width: 900px) 92vw, 46vw" width="1600" height="900" fetchpriority="high"
+      alt="Brocante sur une place de village : étals de livres, vinyles, céramiques, lampes et un gramophone, sous des guirlandes de fanions.">
+  </figure>
+  <?php endif; ?>
 </div></section>
 
 <nav class="band-nav" aria-label="Sur cette page"><div class="wrap">
