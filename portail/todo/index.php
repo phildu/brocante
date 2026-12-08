@@ -47,7 +47,7 @@ $taskUrl = static fn (int $id, string $param): string => '/portail/todo/?'
 <?php portail_page_start([
     'title' => 'Tâches et paramétrages',
     'eyebrow' => 'Pilotage',
-    'desc' => "Ce qui reste à configurer sur Brocs, dans l'ordre de priorité. Les tâches sont aussi rappelées sur le tableau de bord.",
+    'desc' => "Ce qui reste à configurer sur bricbrok, dans l'ordre de priorité. Les tâches sont aussi rappelées sur le tableau de bord.",
     'actions' => '<a class="btn btn-primary" href="#nouvelle">Nouvelle tâche</a>',
 ]); ?>
 

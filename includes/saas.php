@@ -211,7 +211,7 @@ function saas_config(): array
         ];
     }
     $cfg = [
-        'name' => mb_substr(trim((string) ($saved['name'] ?? '')) ?: 'Brocs', 0, 40),
+        'name' => mb_substr(trim((string) ($saved['name'] ?? '')) ?: 'bricbrok', 0, 40),
         'tagline' => mb_substr(trim((string) ($saved['tagline'] ?? '')) ?: 'Votre boutique en ligne, seule ou réunie avec d\'autres commerçants.', 0, 160),
         'contact' => filter_var((string) ($saved['contact'] ?? ''), FILTER_VALIDATE_EMAIL) ?: '',
         'logo' => preg_match('#^uploads/saas/logo-[a-z0-9]+\.(?:png|jpg|webp)$#', (string) ($saved['logo'] ?? '')) ? (string) $saved['logo'] : '',

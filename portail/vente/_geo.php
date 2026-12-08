@@ -118,7 +118,7 @@ function fv_geocode(string $address, string $postal = ''): ?array
     $q = ['index' => 'address', 'limit' => 1, 'q' => $address];
     if (preg_match('/^\d{5}$/', $postal)) $q['postcode'] = $postal;
     $url = 'https://data.geopf.fr/geocodage/search?' . http_build_query($q, '', '&', PHP_QUERY_RFC3986);
-    $ctx = stream_context_create(['http' => ['timeout' => 6, 'ignore_errors' => true, 'header' => "Accept: application/json\r\nUser-Agent: Brocs-tournee\r\n"]]);
+    $ctx = stream_context_create(['http' => ['timeout' => 6, 'ignore_errors' => true, 'header' => "Accept: application/json\r\nUser-Agent: bricbrok-tournee\r\n"]]);
     $body = @file_get_contents($url, false, $ctx);
     return is_string($body) ? fv_geocode_parse($body) : null;
 }

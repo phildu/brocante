@@ -443,7 +443,7 @@ $flash = portail_flash();
                 <?php if ($a['team_sent']): ?><span class="rc-badge primo">envoyée à l’équipe</span><?php endif; ?>
               </h3>
               <p class="rc-meta">
-                <a href="mailto:<?= e($a['email']) ?>?subject=<?= rawurlencode('Votre candidature — ' . ($offersById[$a['offer_id']]['title'] ?? 'Brocs')) ?>"><?= e($a['email']) ?></a>
+                <a href="mailto:<?= e($a['email']) ?>?subject=<?= rawurlencode('Votre candidature — ' . ($offersById[$a['offer_id']]['title'] ?? 'bricbrok')) ?>"><?= e($a['email']) ?></a>
                 <?= $a['phone'] !== '' ? ' · ' . e($a['phone']) : '' ?><?= $a['city'] !== '' ? ' · ' . e($a['city']) : '' ?>
               </p>
               <ul class="rc-detail">

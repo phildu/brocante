@@ -114,7 +114,7 @@ fv_layout_start('Réglages', [
       <div class="fv-card-body">
         <div class="fv-form-grid">
           <label class="fv-field">Nom de la marque
-            <input name="marque_nom" maxlength="80" required value="<?= e(fv_setting('marque_nom', 'Brocs')) ?>">
+            <input name="marque_nom" maxlength="80" required value="<?= e(fv_setting('marque_nom', 'bricbrok')) ?>">
           </label>
           <label class="fv-field">Adresse du site
             <input type="url" name="site_url" maxlength="190" value="<?= e(fv_setting('site_url', '')) ?>" placeholder="https://bricbrok.com" autocapitalize="none">
@@ -205,7 +205,7 @@ fv_layout_start('Réglages', [
       <div class="fv-card-head"><div><h2>Catalogue des récompenses</h2><p>Une ligne par palier, au format « Palier — récompense ».</p></div></div>
       <div class="fv-card-body">
         <label class="fv-field">Récompenses par palier
-          <textarea name="recompenses_catalogue" rows="6" maxlength="4000" placeholder="Argent — goodies Brocs&#10;Or — invitation aux soirées Brocs&#10;Platine — un mois offert"><?= e(fv_setting('recompenses_catalogue', '')) ?></textarea>
+          <textarea name="recompenses_catalogue" rows="6" maxlength="4000" placeholder="Argent — goodies bricbrok&#10;Or — invitation aux soirées bricbrok&#10;Platine — un mois offert"><?= e(fv_setting('recompenses_catalogue', '')) ?></textarea>
         </label>
         <p class="fv-hint">Le titre avant le tiret est repris comme palier s’il correspond à Bronze, Argent, Or ou Platine.</p>
       </div>

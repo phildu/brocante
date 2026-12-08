@@ -173,7 +173,7 @@ $databaseUrl = 'https://app.notion.com/p/' . str_replace('-', '', $databaseId);
     <section class="nt-card">
       <h2>Créer l'intégration Notion</h2>
       <ol>
-        <li>Ouvre <a href="https://www.notion.so/my-integrations" target="_blank" rel="noopener">notion.so/my-integrations ↗</a> et crée une intégration interne, par exemple « Brocs — pilotage ».</li>
+        <li>Ouvre <a href="https://www.notion.so/my-integrations" target="_blank" rel="noopener">notion.so/my-integrations ↗</a> et crée une intégration interne, par exemple « bricbrok — pilotage ».</li>
         <li>Capacités : <strong>Read content</strong> et <strong>Insert content</strong> suffisent. Aucun accès aux utilisateurs n'est nécessaire.</li>
         <li>Ouvre la base <a href="<?= e($databaseUrl) ?>" target="_blank" rel="noopener">« Suivi des jalons » ↗</a>, puis ⋯ → <strong>Connections</strong> → connecte l'intégration. Sans cette étape, Notion répond « Could not find database ».</li>
         <li>Copie le <strong>Internal Integration Secret</strong> (<code>ntn_…</code>) et colle-le ci-dessus, puis teste la connexion.</li>

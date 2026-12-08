@@ -77,7 +77,7 @@ function revolut_request(array $config, string $method, string $path, ?array $bo
 
 /**
  * Crée une commande Revolut et renvoie le tableau de l'API (id, token,
- * checkout_url, state…). Le montant est en centimes, comme partout dans Brocs.
+ * checkout_url, state…). Le montant est en centimes, comme partout dans bricbrok.
  */
 function revolut_create_order(array $config, int $cents, string $reference, string $returnUrl, string $email, string $shopName): array
 {

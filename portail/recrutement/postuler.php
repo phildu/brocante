@@ -162,7 +162,7 @@ $dateFr = static function (string $date): string {
   <header class="rcp-head">
     <a class="rcp-brand" href="/portail/recrutement/postuler.php">
       <span class="rcp-mark" aria-hidden="true">b</span>
-      <span><b>brocs</b><small>Recrutement</small></span>
+      <span><b>bricbrok</b><small>Recrutement</small></span>
     </a>
     <?php if ($offer || $track): ?><a class="rcp-back" href="/portail/recrutement/postuler.php">← Toutes les pistes</a><?php endif; ?>
   </header>

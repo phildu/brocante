@@ -613,9 +613,9 @@ function eq_mail(string $to, string $subject, string $body): bool
         @file_put_contents(PORTAIL_ROOT . '/data/mail-outbox.log', '[' . date('c') . "] À : $to\nObjet : $subject\n$body\n----\n", FILE_APPEND | LOCK_EX);
     }
     $from = 'noreply@' . (!$local ? preg_replace('/^[^.]+\.(?=[^.]+\.[^.]+$)/', '', $host) : 'localhost.localdomain');
-    $headers = "From: Équipe Brocs <$from>\r\nContent-Type: text/plain; charset=UTF-8\r\nMIME-Version: 1.0";
+    $headers = "From: Équipe bricbrok <$from>\r\nContent-Type: text/plain; charset=UTF-8\r\nMIME-Version: 1.0";
     require_once __DIR__ . '/portal-mailer.php';
-    if (!$local && portal_mailer_dispatch("Équipe Brocs <$from>", $to, '=?UTF-8?B?' . base64_encode($subject) . '?=',
+    if (!$local && portal_mailer_dispatch("Équipe bricbrok <$from>", $to, '=?UTF-8?B?' . base64_encode($subject) . '?=',
         ['Content-Type: text/plain; charset=UTF-8', 'MIME-Version: 1.0'], $body) === true) {
         return true;
     }

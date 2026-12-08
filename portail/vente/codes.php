@@ -193,7 +193,7 @@ $commission = $member ? fv_member_commission($member, $myRedemptions, $myRevenue
 $prospects = fv_prospects_search(['active_only' => true], 300);
 $shareCode = $referral ? (string) $referral['code'] : '';
 $shareText = $referral
-    ? 'Avec le code ' . $shareCode . ', profitez de ' . fv_code_value_label($referral) . ' sur votre boutique ' . fv_setting('marque_nom', 'Brocs') . ' : ' . rtrim(fv_setting('site_url', ''), '/')
+    ? 'Avec le code ' . $shareCode . ', profitez de ' . fv_code_value_label($referral) . ' sur votre boutique ' . fv_setting('marque_nom', 'bricbrok') . ' : ' . rtrim(fv_setting('site_url', ''), '/')
     : '';
 
 fv_layout_start('Codes & filleuls', [

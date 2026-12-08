@@ -1,7 +1,7 @@
 <?php
 
 // Promos d'une galerie commerciale : les articles retenus (à la main ou envoyés par une application de prise de vue / un connecteur)
-// restent affichés même sans visuel promo « généré ». Le visuel promo d'une boutique Brocs garde la priorité ; sinon la carte
+// restent affichés même sans visuel promo « généré ». Le visuel promo d'une boutique bricbrok garde la priorité ; sinon la carte
 // reprend la photo, le nom, le prix et l'appel à l'action de l'article.
 //
 // Les jetons de l'application de prise de vue sont propres à une galerie (data/galeries/<identifiant>.json, bloc « shooting »)

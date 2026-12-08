@@ -144,7 +144,7 @@ function login_otp_site_name(): string
         if (function_exists('tenant')) return (string) tenant('name');
     } catch (Throwable $e) {
     }
-    return 'Brocs';
+    return 'bricbrok';
 }
 
 /**

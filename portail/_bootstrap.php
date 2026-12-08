@@ -220,7 +220,7 @@ function portail_login_page(): never
 <main class="login-card">
   <div class="login-brand">
     <span class="mark" aria-hidden="true"><img src="/<?= e(saas_brand_image(saas_config(), 'square')) ?>" alt="" width="30" height="30" style="display:block;object-fit:contain;"></span>
-    <div><b>brocs</b><small>Administration</small></div>
+    <div><b>bricbrok</b><small>Administration</small></div>
   </div>
   <h1>Connexion</h1>
   <p class="hint">Connectez-vous pour gérer les commerces, les galeries et les inscriptions.</p>

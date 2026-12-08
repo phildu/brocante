@@ -4,7 +4,7 @@ fv_require_auth();
 
 $ctx = fv_current();
 $member = $ctx['member'];
-$brand = fv_setting('marque_nom', 'Brocs');
+$brand = fv_setting('marque_nom', 'bricbrok');
 $city = $member && $member['city'] !== '' ? (string) $member['city'] : 'votre ville';
 $offer = fv_setting('offre_pitch', '');
 $prices = fv_setting('offre_prix', '');

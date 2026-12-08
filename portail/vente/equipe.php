@@ -20,7 +20,7 @@ $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' :
 $host = (string) ($_SERVER['HTTP_HOST'] ?? 'localhost');
 $base = rtrim(str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/portail/vente/equipe.php'))), '/');
 $loginUrl = $scheme . '://' . $host . $base . '/connexion.php';
-$brand = fv_setting('marque_nom', 'Brocs');
+$brand = fv_setting('marque_nom', 'bricbrok');
 
 if (isset($_GET['code']) && $_GET['code'] === 'effacer') {
     unset($_SESSION['fv_access_once']);

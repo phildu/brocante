@@ -78,7 +78,7 @@ function fv_asset(string $path): string
 function fv_brand(): string
 {
     if (fv_is_boutique()) return fv_scope()['name'];
-    return fv_is_gallery() ? (string) (fv_scope()['gallery']['name'] ?? 'Galerie') : fv_setting('marque_nom', 'Brocs');
+    return fv_is_gallery() ? (string) (fv_scope()['gallery']['name'] ?? 'Galerie') : fv_setting('marque_nom', 'bricbrok');
 }
 
 // ── Base de données ──────────────────────────────────────────────────────────
@@ -272,7 +272,7 @@ function fv_setting_defaults(): array
 {
     return [
         'schema_version' => (string) FV_SCHEMA,
-        'marque_nom' => 'Brocs',
+        'marque_nom' => 'bricbrok',
         'contact_tel' => '',
         'contact_email' => '',
         'site_url' => 'https://bricbrok.com',
@@ -289,7 +289,7 @@ function fv_setting_defaults(): array
         'tier_or' => '300',
         'tier_platine' => '700',
         'remise_defaut' => '20',
-        'recompenses_catalogue' => "Argent — goodies Brocs et +10 % de commission\nOr — invitation aux soirées Brocs, +25 % de commission et mise en avant dans l'annuaire\nPlatine — un mois offert sur votre boutique, +40 % de commission et statut partenaire",
+        'recompenses_catalogue' => "Argent — goodies bricbrok et +10 % de commission\nOr — invitation aux soirées bricbrok, +25 % de commission et mise en avant dans l'annuaire\nPlatine — un mois offert sur votre boutique, +40 % de commission et statut partenaire",
     ];
 }
 
@@ -760,7 +760,7 @@ function fv_mail_merge(string $text, array $prospect = [], ?array $member = null
         $referral = fv_referral_code((int) $member['id']);
         $code = $referral ? (string) $referral['code'] : '';
     }
-    $brand = fv_setting('marque_nom', 'Brocs');
+    $brand = fv_setting('marque_nom', 'bricbrok');
     return strtr($text, [
         '{contact}' => $contact,
         '{commerce}' => trim((string) ($prospect['business'] ?? '')) ?: 'votre commerce',
@@ -1435,7 +1435,7 @@ function fv_seed_survey(): void
         ['id' => 'q2', 'label' => 'Comment s’est passée la création de votre boutique ?', 'type' => 'scale', 'options' => [], 'required' => true],
         ['id' => 'q3', 'label' => 'Qu’avez-vous réussi à faire sans aide ?', 'type' => 'text', 'options' => [], 'required' => false],
         ['id' => 'q4', 'label' => 'Quelle amélioration vous aiderait le plus ?', 'type' => 'choice', 'options' => ['Plus de photos', 'Aide pour les annonces', 'Formation', 'Paiement en ligne', 'Autre'], 'required' => false],
-        ['id' => 'q5', 'label' => 'Recommanderiez-vous Brocs à un autre commerçant ?', 'type' => 'scale10', 'options' => [], 'required' => false],
+        ['id' => 'q5', 'label' => 'Recommanderiez-vous bricbrok à un autre commerçant ?', 'type' => 'scale10', 'options' => [], 'required' => false],
     ];
     $st = $pdo->prepare('INSERT INTO surveys (slug, title, intro, questions, active, created_at) VALUES (?,?,?,?,?,?)');
     $st->execute([

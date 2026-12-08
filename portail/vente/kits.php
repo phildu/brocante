@@ -7,13 +7,13 @@ $member = $ctx['member'];
 $referral = $member ? fv_referral_code((int) $member['id']) : null;
 
 $defaults = [
-    'nom' => $member ? (string) $member['name'] : 'l’équipe ' . fv_setting('marque_nom', 'Brocs'),
+    'nom' => $member ? (string) $member['name'] : 'l’équipe ' . fv_setting('marque_nom', 'bricbrok'),
     'tel' => fv_setting('contact_tel', ''),
     'ville' => $member && $member['city'] !== '' ? (string) $member['city'] : '',
     'code' => $referral ? (string) $referral['code'] : '',
     'lien' => rtrim(fv_setting('site_url', ''), '/'),
 ];
-$brand = fv_setting('marque_nom', 'Brocs');
+$brand = fv_setting('marque_nom', 'bricbrok');
 $remise = fv_setting_int('remise_defaut', 20);
 $offer = fv_setting('offre_pitch', '');
 $prices = fv_setting('offre_prix', '');

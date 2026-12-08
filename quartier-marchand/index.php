@@ -6,7 +6,7 @@ lp_render([
     'type' => 'quartier',
     'path' => '/quartier-marchand/',
     'accent' => '#3b5fa8',
-    'title' => 'Quartier marchand : réunir les commerces d\'une rue — Brocs',
+    'title' => 'Quartier marchand : réunir les commerces d\'une rue — bricbrok',
     'description' => "Une page pour la rue ou le village : annuaire des commerces, plan des boutiques, promotions, lettre d'information et commerces à recruter.",
     'eyebrow' => 'Communes · unions de commerçants',
     'h1' => 'La rue, le quartier ou le village : une adresse qui rassemble ses commerces.',

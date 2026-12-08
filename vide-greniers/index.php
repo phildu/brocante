@@ -6,7 +6,7 @@ lp_render([
     'type' => 'vide-grenier',
     'path' => '/vide-greniers/',
     'accent' => '#b5502e',
-    'title' => 'Vide-grenier en ligne : plan, emplacements, inscriptions — Brocs',
+    'title' => 'Vide-grenier en ligne : plan, emplacements, inscriptions — bricbrok',
     'description' => "Vide-grenier sans paperasse : les exposants choisissent leur place sur le plan et envoient leur demande en ligne. Tarifs par zone, page publique.",
     'eyebrow' => 'Organisateurs de vide-grenier',
     'h1' => 'Le vide-grenier se prépare en ligne, pas au téléphone.',
@@ -57,9 +57,9 @@ lp_render([
     ],
     'roi_text' => "Les recettes d'emplacements restent les vôtres : la plateforme n'encaisse rien sur les places et ne prend aucune commission. Elle remplace le carnet, le plan au feutre et la liste de diffusion.",
 
-    'live_title' => 'Des vides-greniers déjà organisés avec Brocs',
+    'live_title' => 'Des vides-greniers déjà organisés avec bricbrok',
     'faq' => [
-        ["Est-ce que la plateforme prend une commission sur les emplacements ?", "Non. Vous fixez le prix de vos places et vous encaissez comme aujourd'hui (espèces, chèque ou votre propre moyen de paiement). Brocs facture uniquement l'abonnement de l'offre choisie."],
+        ["Est-ce que la plateforme prend une commission sur les emplacements ?", "Non. Vous fixez le prix de vos places et vous encaissez comme aujourd'hui (espèces, chèque ou votre propre moyen de paiement). bricbrok facture uniquement l'abonnement de l'offre choisie."],
         ["Combien d'exposants peut-on accueillir ?", "L'offre Essentiel couvre 40 exposants, l'offre Pro 150. Au-delà, le plafond se règle : écrivez-nous avant l'événement, pas la veille."],
         ["Nos exposants ne sont pas à l'aise avec l'informatique", "Vous pouvez inscrire une personne à sa place : le plan est le même, la saisie prend une minute. Le lien de la page reste consultable sans compte, sur téléphone."],
         ["Peut-on garder nos tarifs et nos habitués ?", "Oui. Les tarifs par zone sont les vôtres, et les habitués s'abonnent pour recevoir les prochaines dates. Rien ne vous oblige à changer votre règlement intérieur."],

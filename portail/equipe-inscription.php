@@ -229,7 +229,7 @@ $sel = static fn (string $key, string $value): string => (string) ($data[$key] ?
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Rejoindre l’équipe — Brocs</title>
+<title>Rejoindre l’équipe — bricbrok</title>
 <link href="/assets/fonts.css" rel="stylesheet">
 <link rel="stylesheet" href="/portail/portail.css">
 <style>
@@ -292,7 +292,7 @@ $sel = static fn (string $key, string $value): string => (string) ($data[$key] ?
 <main class="eqi-shell">
   <header class="eqi-head">
     <span class="eqi-mark" aria-hidden="true">b</span>
-    <div><b>Brocs · équipe du projet</b><small>Invitation</small></div>
+    <div><b>bricbrok · équipe du projet</b><small>Invitation</small></div>
   </header>
 
 <?php if ($step === 6): ?>
@@ -410,7 +410,7 @@ $sel = static fn (string $key, string $value): string => (string) ($data[$key] ?
           <div><dt>Domaines</dt><dd><?= e(implode(', ', array_map(static fn ($d) => EQ_DOMAINS[$d], eq_domains($data['domains'] ?? [])))) ?><?= ($data['precision'] ?? '') !== '' ? '<br>' . e($data['precision']) : '' ?></dd></div>
           <div><dt>Disponibilité</dt><dd><?= e($data['heures'] ?? '—') ?><?= ($data['dispo'] ?? '') !== '' ? ' · ' . e($data['dispo']) : '' ?><?= ($data['message'] ?? '') !== '' ? '<br>' . e($data['message']) : '' ?></dd></div>
         </dl>
-        <label class="eqi-consent"><input type="checkbox" name="consent" value="1" required<?= empty($data['consent']) ? '' : ' checked' ?>> <span>J’accepte que Brocs conserve ces informations pour gérer ma candidature et me recontacter. Elles ne sont ni revendues ni transmises à des tiers, et je peux demander leur suppression à tout moment.</span></label>
+        <label class="eqi-consent"><input type="checkbox" name="consent" value="1" required<?= empty($data['consent']) ? '' : ' checked' ?>> <span>J’accepte que bricbrok conserve ces informations pour gérer ma candidature et me recontacter. Elles ne sont ni revendues ni transmises à des tiers, et je peux demander leur suppression à tout moment.</span></label>
       <?php endif; ?>
 
       <div class="eqi-actions">

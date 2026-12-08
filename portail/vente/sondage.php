@@ -28,7 +28,7 @@ if (!$survey) {
     exit;
 }
 
-$brand = fv_setting('marque_nom', 'Brocs');
+$brand = fv_setting('marque_nom', 'bricbrok');
 $questions = $survey['questions'];
 
 if (!$survey['active']) {

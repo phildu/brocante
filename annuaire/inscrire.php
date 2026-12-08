@@ -1,5 +1,5 @@
 <?php
-// Inscription à l'annuaire d'un commerce qui a déjà son propre site (hors Brocs).
+// Inscription à l'annuaire d'un commerce qui a déjà son propre site (hors bricbrok).
 // Étape 1 : adresse du site → lecture de la page d'accueil. Étape 2 : fiche corrigée → demande envoyée à l'exploitant.
 // Validation humaine dans le portail (/portail/annuaire-demandes.php) avant publication.
 require_once __DIR__ . '/../includes/saas.php';

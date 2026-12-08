@@ -55,13 +55,13 @@ $renderAnswer = static function (array $a): void {
     }
 };
 
-saas_page_start('Aide — ' . saas_config()['name'], "Centre d'aide Brocs : questions par rôle, tutoriels pas à pas, recherche sans accent et assistant documentaire.");
+saas_page_start('Aide — ' . saas_config()['name'], "Centre d'aide bricbrok : questions par rôle, tutoriels pas à pas, recherche sans accent et assistant documentaire.");
 ?>
 <link rel="stylesheet" href="/aide/assets/aide.css">
 <section class="aide-hero">
   <div class="wrap">
     <p class="eyebrow">Centre d'aide</p>
-    <h1>Une question sur Brocs ?</h1>
+    <h1>Une question sur bricbrok ?</h1>
     <p class="lede">Trouvez la réponse par rôle, suivez un tutoriel pas à pas ou posez la question à l'assistant. Tout est écrit à partir des écrans réels du portail et des boutiques.</p>
     <form class="aide-search" method="get" action="/aide/" role="search" aria-describedby="aide-search-help">
       <label for="aide-q">Rechercher dans l'aide</label>
