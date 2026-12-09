@@ -129,7 +129,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     } elseif ($action === 'reset') {
         if (is_file(ai_provider_file())) @unlink(ai_provider_file());
-        portail_flash('Réglages remis à ceux d\'origine : Gemini, Claude, Veo, SiliconFlow et Modal, IA proposée à toutes les boutiques.');
+        portail_flash('Réglages remis à ceux d\'origine : Gemini, Claude, Grok, Veo, SiliconFlow et Modal, IA proposée à toutes les boutiques.');
     }
     header('Location: /portail/ia-fournisseurs.php');
     exit;
@@ -297,7 +297,7 @@ $driverDefaults = [
 
     <section class="ia-card">
       <h2>Remettre les réglages d'origine</h2>
-      <p class="hint">Revient à Gemini (texte et image), Claude, Veo, SiliconFlow et Modal, avec l'IA proposée à toutes les boutiques. Les clés partagées ne sont pas touchées.</p>
+      <p class="hint">Revient à Gemini (texte et image), Claude, Grok, Veo, SiliconFlow et Modal, avec l'IA proposée à toutes les boutiques. Les clés partagées ne sont pas touchées.</p>
       <form method="post" onsubmit="return confirm('Remettre tous les fournisseurs et l\'interrupteur IA à leur état d\'origine ?');">
         <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="reset">
         <button class="btn small" type="submit">Réinitialiser</button>

@@ -8,7 +8,7 @@
 // désactivée n'émet plus aucun appel payant et ne voit plus les écrans d'IA dans son administration (voir ai_gate() dans
 // includes/ai-usage.php, includes/admin-menu.php, includes/admin-nav.php et admin/dashboard.php).
 //
-// Fournisseurs fournis au départ : Gemini (texte et image), Claude (texte), Veo (vidéo), SiliconFlow (vidéo) et Modal (vidéo).
+// Fournisseurs fournis au départ : Gemini (texte et image), Claude et Grok (texte), Veo (vidéo), SiliconFlow (vidéo) et Modal (vidéo).
 // On peut en ajouter d'autres : un service « compatible OpenAI » pour le texte et l'image, « compatible SiliconFlow » pour la
 // vidéo, ou Claude. Pour l'image, deux connecteurs ont une offre gratuite : Cloudflare Workers AI (retouche de photo et texte → image)
 // et Hugging Face (texte → image seulement). La clé d'un fournisseur ajouté est un fichier .secrets/_partage/ai-<catégorie>-<identifiant>.key (0600).
@@ -36,6 +36,8 @@ function ai_provider_builtins(): array
         'text' => [
             ['id' => 'gemini', 'label' => 'Google Gemini', 'driver' => 'gemini', 'base_url' => 'https://generativelanguage.googleapis.com/v1beta', 'model' => '', 'secret' => 'gemini.key', 'builtin' => true, 'enabled' => true],
             ['id' => 'claude', 'label' => 'Anthropic Claude', 'driver' => 'anthropic', 'base_url' => 'https://api.anthropic.com/v1', 'model' => 'claude-sonnet-4-5', 'secret' => 'claude.key', 'builtin' => true, 'enabled' => true],
+            // Grok (xAI) parle le format OpenAI : connecteur « compatible OpenAI », clé partagée grok.key.
+            ['id' => 'grok', 'label' => 'xAI Grok', 'driver' => 'openai', 'base_url' => 'https://api.x.ai/v1', 'model' => 'grok-4', 'secret' => 'grok.key', 'builtin' => true, 'enabled' => true],
         ],
         'image' => [
             ['id' => 'gemini', 'label' => 'Google Gemini', 'driver' => 'gemini', 'base_url' => 'https://generativelanguage.googleapis.com/v1beta', 'model' => '', 'secret' => 'gemini.key', 'builtin' => true, 'enabled' => true],
@@ -97,7 +99,7 @@ function ai_provider_new_id(string $category, string $label, array $used): strin
     if ($base === '') $base = 'fournisseur';
     $base = substr($base, 0, 32);
     $id = $base;
-    for ($n = 2; in_array($id, $used, true) || in_array($id, ['gemini', 'claude', 'veo', 'siliconflow', 'modal'], true); $n++) $id = $base . '-' . $n;
+    for ($n = 2; in_array($id, $used, true) || in_array($id, ['gemini', 'claude', 'grok', 'veo', 'siliconflow', 'modal'], true); $n++) $id = $base . '-' . $n;
     return $id;
 }
 
@@ -137,7 +139,10 @@ function ai_provider_rows(string $category): array
         $normalized = ai_provider_row($row, $category, $byId[$id] ?? null);
         if ($normalized && !isset($rows[$normalized['id']])) $rows[$normalized['id']] = $normalized;
     }
-    return $rows ? array_values($rows) : $builtins;
+    if (!$rows) return $builtins;
+    // Un fournisseur fourni au départ ajouté après l'enregistrement des réglages (ex. Grok) apparaît en fin de liste.
+    foreach ($builtins as $b) if (!isset($rows[$b['id']])) $rows[$b['id']] = $b + ['fallback' => false];
+    return array_values($rows);
 }
 
 /** Fournisseurs de toutes les catégories : catégorie => lignes. */

@@ -13,6 +13,7 @@ const SHARED_SECRET_FILES = [
     'siliconflow.key' => 'SiliconFlow (vidéo IA Wan 2.2)',
     'modal-video.json' => 'Modal (vidéo IA et détourage haute précision)',
     'claude.key' => 'Claude (scénario de la Vidéo IA, pack Communication)',
+    'grok.key' => 'Grok (xAI, texte et vision)',
 ];
 
 function shared_secrets_dir(): string
