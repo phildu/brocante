@@ -27,6 +27,7 @@ function ai_usage_provider(string $model, string $kind = ''): string
     if (str_contains($m, 'wan') || str_contains($m, 'siliconflow')) return 'SiliconFlow';
     if (str_contains($m, 'gemini')) return 'Google Gemini';
     if (preg_match('/\b(gpt|openai|dall-e|o[34])\b/', $m)) return 'OpenAI';
+    if (str_contains($m, 'grok') || str_contains($m, 'x.ai') || str_contains($m, 'xai')) return 'xAI Grok';
     if (str_contains($m, 'deepseek')) return 'DeepSeek';
     if (str_contains($m, 'mistral')) return 'Mistral AI';
     return 'Autre';
