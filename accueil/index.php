@@ -73,7 +73,6 @@ saas_page_start($cfg['name'] . ' — ' . $cfg['tagline'], 'Boutique en ligne, ga
   .path:hover { box-shadow: var(--shadow); }
   .path .big { font-size: 2rem; line-height: 1; } .path h3 { margin: 0; font-family: var(--display); font-size: 1.3rem; } .path p { margin: 0; color: var(--ink-soft); font-size: .94rem; }
   .path .go { margin-top: 4px; font-weight: 700; color: var(--c); }
-  .path.p1 { --c: #b5502e; } .path.p2 { --c: #2f6b4f; } .path.p3 { --c: #3b5fa8; } .path.p4 { --c: #8a5a9e; }
   .sec-tag { display: inline-block; font-size: .75rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; padding: 4px 12px; border-radius: 999px; background: var(--c, var(--accent)); color: #fff; margin-bottom: 10px; }
   .types { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
   .types > .lp-hover { display: flex; } .types > .lp-hover > .type { flex: 1; }
@@ -109,34 +108,8 @@ saas_page_start($cfg['name'] . ' — ' . $cfg['tagline'], 'Boutique en ligne, ga
   section[id] { scroll-margin-top: 120px; }
   @media (max-width: 700px) { .band-nav { position: static; } section[id] { scroll-margin-top: 90px; } }
 
-  /* Identité « étiquette de brocante » (accueil seulement) : bleu nuit, jaune étiquette, vert sapin ; titres en grotesque, prix et compteurs en chasse fixe. */
-  :root {
-    --bg: #f1f2ec; --surface: #ffffff; --surface-2: #e6e8df; --ink: #101a33; --ink-soft: #4a5368; --line: #cdd1c3; --line-strong: #101a33;
-    --accent: #1f5a45; --accent-ink: #ffffff; --label: #f4c430; --hero-bg: #101a33; --hero-ink: #f1f2ec;
-    --radius: 6px; --shadow: 0 1px 2px rgba(16,26,51,.08), 0 10px 24px -14px rgba(16,26,51,.3);
-    --display: 'Bricolage Grotesque', 'Archivo', system-ui, sans-serif; --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #0c1325; --surface: #141d35; --surface-2: #1c2644; --ink: #eef0e8; --ink-soft: #aab2c4; --line: #2b3657; --line-strong: #5d6c9a;
-      --accent: #7fd6ac; --accent-ink: #0c1325; --hero-bg: #070c19; --shadow: 0 1px 2px rgba(0,0,0,.5), 0 12px 28px -14px rgba(0,0,0,.7); }
-  }
-  h1, h2, h3, .brand { font-family: var(--display); letter-spacing: -.015em; }
-  h2 { font-weight: 700; }
-  .mark { border-radius: 6px; font-family: var(--display); font-weight: 800; }
-  .btn, .band-nav a { border-radius: 4px; }
-  .btn:hover { transform: none; }
-  .eyebrow, .sec-tag { font-family: var(--mono); font-size: .85rem; font-weight: 500; letter-spacing: 0; text-transform: none; }
-  .sec-tag { border-radius: 3px; background: var(--label); color: #101a33; padding: 3px 10px; }
-  .hero:not(.has-banner) { background: var(--hero-bg); color: var(--hero-ink); }
-  .hero::after { display: none; }
-  .hero h1 { font-weight: 800; font-size: clamp(2.4rem, 1rem + 5vw, 4.6rem); line-height: 1; max-width: 16ch; }
-  .hero .btn.light { background: var(--label); color: #101a33; }
-  .hero .btn.ghost { border-radius: 4px; }
-  .hero :focus-visible { outline-color: var(--label); }
-  .stats { gap: 12px 14px; }
-  .stats li { position: relative; display: inline-flex; align-items: baseline; gap: 8px; padding: 8px 18px 8px 30px; background: var(--label); color: #101a33; font-family: var(--mono); font-size: .9rem; font-weight: 500; clip-path: polygon(16px 0, 100% 0, 100% 100%, 16px 100%, 0 50%); }
-  .stats li::before { content: ""; position: absolute; left: 14px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: var(--hero-bg); }
-  .stats strong { font-family: var(--mono); font-size: 1.15rem; font-weight: 700; margin: 0; }
+  /* Spécifique à l'accueil : parcours, barre de sections, étiquettes. Le reste de l'identité est dans assets/saas.css. */
+  .band-nav a { border-radius: 4px; }
   .paths { counter-reset: parcours; gap: 20px; }
   .path { counter-increment: parcours; border: 2px solid var(--line-strong); border-radius: 4px; box-shadow: 5px 5px 0 var(--line-strong); padding: 20px 22px 22px; }
   .path:hover { background: color-mix(in srgb, var(--label) 20%, var(--surface)); box-shadow: 5px 5px 0 var(--line-strong); }
@@ -144,10 +117,8 @@ saas_page_start($cfg['name'] . ' — ' . $cfg['tagline'], 'Boutique en ligne, ga
   .path h3::before { content: "N° " counter(parcours); display: block; margin-bottom: 6px; font-family: var(--mono); font-size: .8rem; font-weight: 500; color: var(--ink-soft); letter-spacing: 0; }
   .path.p1, .path.p2, .path.p3, .path.p4 { --c: var(--accent); }
   .path .go { font-family: var(--mono); font-size: .9rem; }
-  .feature { border-radius: 4px; } .feature .ico { display: none; }
-  .type, .addon, .shop, .gcard, .plan, .faq details, .cta-band { border-radius: 4px; }
-  .steps li { border-radius: 4px; } .steps li::before { border-radius: 4px; font-family: var(--mono); }
-  .tagt, .chips li, .pills span { border-radius: 3px; }
+  .type, .addon { border-radius: 4px; }
+  .tagt, .chips li { border-radius: 3px; }
 </style>
 
 <section class="hero<?= $homeBanners ? ' has-banner' : '' ?>">
@@ -182,7 +153,7 @@ saas_page_start($cfg['name'] . ' — ' . $cfg['tagline'], 'Boutique en ligne, ga
   </div>
 </div></section>
 
-<section class="block" id="boutique" style="--c:#b5502e"><div class="wrap">
+<section class="block" id="boutique" style="--c:var(--accent)"><div class="wrap">
   <div class="sec-head"><span class="sec-tag">Je vends</span><h2>Une boutique complète, sans la complexité</h2>
     <p class="lede">Vous vendez, la plateforme s'occupe du reste : vitrine, photos, paiement, livraison, et la visibilité d'une communauté de commerçants.</p></div>
   <div class="features">
