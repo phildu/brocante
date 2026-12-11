@@ -110,11 +110,12 @@ saas_page_start($cfg['name'] . ' — ' . $cfg['tagline'], 'Boutique en ligne, ga
 
   /* Spécifique à l'accueil : parcours, barre de sections, étiquettes. Le reste de l'identité est dans assets/saas.css. */
   .band-nav a { border-radius: 4px; }
-  .paths { counter-reset: parcours; gap: 20px; }
-  .path { counter-increment: parcours; border: 2px solid var(--line-strong); border-radius: 4px; box-shadow: 5px 5px 0 var(--line-strong); padding: 20px 22px 22px; }
+  .paths { gap: 20px; }
+  @media (min-width: 900px) { .paths { grid-template-columns: 2fr 1fr 1fr; } .path.p1 { grid-row: span 2; padding: 32px; } .path.p1 h3 { font-size: 2.2rem; } .path.p1 p { font-size: 1.1rem; max-width: 34ch; } .path.p4 { grid-column: span 2; } }
+  .path { border: 2px solid var(--line-strong); border-radius: 4px; box-shadow: 5px 5px 0 var(--line-strong); padding: 20px 22px 22px; }
   .path:hover { background: color-mix(in srgb, var(--label) 20%, var(--surface)); box-shadow: 5px 5px 0 var(--line-strong); }
   .path .big { display: none; }
-  .path h3::before { content: "N° " counter(parcours); display: block; margin-bottom: 6px; font-family: var(--mono); font-size: .8rem; font-weight: 500; color: var(--ink-soft); letter-spacing: 0; }
+  .sec-head .eyebrow, .sec-tag { display: none; }
   .path.p1, .path.p2, .path.p3, .path.p4 { --c: var(--accent); }
   .path .go { font-family: var(--mono); font-size: .9rem; }
   .type, .addon { border-radius: 4px; }
@@ -131,7 +132,10 @@ saas_page_start($cfg['name'] . ' — ' . $cfg['tagline'], 'Boutique en ligne, ga
     <a class="btn light" href="/inscription/"<?= cta_attrs('home_hero_primary') ?>><?= $e(cta_label('home_hero_primary')) ?></a>
     <a class="btn ghost" href="/galerie/creer.php"<?= cta_attrs('home_hero_gallery') ?>><?= $e(cta_label('home_hero_gallery')) ?></a>
   </div>
-  <ul class="stats">
+</div></section>
+
+<section class="block" style="padding-bottom:0"><div class="wrap">
+<ul class="stats">
     <li><strong><?= count($shops) ?></strong>commerce<?= count($shops) > 1 ? 's' : '' ?></li>
     <li><strong><?= (int) $pieces ?></strong>pièce<?= $pieces > 1 ? 's' : '' ?> en ligne</li>
     <li><strong><?= count($live) ?></strong>galerie<?= count($live) > 1 ? 's' : '' ?> et marché<?= count($live) > 1 ? 's' : '' ?></li>
