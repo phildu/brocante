@@ -30,10 +30,10 @@ $cfg = saas_config();
 $home = $cfg['home'];
 $homeBanners = saas_home_banners($cfg);
 $nameToken = static fn (string $s): string => str_replace(['{nom}', '{name}'], $cfg['name'], $s);
-$homeEyebrow = $home['eyebrow'] !== '' ? $nameToken($home['eyebrow']) : 'Boutiques · galeries · marchés aux puces · vides-greniers';
+$homeEyebrow = $home['eyebrow'] !== '' ? $nameToken($home['eyebrow']) : '';
 $homeTitle = $home['title'] !== '' ? $nameToken($home['title']) : 'Vendez, réunissez, organisez avec ' . $cfg['name'];
 $homeLede = $home['lede'] !== '' ? $nameToken($home['lede'])
-    : $cfg['tagline'] . " Une boutique en ligne pour vendre, ou un lieu à gérer : galerie marchande, marché aux puces, vide-grenier, marché de Noël, marché des producteurs, quartier. Photos et fiches préparées par l'IA, paiement par carte, plan interactif.";
+    : $cfg['tagline'] . " Photos et fiches préparées par l'IA, paiement par carte, plan interactif.";
 $shops = saas_directory();
 $pieces = array_sum(array_column($shops, 'count'));
 $live = array_values(array_filter(gallery_list(), static fn (array $g): bool => go_is_live($g)));
@@ -69,8 +69,8 @@ saas_page_start($cfg['name'] . ' — ' . $cfg['tagline'], 'Boutique en ligne, ga
   .band-nav a { flex: none; text-decoration: none; padding: 7px 14px; border-radius: 999px; font-weight: 600; font-size: .9rem; border: 1px solid var(--line); background: var(--surface); }
   .band-nav a:hover { border-color: var(--accent); color: var(--accent); }
   .paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
-  .path { --c: var(--accent); display: grid; gap: 8px; align-content: start; text-decoration: none; background: var(--surface); border: 1px solid var(--line); border-top: 6px solid var(--c); border-radius: var(--radius); padding: 22px; transition: transform .15s, box-shadow .15s; }
-  .path:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+  .path { --c: var(--accent); display: grid; gap: 8px; align-content: start; text-decoration: none; background: var(--surface); border: 1px solid var(--line); border-top: 6px solid var(--c); border-radius: var(--radius); padding: 22px; transition: box-shadow .15s; }
+  .path:hover { box-shadow: var(--shadow); }
   .path .big { font-size: 2rem; line-height: 1; } .path h3 { margin: 0; font-family: var(--display); font-size: 1.3rem; } .path p { margin: 0; color: var(--ink-soft); font-size: .94rem; }
   .path .go { margin-top: 4px; font-weight: 700; color: var(--c); }
   .path.p1 { --c: #b5502e; } .path.p2 { --c: #2f6b4f; } .path.p3 { --c: #3b5fa8; } .path.p4 { --c: #8a5a9e; }
@@ -113,14 +113,12 @@ saas_page_start($cfg['name'] . ' — ' . $cfg['tagline'], 'Boutique en ligne, ga
 <section class="hero<?= $homeBanners ? ' has-banner' : '' ?>">
   <?= banner_slides_html($homeBanners, (int) $home['overlay'], 'center', (bool) $home['slideshow']) ?>
   <div class="wrap">
-  <p class="eyebrow"><?= $e($homeEyebrow) ?></p>
+  <?php if ($homeEyebrow !== ''): ?><p class="eyebrow"><?= $e($homeEyebrow) ?></p><?php endif; ?>
   <h1><?= $e($homeTitle) ?></h1>
   <p class="lede"><?= $e($homeLede) ?></p>
   <div class="actions">
     <a class="btn light" href="/inscription/"<?= cta_attrs('home_hero_primary') ?>><?= $e(cta_label('home_hero_primary')) ?></a>
     <a class="btn ghost" href="/galerie/creer.php"<?= cta_attrs('home_hero_gallery') ?>><?= $e(cta_label('home_hero_gallery')) ?></a>
-    <a class="btn ghost" href="/portail/login.php"<?= cta_attrs('home_hero_login') ?>><?= $e(cta_label('home_hero_login')) ?></a>
-    <a class="btn ghost" href="#parcours"<?= cta_attrs('home_hero_help') ?>><?= $e(cta_label('home_hero_help')) ?></a>
   </div>
   <ul class="stats">
     <li><strong><?= count($shops) ?></strong>commerce<?= count($shops) > 1 ? 's' : '' ?></li>
