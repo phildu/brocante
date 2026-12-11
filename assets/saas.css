@@ -279,3 +279,35 @@ form.filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; back
   #step2-location-search { width: 100%; }
   #step2-locate { white-space: normal; }
 }
+
+/* Identité « étiquette de brocante » : bleu nuit, jaune étiquette, vert sapin ; titres en grotesque, prix et compteurs en chasse fixe. */
+:root {
+  --bg: #f1f2ec; --surface: #ffffff; --surface-2: #e6e8df; --ink: #101a33; --ink-soft: #4a5368; --line: #cdd1c3; --line-strong: #101a33;
+  --accent: #1f5a45; --accent-ink: #ffffff; --label: #f4c430; --hero-bg: #101a33; --hero-ink: #f1f2ec;
+  --radius: 6px; --shadow: 0 1px 2px rgba(16,26,51,.08), 0 10px 24px -14px rgba(16,26,51,.3);
+  --display: 'Bricolage Grotesque', 'Archivo', system-ui, sans-serif; --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0c1325; --surface: #141d35; --surface-2: #1c2644; --ink: #eef0e8; --ink-soft: #aab2c4; --line: #2b3657; --line-strong: #5d6c9a;
+    --accent: #7fd6ac; --accent-ink: #0c1325; --hero-bg: #070c19; --shadow: 0 1px 2px rgba(0,0,0,.5), 0 12px 28px -14px rgba(0,0,0,.7); }
+}
+h1, h2, h3, .brand { font-family: var(--display); letter-spacing: -.015em; }
+h2 { font-weight: 700; }
+.mark { border-radius: 6px; font-family: var(--display); font-weight: 800; }
+.btn { border-radius: 4px; }
+.btn:hover { transform: none; }
+.eyebrow, .sec-tag { font-family: var(--mono); font-size: .85rem; font-weight: 500; letter-spacing: 0; text-transform: none; }
+.sec-tag { border-radius: 3px; background: var(--label); color: #101a33; padding: 3px 10px; }
+.hero:not(.has-banner) { background: var(--hero-bg); color: var(--hero-ink); }
+.hero::after { display: none; }
+.hero h1 { font-weight: 800; font-size: clamp(2.4rem, 1rem + 5vw, 4.6rem); line-height: 1; max-width: 16ch; }
+.hero .btn.light { background: var(--hero-ink); color: #101a33; }
+.hero .btn.ghost { border-radius: 4px; }
+.hero :focus-visible { outline-color: var(--hero-ink); }
+.stats { gap: 12px 14px; }
+.stats li { display: inline-flex; align-items: baseline; gap: 8px; padding: 8px 16px; border: 2px solid var(--line-strong); border-radius: 4px; color: var(--ink); font-family: var(--mono); font-size: .9rem; font-weight: 500; }
+.stats strong { font-family: var(--mono); font-size: 1.15rem; font-weight: 700; margin: 0; }
+.feature { border-radius: 4px; } .feature .ico { display: none; }
+.shop, .gcard, .plan, .faq details, .cta-band { border-radius: 4px; }
+.steps li { border-radius: 4px; } .steps li::before { border-radius: 4px; font-family: var(--mono); }
+.pills span { border-radius: 3px; }

@@ -219,7 +219,8 @@ function saas_config(): array
         'logos' => array_filter(array_map(static fn ($v) => preg_match(SAAS_BRAND_PATH, (string) $v) ? (string) $v : '',
             array_intersect_key((array) ($saved['logos'] ?? []), array_flip(['horizontal', 'vertical', 'square'])))),
         'favicon' => preg_match(SAAS_BRAND_PATH, (string) ($saved['favicon'] ?? '')) ? (string) $saved['favicon'] : '',
-        'accent' => preg_match('/^#[0-9a-fA-F]{6}$/', $accent) ? strtolower($accent) : '#b5502e',
+        // #b5502e : ancien accent par défaut (terracotta), remplacé par le vert sapin tant qu'aucune autre couleur n'a été choisie.
+        'accent' => preg_match('/^#[0-9a-fA-F]{6}$/', $accent) && strtolower($accent) !== '#b5502e' ? strtolower($accent) : '#1f5a45',
         // Adresse IP du serveur indiquée aux boutiques qui rattachent un domaine
         // déjà acheté (enregistrement A). Vide : celle du serveur est proposée.
         'domain_ip' => filter_var((string) ($saved['domain_ip'] ?? ''), FILTER_VALIDATE_IP) ?: '',
@@ -1292,7 +1293,7 @@ function saas_page_start(string $title, string $description, string $active = ''
 <link rel="stylesheet" href="/assets/saas.css">
 <link rel="stylesheet" href="/assets/oauth.css">
 <link rel="stylesheet" href="/assets/pricing.css">
-<style>:root { --accent: <?= saas_e($accent) ?>; --accent-ink: <?= saas_e($ink) ?>; }</style>
+<style>:root { --accent: <?= saas_e($accent) ?>; --accent-ink: <?= saas_e($ink) ?>; }<?= $accent === '#1f5a45' ? ' @media (prefers-color-scheme: dark) { :root { --accent: #7fd6ac; --accent-ink: #0c1325; } }' : '' ?></style>
 </head>
 <body>
 <a class="skip" href="#contenu">Aller au contenu</a>
