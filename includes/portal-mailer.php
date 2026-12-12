@@ -6,12 +6,14 @@
 //
 // - Le mot de passe de la boîte vit dans .secrets/mailer.json (0600, jamais déployé, jamais réaffiché).
 // - Le mailer ne s'applique qu'aux messages dont l'expéditeur est du domaine du portail
-//   (bricbrok.com) : les boutiques qui écrivent depuis leur propre domaine restent sur mail().
+//   (bricbrok.com) ou d'un domaine de boutiques de la plateforme (aux-puces.com, sans réglage d'envoi à lui) : les boutiques
+//   qui écrivent depuis leur propre domaine restent sur mail().
 // - Si l'envoi SMTP échoue, l'appelant retombe sur mail() : un incident OVH ne bloque aucun parcours.
 // - La boîte contact@ se crée par l'API OVH (offre « MX Plan », routes /email/domain/*) avec les
 //   identifiants déjà saisis pour les domaines (.secrets/ovh.json) ; voir portail_mailer_ovh_*.
 
 require_once __DIR__ . '/notifications.php';
+require_once __DIR__ . '/adresses-publiques.php';
 
 const PORTAL_MAILER_ACCOUNT_RE = '/^[a-z0-9]([a-z0-9._-]{0,28}[a-z0-9])?$/';
 
@@ -156,7 +158,7 @@ function portal_mailer_address(string $fromHeader): string
     return strtolower(trim($h));
 }
 
-/** Vrai si le mailer prend en charge ce message : prêt, et expéditeur du domaine du portail. */
+/** Vrai si le mailer prend en charge ce message : prêt, et expéditeur du portail ou d'un domaine de boutiques (ou sous-domaine). */
 function portal_mailer_applies(string $fromHeader, ?array $config = null): bool
 {
     try {
@@ -166,7 +168,13 @@ function portal_mailer_applies(string $fromHeader, ?array $config = null): bool
     }
     if (!portal_mailer_ready($c)) return false;
     $addr = portal_mailer_address($fromHeader);
-    return filter_var($addr, FILTER_VALIDATE_EMAIL) !== false && substr(strrchr($addr, '@') ?: '', 1) === $c['domain'];
+    if (filter_var($addr, FILTER_VALIDATE_EMAIL) === false) return false;
+    $domain = substr(strrchr($addr, '@') ?: '', 1);
+    if ($domain === $c['domain']) return true;
+    foreach (adresse_domaines_boutiques() as $shops) {
+        if ($domain === $shops || str_ends_with($domain, '.' . $shops)) return true;
+    }
+    return false;
 }
 
 /** Point d'injection des tests : remplace l'envoi SMTP réel. */

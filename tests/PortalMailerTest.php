@@ -64,6 +64,14 @@ final class PortalMailerTest extends TestCase
         $this->assertNull(portal_mailer_dispatch('From: Boutique <noreply@autreboutique.fr>', 'a@b.fr', 'Objet', [], 'Corps'));
     }
 
+    public function testAppliesToShopDomainsWithoutMailSetup(): void
+    {
+        portal_mailer_save(['pass' => 'secret-Passe1']);
+        $this->assertTrue(portal_mailer_applies('From: Boutique <noreply@aux-puces.com>'));
+        $this->assertTrue(portal_mailer_applies('From: Boutique <noreply@petit-chalet.aux-puces.com>'));
+        $this->assertFalse(portal_mailer_applies('From: Boutique <noreply@fauxaux-puces.com>'));
+    }
+
     public function testDisabledFlagFallsBackToMail(): void
     {
         $this->ready();
