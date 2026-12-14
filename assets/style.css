@@ -1958,3 +1958,6 @@ img, video, canvas, iframe, svg { max-width: 100%; }
 .template-preview-bar ~ .shop-family { z-index: 1; }
 html[data-layout="mode"] .shop-family ~ header.site.md-over:not(.is-solid) { top: 34px; }
 html[data-layout="mode"] .template-preview-bar ~ .shop-family ~ header.site.md-over:not(.is-solid) { top: 67px; }
+.shop-family-cta { text-align: center; }
+.shop-family-cta h2 { font-size: 1.6rem; margin: 10px 0 18px; }
+.shop-family-cta p:last-child { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 0; }
