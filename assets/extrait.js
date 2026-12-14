@@ -62,7 +62,7 @@
     dlg.addEventListener('click', function (ev) { if (ev.target === dlg) dlg.close(); });
     dlg.addEventListener('close', function () { dlg.remove(); });   // retirer la fenêtre arrête le son
     dlg.showModal();
-    fetch('/extrait.php?ref=' + encodeURIComponent(btn.dataset.extrait))
+    fetch((window.APP_BASE || '') + '/extrait.php?ref=' + encodeURIComponent(btn.dataset.extrait))
       .then(function (r) { return r.json(); })
       .then(function (d) {
         if (d.title) title.textContent = d.title;

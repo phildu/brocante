@@ -11,7 +11,7 @@
   try { DATA = JSON.parse(document.getElementById('sa-data').textContent); } catch (e) { return; }
   var ACTION = root.dataset.action;
   var QA = root.dataset.qa;
-  var CATALOG = root.dataset.catalog || '/admin/catalog.php#produit-';
+  var CATALOG = root.dataset.catalog || (window.APP_BASE || '') + '/admin/catalog.php#produit-';
   var AI = root.dataset.ai === '1';
 
   var state = {
