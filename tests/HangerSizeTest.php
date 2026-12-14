@@ -57,6 +57,7 @@ final class HangerSizeTest extends TestCase
     {
         require_once __DIR__ . '/../includes/functions.php';
         $this->assertStringContainsString('remove the hanger', build_detoure_fallback_prompt());
+        $this->assertStringContainsString('sleeves', build_detoure_fallback_prompt());
     }
 
     public function testDimensionsGoWithEveryScene(): void

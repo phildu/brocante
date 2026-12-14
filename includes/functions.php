@@ -2783,6 +2783,9 @@ function build_detoure_fallback_prompt(): string
         . "Exception for a garment hanging on a hanger: remove the hanger, its hook, bar, clips and any clothes line or "
         . "pegs completely, and straighten the garment so that it is upright, front facing, shoulders or waist level and "
         . "centered — without redesigning, lengthening or shortening anything. No person, no mannequin. "
+        // Manches collées au corps : la coupe se lit mal, et la forme des manches se confond avec celle du vêtement.
+        . "If the garment has sleeves that hang against or over its body, move them slightly away from it, symmetrically, "
+        . "so that a narrow strip of white background separates each sleeve from the body — same sleeve length, width, cuffs and fabric. "
         . "Respond with the generated image only, no text in your reply.";
 }
 
