@@ -805,7 +805,7 @@
   });
   $('sp-zip').addEventListener('click', function () {
     if (!sheetRef) return;
-    var form = el('form'); form.method = 'post'; form.action = '/admin/studio-pack.php'; form.hidden = true;
+    var form = el('form'); form.method = 'post'; form.action = (window.APP_BASE || '') + '/admin/studio-pack.php'; form.hidden = true;
     var f = packFields(); f.ref = sheetRef;
     Object.keys(f).forEach(function (k) { var i = el('input'); i.type = 'hidden'; i.name = k; i.value = f[k]; form.appendChild(i); });
     document.body.appendChild(form); form.submit(); form.remove();

@@ -111,7 +111,7 @@
   function save() {
     var my = ++seq, fd = new FormData();
     fd.append('csrf', box.dataset.csrf); fd.append('ref', box.dataset.ref); fd.append('order', shownIds().join(','));
-    fetch('/admin/diaporama-action.php', { method: 'POST', body: fd, credentials: 'same-origin' })
+    fetch((window.APP_BASE || '') + '/admin/diaporama-action.php', { method: 'POST', body: fd, credentials: 'same-origin' })
       .then(function (r) { return r.json(); })
       .then(function (res) { if (my !== seq) return; if (res.ok) say('Enregistré ✓'); else say(res.error || 'Échec de l\'enregistrement.', 'error'); })
       .catch(function () { if (my === seq) say('Connexion perdue : modification non enregistrée.', 'error'); });

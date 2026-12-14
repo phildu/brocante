@@ -160,8 +160,8 @@
     if (status) { status.textContent = 'Envoi du selfie…'; status.hidden = false; }
     close();
     fetch(form.action, { method: 'POST', body: fd, credentials: 'same-origin' })
-      .then(function () { window.location.href = '/admin/profile.php'; })
-      .catch(function () { window.location.href = '/admin/profile.php'; });
+      .then(function () { window.location.href = (window.APP_BASE || '') + '/admin/profile.php'; })
+      .catch(function () { window.location.href = (window.APP_BASE || '') + '/admin/profile.php'; });
   }
 
   function open(trigger) {
