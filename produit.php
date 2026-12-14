@@ -85,7 +85,7 @@ if ($view = shop_view('product')) {
       <?php if ($gallery): ?>
         <div class="pg-main">
           <?php foreach ($gallery as $i => $g): ?>
-            <div class="pg-slide<?= $i === 0 ? ' is-active' : '' ?><?= $g['only'] ? ' pg-only-' . $g['only'] : '' ?>" data-slide="<?= $i ?>">
+            <div class="pg-slide<?= $i === 0 ? ' is-active' : '' ?><?= $g['only'] ? ' pg-only-' . $g['only'] : '' ?>" data-slide="<?= $i ?>" data-origin="<?= h(photo_origin($g['label'], (bool) $g['illustration'], $g['type'])) ?>">
               <?php if ($g['type'] === 'video'): ?>
                 <video src="/<?= h($g['src']) ?>" controls muted loop playsinline></video>
               <?php else: ?>
@@ -115,6 +115,22 @@ if ($view = shop_view('product')) {
             <?php endforeach; ?>
           </div>
         <?php endif; ?>
+        <p style="margin:8px 0 0;">
+          <button type="button" class="btn-small" data-photo-info aria-expanded="false">ⓘ Détails de l'image</button>
+          <span data-photo-info-text role="status" hidden style="margin-left:8px;"></span>
+        </p>
+        <script>
+        (function () {
+          var box = document.querySelector('.product-gallery'), btn = box.querySelector('[data-photo-info]'), text = box.querySelector('[data-photo-info-text]');
+          function update() { var s = box.querySelector('.pg-slide.is-active'); text.textContent = s ? s.dataset.origin : ''; }
+          btn.addEventListener('click', function () {
+            text.hidden = !text.hidden;
+            btn.setAttribute('aria-expanded', String(!text.hidden));
+            update();
+          });
+          new MutationObserver(update).observe(box.querySelector('.pg-main'), { subtree: true, attributes: true, attributeFilter: ['class'] });
+        })();
+        </script>
       <?php else: ?>
         <div class="pg-main"><div class="pg-slide is-active"><?= product_media_html($product) ?></div></div>
       <?php endif; ?>

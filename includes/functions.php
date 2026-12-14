@@ -703,6 +703,9 @@ function product_photos_list(string $ref): array
  */
 function sync_cover_photo(string $ref): void
 {
+    // Passage obligé après tout ajout d'image : les images générées y reçoivent leur filigrane « IA ».
+    require_once __DIR__ . '/ai-watermark.php';
+    ai_watermark_product($ref);
     // A real, non-hidden photo is always preferred as the cover shown on grid
     // cards, even if an AI-generated illustration was reordered or added ahead
     // of it — the catalogue thumbnail should never default to a staged shot,
@@ -714,6 +717,16 @@ function sync_cover_photo(string $ref): void
     $cover = $stmt->fetchColumn();
     $upd = db()->prepare('UPDATE products SET photo = ? WHERE ref = ?');
     $upd->execute([$cover ?: null, $ref]);
+}
+
+/** D'où vient une image de la galerie, en clair pour l'acheteur. */
+function photo_origin(string $label, bool $illustration, string $type = 'photo'): string
+{
+    if (!$illustration) return $type === 'video' ? 'Vidéo originale' : 'Photo originale, non retouchée par IA';
+    if (str_starts_with($label, 'Détourée')) return 'Photo détourée par IA (fond remplacé par du blanc)';
+    if (str_starts_with($label, 'Ambiance')) return 'Mise en situation générée par IA';
+    if (str_starts_with($label, 'Échelle')) return 'Photo détourée par IA, avec des cotes approximatives';
+    return 'Image modifiée par IA';
 }
 
 /**
@@ -1408,7 +1421,8 @@ function image_uniform_edge_color(GdImage $img): ?array
  */
 function prepare_generation_source(string $srcAbsPath, string $aspectRatio, float $fill = GENERATED_IMAGE_SUBJECT_FILL): ?string
 {
-    $src = @imagecreatefromstring((string) @file_get_contents($srcAbsPath));
+    require_once __DIR__ . '/ai-watermark.php';
+    $src = @imagecreatefromstring((string) @file_get_contents(ai_clean_path($srcAbsPath)));
     if (!$src) return null;
     $canvas = pad_image_to_ratio($src, aspect_ratio_value($aspectRatio), $fill);
     $tmp = tempnam(sys_get_temp_dir(), 'gen') . '.jpg';
@@ -1645,6 +1659,7 @@ function run_mobile_variant(int $photoId): array
         }
         if ($target === 'mobile') {
             db()->prepare('UPDATE product_photos SET path_mobile = ?, mobile_pending = NULL WHERE id = ?')->execute([$path, $photoId]);
+            sync_cover_photo($row['product_ref']);
             return ['ok' => true, 'path' => $path];
         }
         $srcWasMobile = image_format_kind(__DIR__ . '/../' . $srcRel) === 'mobile';
