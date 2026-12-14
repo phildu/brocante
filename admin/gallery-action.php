@@ -294,12 +294,13 @@ switch ($action) {
 
     case 'generate': {
         $kind = (string) ($_POST['kind'] ?? '');
-        if (!in_array($kind, ['detoure', 'ambiance', 'angle', 'complete', 'video'], true)) break;
+        if (!in_array($kind, ['detoure', 'ambiance', 'angle', 'complete', 'libre', 'video'], true)) break;
         if ($kind !== 'video' && ($gate = ai_gate())) { flash_set($gate, 'error'); break; }
 
         $sourcePhotoId = (int) ($_POST['source_photo_id'] ?? 0);
         $anglePreset = (string) ($_POST['angle_preset'] ?? 'auto');
         $keywords = trim((string) ($_POST['keywords'] ?? ''));
+        if ($kind === 'libre' && $keywords === '') { flash_set('Sans type : écrivez votre consigne.', 'error'); break; }
 
         // Une ou plusieurs photos de départ (ids dans l'ordre choisi ; la première est la photo principale).
         $ids = array_values(array_unique(array_filter(array_map('intval', explode(',', (string) ($_POST['source_photo_ids'] ?? ''))))));
@@ -421,7 +422,7 @@ switch ($action) {
             break;
         }
 
-        // ambiance / angle / complete : appel Gemini synchrone (pas de tâche
+        // ambiance / angle / complete / libre : appel Gemini synchrone (pas de tâche
         // de fond, donc ça marche aussi sur un hébergement qui désactive
         // exec()/shell_exec()) — l'image source est réduite avant l'envoi
         // pour que la réponse reste rapide même sur une grosse photo (voir
@@ -448,6 +449,7 @@ switch ($action) {
             'ambiance' => build_ambiance_prompt($keywords, $scene),
             'angle' => build_angle_prompt($anglePreset, $keywords),
             'complete' => build_complete_prompt($keywords),
+            'libre' => $keywords,   // sans type : la consigne du vendeur, telle quelle
         } . multi_photo_prompt(1 + count($extras));
         // Version ordinateur (3:2) maintenant ; la version smartphone (9:16)
         // suit dans une requête séparée (queue_mobile_variant), pour rester
@@ -462,10 +464,10 @@ switch ($action) {
             break;
         }
         // La photo prend le nom de la consigne (« Ambiance — portée par une femme en mouvement ») : renommable ensuite.
-        $label = generated_photo_label(['ambiance' => 'Ambiance', 'angle' => 'Autre angle', 'complete' => 'Objet complété'][$kind], $keywords);
+        $label = generated_photo_label(['ambiance' => 'Ambiance', 'angle' => 'Autre angle', 'complete' => 'Objet complété', 'libre' => 'Image libre'][$kind], $keywords);
         $photoId = add_product_photo($ref, $desktop, $label, true);
         queue_mobile_variant($photoId, $desktop, $kind === 'ambiance' ? $sourcePath : null, $kind === 'ambiance' ? $keywords : '', $scene, $sizePreset);
-        $doneLabel = ['ambiance' => "La photo d'ambiance", 'angle' => 'La vue sous un autre angle', 'complete' => "Le complément de l'objet"][$kind];
+        $doneLabel = ['ambiance' => "La photo d'ambiance", 'angle' => 'La vue sous un autre angle', 'complete' => "Le complément de l'objet", 'libre' => "L'image"][$kind];
         flash_set("$doneLabel a été générée et ajoutée à la galerie (format ordinateur 3:2) sous le nom « $label »" . ($keywords !== '' ? ' d\'après votre consigne' : '') . '. La version smartphone 9:16 se génère maintenant, sans rien bloquer.' . ($extras ? ' (à partir de ' . (1 + count($extras)) . ' photos de la pièce)' : ''));
         break;
     }
