@@ -3,6 +3,8 @@
 // Photo cotée : une copie de la photo détourée avec ses dimensions approximatives (celles de la fiche, « taille »).
 // Dessin local (GD), sans IA ; la photo détourée d'origine reste intacte (elle sert de source aux mises en situation).
 
+require_once __DIR__ . '/ai-watermark.php';
+
 const SCALE_PHOTO_LABEL = 'Échelle approximative';
 
 /** Cotes en cm lues dans la taille : ['v' => hauteur sur la photo, 'h' => largeur sur la photo], selon le type de pièce. */
@@ -93,7 +95,7 @@ function product_scale_photo(string $ref, ?string $root = null): bool
     }
     if (!$product || !$cutout) return false;
     $dims = scale_photo_dimensions((string) $product['size_text'], (string) ($product['nature'] ?? ''));
-    $src = $dims ? @imagecreatefromstring((string) @file_get_contents($root . '/' . $cutout['path'])) : false;
+    $src = $dims ? @imagecreatefromstring((string) @file_get_contents(ai_clean_path($root . '/' . $cutout['path']))) : false;
     $bytes = $src ? scale_photo_render($src, $dims, dirname(__DIR__) . '/assets/fonts/Poppins-SemiBold.ttf') : null;
     if ($bytes === null) return false;
     $path = save_binary_photo($bytes, 'product-' . $ref . '-cotes', 'jpg', 1800);

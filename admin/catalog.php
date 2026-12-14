@@ -139,6 +139,8 @@ function catalog_sort_link(string $key, string $label, string $sortKey, string $
       <p class="publish-status" data-kind="<?= h($flash['kind']) ?>" style="margin-bottom:20px;"><?= h($flash['message']) ?></p>
     <?php endif; ?>
 
+    <p><a class="btn-small" href="/admin/rapport-fiches.php">Rapport des fiches (certitude, Vinted, Leboncoin)</a></p>
+
     <?= catalog_alerts_html() ?>
 
     <div id="keycheck-box"><?= keycheck_alert_html() ?></div>

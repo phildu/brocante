@@ -256,6 +256,7 @@
         "costs_seeded",
         "days",
         "enabled",
+        "field_checks",
         "footer_note",
         "from_activation",
         "gift_quota_bar",
