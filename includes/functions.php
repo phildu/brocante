@@ -2786,6 +2786,9 @@ function build_detoure_fallback_prompt(): string
         // Manches collées au corps : la coupe se lit mal, et la forme des manches se confond avec celle du vêtement.
         . "If the garment has sleeves that hang against or over its body, move them slightly away from it, symmetrically, "
         . "so that a narrow strip of white background separates each sleeve from the body — same sleeve length, width, cuffs and fabric. "
+        // Défroissage léger seulement : les défauts réels restent visibles, l'acheteur ne doit pas être trompé.
+        . "Gently smooth the creases and folds due to storage, as if lightly ironed, keeping the fabric texture, seams and pressed pleats — "
+        . "but never erase stains, holes, pilling, fading or any other real sign of wear. "
         . "Respond with the generated image only, no text in your reply.";
 }
 
