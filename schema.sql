@@ -77,6 +77,7 @@ CREATE TABLE IF NOT EXISTS products (
   nature TEXT,
   sous_categorie TEXT,
   barcode TEXT,
+  extrait_url TEXT, -- lien d'un extrait à lire, écouter ou voir (sinon recherche automatique)
   weight_grams INTEGER NOT NULL DEFAULT 0,
   featured INTEGER NOT NULL DEFAULT 0,
   is_hidden INTEGER NOT NULL DEFAULT 0,

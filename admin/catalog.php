@@ -351,6 +351,9 @@ function catalog_sort_link(string $key, string $label, string $sortKey, string $
                   <div class="field"><label>Code-barres / ISBN</label><input type="text" name="barcode" inputmode="numeric" maxlength="20" value="<?= h($p['barcode'] ?? '') ?>" placeholder="EAN, ISBN" data-barcode-field></div>
                 </div>
                 <div class="field-row-3">
+                  <div class="field"><label>Lien de l'extrait (facultatif)</label><input type="url" name="extrait_url" maxlength="500" value="<?= h($p['extrait_url'] ?? '') ?>" placeholder="YouTube, Deezer, Spotify, fichier MP3 ou PDF"></div>
+                </div>
+                <div class="field-row-3">
                   <div class="field"><label>Nature <?= $aiBtn('nature', 'Détecter la nature (vêtement, déco…) et la sous-catégorie') ?></label><select name="nature"><?= product_nature_select_html($p['nature'] ?? null) ?></select></div>
                   <div class="field"><label>Sous-catégorie</label><select name="sous_categorie"><?= product_subcategory_select_html($p['sous_categorie'] ?? null) ?></select></div>
                   <div></div>
@@ -551,6 +554,9 @@ function catalog_sort_link(string $key, string $label, string $sortKey, string $
             <div class="field"><label>Nature <?= $aiBtn('nature', 'Détecter la nature (vêtement, déco…) et la sous-catégorie') ?></label><select name="nature"><?= product_nature_select_html(null) ?></select></div>
             <div class="field"><label>Sous-catégorie</label><select name="sous_categorie"><?= product_subcategory_select_html(null) ?></select></div>
             <div class="field"><label>Code-barres / ISBN</label><input type="text" name="barcode" inputmode="numeric" maxlength="20" placeholder="EAN, ISBN, UPC"></div>
+          </div>
+          <div class="field-row-3">
+            <div class="field"><label>Lien de l'extrait (facultatif)</label><input type="url" name="extrait_url" maxlength="500" placeholder="YouTube, Deezer, Spotify, fichier MP3 ou PDF"></div>
           </div>
           <div class="field-row-3">
             <div class="field"><label>Taille <?= $aiBtn('size', 'Lire la taille sur l\'étiquette ou estimer les dimensions') ?></label><input type="text" name="size_text" placeholder="ex : 20 × 15 × 30 cm, M, 38"></div>
