@@ -178,7 +178,7 @@ function ambiance_family(array $product): string
     $has = static fn (string $re): bool => (bool) preg_match('/\b(?:' . $re . ')\b/u', $text);
 
     // Linge, lingerie, maillots et vêtements d'enfant : jamais portés par une personne sur l'image.
-    if ($nature === 'vetements' && in_array($sub, ['lingerie', 'maillots'], true)) return 'bedroom';
+    if ($nature === 'vetements' && in_array($sub, ['lingerie', 'sous_vetements', 'maillots'], true)) return 'bedroom';
     if ($nature === 'vetements' && $sub === 'enfant' || $nature === 'chaussures' && $sub === 'chaussures_enfant') return 'nursery';
 
     switch ($nature) {
@@ -322,7 +322,7 @@ function ambiance_scene_setting(array $product): array
         ];
     }
     // Lingerie et maillots : présentés sur un mannequin de couture, jamais sur une personne.
-    if (($product['nature'] ?? '') === 'vetements' && in_array($product['sous_categorie'] ?? '', ['lingerie', 'maillots'], true)) {
+    if (($product['nature'] ?? '') === 'vetements' && in_array($product['sous_categorie'] ?? '', ['lingerie', 'sous_vetements', 'maillots'], true)) {
         [$en, $fr] = AMBIANCE_HOME_SETTINGS['bedroom'][array_rand(AMBIANCE_HOME_SETTINGS['bedroom'])];
         return [
             'family' => $family, 'person' => false,
