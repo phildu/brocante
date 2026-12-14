@@ -807,6 +807,7 @@
     aspect-ratio: 3 / 2;
     background: var(--surface-2);
     display: flex;
+    overflow: hidden; /* sinon une photo verticale seule agrandit le cadre */
     align-items: center;
     justify-content: center;
   }
