@@ -153,6 +153,7 @@ $pendingVideos = array_map(static fn (array $j): array => ['id' => (int) $j['id'
               <option value="ambiance">🪄 Mise en situation (ambiance)</option>
               <option value="detoure">✂️ Détourage (fond transparent)</option>
               <option value="complete">🧩 Compléter l'objet (tronqué)</option>
+              <option value="libre">📝 Sans type (votre consigne seule)</option>
               <?php endif; ?>
               <option value="video">🎬 Petite vidéo (zoom, travelling) — gratuite</option>
               <?php if ($aiOn): ?>
@@ -232,10 +233,10 @@ $pendingVideos = array_map(static fn (array $j): array => ['id' => (int) $j['id'
         </div>
         <button type="submit" class="btn btn-primary">Générer</button>
         <span class="hint" id="gen-cost" style="margin:0 0 0 12px;" data-costs="<?= h(json_encode([
-            'angle' => ai_estimate_label(['image' => 2]), 'ambiance' => ai_estimate_label(['image' => 2]), 'complete' => ai_estimate_label(['image' => 2]),
+            'angle' => ai_estimate_label(['image' => 2]), 'ambiance' => ai_estimate_label(['image' => 2]), 'complete' => ai_estimate_label(['image' => 2]), 'libre' => ai_estimate_label(['image' => 2]),
             'detoure' => FAL_API_KEY ? ai_estimate_label(['cutout' => 1]) : ai_estimate_label(['image' => 1]), 'video' => '',
         ])) ?>" data-veo-costs="<?= h(json_encode(veo_cost_labels())) ?>"
-          data-eur="<?= h(json_encode(['angle' => ai_eur(ai_estimate_usd(['image' => 2])), 'ambiance' => ai_eur(ai_estimate_usd(['image' => 2])), 'complete' => ai_eur(ai_estimate_usd(['image' => 2])),
+          data-eur="<?= h(json_encode(['angle' => ai_eur(ai_estimate_usd(['image' => 2])), 'ambiance' => ai_eur(ai_estimate_usd(['image' => 2])), 'complete' => ai_eur(ai_estimate_usd(['image' => 2])), 'libre' => ai_eur(ai_estimate_usd(['image' => 2])),
             'detoure' => ai_eur(ai_estimate_usd(ai_cutout_counts())), 'video' => 0])) ?>"
           data-veo-eur="<?= h(json_encode(veo_cost_eur_map())) ?>"></span>
       </form>
@@ -253,7 +254,7 @@ $pendingVideos = array_map(static fn (array $j): array => ['id' => (int) $j['id'
         var veoField = document.getElementById('gen-veo-field');
         var genForm = document.getElementById('generate-form');
         var ffmpegOk = genForm.dataset.ffmpeg === '1';
-        var costNote = { angle: ' : image 3:2 + version 9:16', ambiance: ' : image 3:2 + version 9:16', complete: ' : image 3:2 + version 9:16', detoure: '' };
+        var costNote = { angle: ' : image 3:2 + version 9:16', ambiance: ' : image 3:2 + version 9:16', complete: ' : image 3:2 + version 9:16', libre: ' : image 3:2 + version 9:16', detoure: '' };
         var eur = JSON.parse(cost.dataset.eur), veoEur = JSON.parse(cost.dataset.veoEur);
         function fmt(v) { return v < 0.005 ? '< 0,01 €' : '≈ ' + v.toFixed(2).replace('.', ',') + ' €'; }
 
@@ -320,6 +321,8 @@ $pendingVideos = array_map(static fn (array $j): array => ['id' => (int) $j['id'
           videoField.style.display = k === 'video' ? '' : 'none';
           veoField.style.display = k === 'video_ai' ? '' : 'none';
           keywordsField.style.display = (k === 'detoure' || k === 'video') ? 'none' : '';
+          genForm.elements.keywords.required = k === 'libre';
+          keywordsField.querySelector('label').textContent = k === 'libre' ? 'Votre consigne (obligatoire)' : 'Mots-clés / précisions (optionnel)';
         }
         genForm.elements.model.addEventListener('change', sync);
         genForm.elements.seconds.addEventListener('change', sync);

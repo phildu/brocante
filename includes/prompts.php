@@ -5,7 +5,7 @@
 // (« Indications pour l'IA »). Propres à chaque commerce ; partagés par toute son équipe.
 
 /** Types de prompts : un par génération de la galerie, plus les indications de fiche. */
-const SAVED_PROMPT_KINDS = ['ambiance', 'angle', 'complete', 'video_ai', 'notes'];
+const SAVED_PROMPT_KINDS = ['ambiance', 'angle', 'complete', 'libre', 'video_ai', 'notes'];
 const SAVED_PROMPT_MAX_LENGTH = 300;
 /** Prompts gardés au plus par type (au-delà, il faut en supprimer avant d'en ajouter). */
 const SAVED_PROMPT_MAX_PER_KIND = 40;
@@ -203,6 +203,8 @@ function prompt_preview_parts(string $kind, string $text, string $anglePreset = 
             return [['label' => $label, 'text' => build_angle_prompt($anglePreset, $text), 'text_fr' => build_angle_prompt_fr($anglePreset, $text)], $framing(false)];
         case 'complete':
             return [['label' => $label, 'text' => build_complete_prompt($text), 'text_fr' => build_complete_prompt_fr($text)], $framing(false)];
+        case 'libre':
+            return [['label' => 'Votre consigne, envoyée telle quelle', 'text' => $text, 'text_fr' => $text], $framing(false)];
         case 'video_ai':
             return [['label' => "Prompt envoyé à Veo (mouvement : au choix de l'IA)", 'text' => build_veo_prompt('auto', $text), 'text_fr' => build_veo_prompt_fr('auto', $text)]];
         case 'notes':
