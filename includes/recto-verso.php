@@ -196,6 +196,8 @@ function photo_is_cutout(array $row): bool
  */
 function apply_generated_only(string $ref, bool $force = false): int
 {
+    require_once __DIR__ . '/recto-verso-calibre.php';
+    recto_verso_calibrate($ref);
     if (!$force && !hide_shooting_photos_enabled()) return 0;
     $rows = product_photos_list($ref);
     $generated = array_filter($rows, static fn (array $r): bool => ($r['type'] ?? 'photo') === 'photo' && $r['is_illustration'] && !photo_is_cutout($r));
@@ -206,7 +208,8 @@ function apply_generated_only(string $ref, bool $force = false): int
     foreach ($rows as $r) {
         if (($r['type'] ?? 'photo') !== 'photo' || $r['is_hidden']) continue;
         $isRaw = !$r['is_illustration'] && !photo_is_cutout($r) && !recto_verso_is_closeup($r);
-        $isOtherCutout = photo_is_cutout($r) && !empty($r['cutout_of']) && (int) $r['cutout_of'] !== $mainId;
+        $isOtherCutout = photo_is_cutout($r) && !empty($r['cutout_of']) && (int) $r['cutout_of'] !== $mainId
+            && !preg_match(RECTO_VERSO_BACK, $r['label']); // le verso reste visible à côté du recto
         if ($isRaw || $isOtherCutout) $ids[] = (int) $r['id'];
     }
     foreach ($ids as $id) db()->prepare('UPDATE product_photos SET is_hidden = 1 WHERE id = ?')->execute([$id]);
