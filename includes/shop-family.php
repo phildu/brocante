@@ -162,3 +162,106 @@ function family_create(string $parentSlug, array $form, ?array $appearance = nul
     if (!shop_state_is_public($state) || $state['gesture'] !== null) shop_state_save($slug, $state);
     return $slug;
 }
+
+/** Boutiques vers lesquelles le compte principal de $slug peut déplacer un article : même famille et même compte principal. */
+function family_move_targets(string $slug): array
+{
+    $members = family_members($slug);
+    if (!isset($members[$slug])) return [];
+    return array_filter($members, static fn (array $config, string $key): bool => $key !== $slug && family_same_login($members[$slug], $config), ARRAY_FILTER_USE_BOTH);
+}
+
+/** Rayons d'une boutique quelconque : univers adaptés dans son administration, sinon ceux de son tenant.php. */
+function family_categories(array $config): array
+{
+    $pdo = ua_shop_db($config);
+    if ($pdo !== null) {
+        try {
+            $list = json_decode((string) $pdo->query("SELECT value FROM settings WHERE name = 'universes'")->fetchColumn(), true);
+            if (is_array($list) && $list) return array_values($list);
+        } catch (Throwable $e) {
+        }
+    }
+    return array_values((array) ($config['categories'] ?? []));
+}
+
+/**
+ * Déplace la fiche $ref (texte, prix, photos) de la base $from vers la base $to, dans le rayon $category. Les fichiers photo
+ * restent en place : uploads/ est commun aux boutiques. Retourne la référence attribuée dans la boutique d'arrivée.
+ */
+function family_move_product_rows(PDO $from, PDO $to, string $ref, array $category, int $itemLimit = 0): string
+{
+    $stmt = $from->prepare('SELECT * FROM products WHERE ref = ?');
+    $stmt->execute([$ref]);
+    $product = $stmt->fetch(PDO::FETCH_ASSOC);
+    if (!$product) throw new InvalidArgumentException('Article introuvable.');
+    if ((int) $product['stock'] <= 0) throw new InvalidArgumentException('Une pièce vendue reste dans la boutique qui l’a vendue.');
+    if (!empty($product['source_id'])) {
+        throw new InvalidArgumentException('Cet article vient d’une boutique connectée : il serait réimporté ici à la prochaine synchronisation.');
+    }
+    $stmt = $from->prepare('SELECT * FROM product_photos WHERE product_ref = ? ORDER BY id');
+    $stmt->execute([$ref]);
+    $photos = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    // Colonnes ajoutées à la volée dans la boutique de départ et pas encore dans l'autre : créées pour ne rien perdre.
+    foreach (['products' => [$product], 'product_photos' => $photos] as $table => $rows) {
+        $have = $to->query("PRAGMA table_info($table)")->fetchAll(PDO::FETCH_COLUMN, 1);
+        foreach ($from->query("PRAGMA table_info($table)")->fetchAll(PDO::FETCH_ASSOC) as $column) {
+            $name = $column['name'];
+            if (in_array($name, $have, true) || !array_filter($rows, static fn (array $r): bool => $r[$name] !== null)) continue;
+            $to->exec("ALTER TABLE $table ADD COLUMN $name {$column['type']}"
+                . ($column['dflt_value'] !== null ? ($column['notnull'] ? ' NOT NULL' : '') . ' DEFAULT ' . $column['dflt_value'] : ''));
+        }
+    }
+    $insert = static function (string $table, array $row) use ($to): void {
+        $row = array_intersect_key($row, array_flip($to->query("PRAGMA table_info($table)")->fetchAll(PDO::FETCH_COLUMN, 1)));
+        $to->prepare("INSERT INTO $table (" . implode(', ', array_keys($row)) . ') VALUES (' . implode(', ', array_fill(0, count($row), '?')) . ')')
+            ->execute(array_values($row));
+    };
+
+    $to->beginTransaction();
+    try {
+        if ($itemLimit > 0 && (int) $to->query('SELECT COUNT(*) FROM products WHERE stock > 0')->fetchColumn() >= $itemLimit) {
+            throw new InvalidArgumentException("La boutique d’arrivée a atteint sa limite de $itemLimit articles.");
+        }
+        $n = (int) $to->query('SELECT MAX(CAST(ref AS INTEGER)) FROM products')->fetchColumn() + 1;
+        $newRef = $n < 100 ? str_pad((string) $n, 3, '0', STR_PAD_LEFT) : (string) $n;
+
+        $row = array_diff_key($product, array_flip(['source_id', 'external_id', 'external_url', 'synced_at']));
+        $row['ref'] = $newRef;
+        if ($row['cat'] !== $category['key']) $row['icon'] = $category['icon'] ?? $row['icon'];
+        $row['cat'] = $category['key'];
+        $row['featured'] = 0;
+        $row['sort_order'] = (int) $to->query('SELECT MAX(sort_order) FROM products')->fetchColumn() + 1;
+        $insert('products', $row);
+
+        $ids = [];
+        foreach ($photos as $photo) {
+            $old = (int) $photo['id'];
+            unset($photo['id']);
+            $photo['product_ref'] = $newRef;
+            if (!empty($photo['cutout_of'])) $photo['cutout_of'] = $ids[(int) $photo['cutout_of']] ?? null;
+            $insert('product_photos', $photo);
+            $ids[$old] = (int) $to->lastInsertId();
+        }
+        $to->commit();
+    } catch (Throwable $e) {
+        $to->rollBack();
+        throw $e;
+    }
+    $from->prepare('DELETE FROM product_photos WHERE product_ref = ?')->execute([$ref]);
+    $from->prepare('DELETE FROM products WHERE ref = ?')->execute([$ref]);
+    return $newRef;
+}
+
+/** Bloc « Nos autres boutiques » de l'accueil ; vide s'il n'y a aucune autre boutique ouverte au public. */
+function family_cta_html(string $slug): string
+{
+    $others = array_filter(family_public_links($slug), static fn (array $link): bool => !$link['current']);
+    if (!$others) return '';
+    $html = '<section class="shop-family-cta"><div class="wrap"><p class="eyebrow">Nos autres boutiques</p><h2>Poursuivez la visite</h2><p>';
+    foreach ($others as $link) {
+        $html .= '<a class="btn btn-primary" href="' . htmlspecialchars($link['url'], ENT_QUOTES) . '">' . htmlspecialchars($link['name'], ENT_QUOTES) . ' →</a>';
+    }
+    return $html . '</p></div></section>';
+}

@@ -804,6 +804,7 @@ function auth_action_map(): array
         'save-product.php' => ['*' => 'boutique.produits.modifier'],
         'add-product.php' => ['*' => 'boutique.produits.creer'],
         'delete-product.php' => ['*' => 'boutique.produits.supprimer'],
+        'move-product.php' => ['*' => 'boutique.produits.supprimer'],
         'batch-import-action.php' => [
             'upload' => 'boutique.import_lot.creer', 'regroup' => 'boutique.import_lot.creer', 'confirm_grouping' => 'boutique.import_lot.creer',
             'choose_photo' => 'boutique.import_lot.creer', 'skip_group' => 'boutique.import_lot.creer', 'process_group' => 'boutique.import_lot.creer',

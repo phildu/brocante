@@ -13,6 +13,13 @@ if (isset($_POST['alert_done'])) {
     exit;
 }
 
+// Boutiques connexes où le compte principal peut déplacer un article, avec leurs rayons.
+require_once __DIR__ . '/../includes/shop-family.php';
+$moveTargets = [];
+if ((admin_session()['id'] ?? null) === null) {
+    foreach (family_move_targets(tenant_slug()) as $targetSlug => $target) $moveTargets[$targetSlug] = ['name' => (string) $target['name'], 'categories' => family_categories($target)];
+}
+
 $content = get_content();
 $flash = flash_get();
 $conditionRatesJson = json_encode(product_condition_price_rates(), JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_TAG | JSON_HEX_QUOT | JSON_THROW_ON_ERROR);
@@ -464,6 +471,17 @@ function catalog_sort_link(string $key, string $label, string $sortKey, string $
           </div>
           <footer class="pm-foot">
             <button type="submit" form="pmd-<?= h($ref) ?>" class="admin-delete pm-del" formnovalidate>Supprimer</button>
+            <?php if ($moveTargets && (int) $p['stock'] > 0): ?>
+              <select form="pmm-<?= h($ref) ?>" name="target" required aria-label="Déplacer vers une autre boutique">
+                <option value="">Déplacer vers…</option>
+                <?php foreach ($moveTargets as $targetSlug => $target): ?>
+                  <optgroup label="<?= h($target['name']) ?>">
+                    <?php foreach ($target['categories'] as $c): ?><option value="<?= h($targetSlug . '|' . $c['key']) ?>"><?= h($c['label']) ?></option><?php endforeach; ?>
+                  </optgroup>
+                <?php endforeach; ?>
+              </select>
+              <button type="submit" form="pmm-<?= h($ref) ?>" class="btn-small">Déplacer</button>
+            <?php endif; ?>
             <span class="pm-dirty" data-pm-dirty hidden>● Modifications non enregistrées</span>
             <span class="pm-foot-actions">
               <button type="submit" class="btn-small" name="close" value="1">Enregistrer et fermer</button>
@@ -471,6 +489,12 @@ function catalog_sort_link(string $key, string $label, string $sortKey, string $
             </span>
           </footer>
         </form>
+        <?php if ($moveTargets): ?>
+        <form method="post" action="/admin/move-product.php" id="pmm-<?= h($ref) ?>" onsubmit="return confirm('Déplacer « <?= h(addslashes($p['name'])) ?> » dans l’autre boutique ? Il quittera ce catalogue. Les modifications non enregistrées seront perdues.');">
+          <input type="hidden" name="csrf" value="<?= h(admin_csrf_token()) ?>">
+          <input type="hidden" name="ref" value="<?= h($ref) ?>">
+        </form>
+        <?php endif; ?>
         <form method="post" action="/admin/delete-product.php" id="pmd-<?= h($ref) ?>" onsubmit="return confirm('Supprimer « <?= h(addslashes($p['name'])) ?> » du catalogue ? (ses photos seront conservées dans la médiathèque)');">
           <input type="hidden" name="ref" value="<?= h($ref) ?>">
         </form>

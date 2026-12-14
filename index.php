@@ -95,6 +95,7 @@ include __DIR__ . '/includes/header.php';
 // Modèle à mise en page propre (views/<modèle>/home.php) : il remplace l'accueil d'origine, avec les mêmes données.
 if ($view = shop_view('home')) {
     include $view;
+    echo family_cta_html(tenant_slug());
     echo rec_for_you_section_html(array_merge(array_column($promo, 'ref'), array_column($featured, 'ref')));
     include __DIR__ . '/includes/footer.php';
     return;
@@ -258,5 +259,6 @@ if ($impactBand && $impactBand['pieces'] > 0): ?>
   </div>
 </section>
 
+<?= family_cta_html(tenant_slug()) ?>
 <?= plugin_render('visiteur_link') ?>
 <?php include __DIR__ . '/includes/footer.php'; ?>
