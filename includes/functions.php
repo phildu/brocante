@@ -2244,7 +2244,7 @@ function product_nature_options(): array
         'vetements' => ['label' => 'Vêtements', 'subs' => [
             'hauts' => 'Hauts, t-shirts et chemises', 'pulls' => 'Pulls, gilets et sweats', 'vestes' => 'Vestes et manteaux',
             'robes' => 'Robes et jupes', 'pantalons' => 'Pantalons, jeans et shorts', 'costumes' => 'Costumes et tailleurs',
-            'combinaisons' => 'Combinaisons et ensembles', 'lingerie' => 'Lingerie et pyjamas', 'maillots' => 'Maillots de bain',
+            'combinaisons' => 'Combinaisons et ensembles', 'lingerie' => 'Lingerie et pyjamas', 'sous_vetements' => 'Sous-vêtements', 'maillots' => 'Maillots de bain',
             'sport' => 'Vêtements de sport', 'enfant' => 'Vêtements enfant et bébé', 'travail' => 'Vêtements de travail et uniformes',
             'traditionnels' => 'Costumes traditionnels et déguisements', 'autres_vetements' => 'Autres vêtements',
         ]],
