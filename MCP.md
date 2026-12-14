@@ -33,6 +33,7 @@ en local, `/mcp-oauth-meta.php?doc=resource|server` donne les mêmes documents.
 | `products_list`, `product_get` | chercher / lire des produits |
 | `product_update` | modifier des champs (liste blanche), `dry_run` pour prévisualiser |
 | `product_create` | créer un produit, **masqué par défaut** |
+| `product_photo_upload_url` | ouvrir un envoi de photos pour une fiche (voir « Photos ») |
 | `content_get`, `content_update` | textes du site (accueil, histoire, contact, livraison, emballage cadeau) |
 | `setting_set` | réglages autorisés : `footer_note`, `opening_hours`, `opening_notice`, `legal_address` |
 | `discounts_list`, `discount_add`, `discount_set_active` | remises du panier (on désactive, on ne supprime pas) |
@@ -40,8 +41,21 @@ en local, `/mcp-oauth-meta.php?doc=resource|server` donne les mêmes documents.
 | `audit_log` | journal des écritures avec valeurs avant / après (pour annuler un changement) |
 
 Champs produit modifiables : `name, description, price, promo_price, badge, stock, is_hidden, featured, cat, materials, colors,
-brand, etat, size_text, weight_text, weight_grams, lot_qty, negotiable`. Mêmes règles que le formulaire du catalogue
-(promo < prix, 3 produits mis en avant maximum, univers et états validés). Photos, prix d'achat et clés de paiement ne sont pas exposés.
+brand, etat, size_text, weight_text, weight_grams, lot_qty, negotiable, nature, sous_categorie, est_min, est_max`. Mêmes règles que le formulaire du catalogue
+(promo < prix, 3 produits mis en avant maximum, univers et états validés). Prix d'achat et clés de paiement ne sont pas exposés.
+
+## Photos
+
+Une image ne passe pas par la conversation. `product_photo_upload_url` (référence de la fiche) rend une adresse (`mcp-upload.php`) et un jeton
+d'envoi valable 15 minutes, 20 photos, pour cette fiche seulement. Chaque fichier part ensuite directement de la machine :
+
+```bash
+curl -H "X-Upload-Token: bbmcpu_…" -F photo=@image.jpg -F label="Photo principale" https://<site>/<identifiant>/mcp-upload.php
+```
+
+Champs : `photo` (requis), `mobile` (version 9:16), `label`, `illustration=1` (image générée), `hidden=1` (masquée), `watermarked=1` (mention « IA »
+déjà présente). JPEG, PNG ou WebP, 8 Mo au plus ; l'image est ré-encodée avant d'être rangée dans `uploads/`. « Révoquer » coupe aussi les envois ouverts.
+Il faut un client capable d'exécuter des commandes (Claude Code) : un connecteur seul ne peut pas lire les fichiers de la machine.
 
 ## Garde-fous
 
