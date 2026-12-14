@@ -2763,6 +2763,10 @@ function build_detoure_fallback_prompt(): string
         . "background — keep the object exactly as it is (same shape, materials, colors, "
         . "proportions, angle, position in frame), no shadow, no reflection, no added props, "
         . "no text, no watermark. Photorealistic. "
+        // Vêtement sur cintre : le cintre disparaît et la pièce est redressée (la taille se mesure sur la photo d'origine).
+        . "Exception for a garment hanging on a hanger: remove the hanger, its hook, bar, clips and any clothes line or "
+        . "pegs completely, and straighten the garment so that it is upright, front facing, shoulders or waist level and "
+        . "centered — without redesigning, lengthening or shortening anything. No person, no mannequin. "
         . "Respond with the generated image only, no text in your reply.";
 }
 

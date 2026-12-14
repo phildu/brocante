@@ -52,4 +52,10 @@ final class HangerSizeTest extends TestCase
         $this->assertFalse($scene['person']);
         $this->assertStringContainsString('dress form', $scene['en']);
     }
+
+    public function testCutoutRemovesTheHanger(): void
+    {
+        require_once __DIR__ . '/../includes/functions.php';
+        $this->assertStringContainsString('remove the hanger', build_detoure_fallback_prompt());
+    }
 }
