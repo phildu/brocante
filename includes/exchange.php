@@ -46,7 +46,7 @@ const EXCHANGE_SHOP_TABLES = ['content', 'products', 'product_photos', 'hero_sli
 const EXCHANGE_REPLACE_TABLES = ['slideshow_slides', 'hero_slides', 'page_banners', 'media_library', 'shipping_rates', 'shipping_carriers', 'cart_discounts'];
 
 /** Réglages (table settings) qui voyagent : présentation et horaires. Rien qui ressemble à une clé, un secret ou une coordonnée bancaire. */
-const EXCHANGE_SETTINGS_ALLOWED = [
+const EXCHANGE_SETTINGS_ALLOWED = ['unisex_refs', 
     'appearance', 'universes', 'opening_hours', 'opening_closures', 'opening_notice', 'opening_closure_alerts',
     'slideshow_auto_promos', 'slideshow_idle_enabled', 'slideshow_idle_minutes', 'hide_shooting_photos',
     'product_condition_price_rates', 'legal_address', 'legal_lat', 'legal_lng', 'footer_note', 'shooting_custom_types',

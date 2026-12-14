@@ -17,6 +17,14 @@ const AMBIANCE_WORN_SETTINGS = [
     ['the terrace of a café on a sunny morning', 'la terrasse d\'un café, un matin ensoleillé'],
     ['a public park with trees in warm golden-hour light', 'un parc arboré, dans la lumière dorée de fin de journée'],
     ['a farmers\' market with stalls softly blurred behind', 'un marché de producteurs, étals flous à l\'arrière-plan'],
+    ['a stone bridge over a quiet river', 'un pont de pierre au-dessus d\'une rivière calme'],
+    ['a seaside promenade on a breezy bright day', 'une promenade de bord de mer, par un jour clair et venté'],
+    ['a sunny village square with a fountain', 'une place de village ensoleillée avec sa fontaine'],
+    ['a vineyard path in late summer', 'un sentier entre les vignes, à la fin de l\'été'],
+    ['a flea market aisle with stalls softly blurred', 'une allée de brocante, étals flous à l\'arrière-plan'],
+    ['a bright art gallery with white walls', 'une galerie d\'art lumineuse aux murs blancs'],
+    ['a cozy bookshop between wooden shelves', 'une librairie chaleureuse entre des rayons en bois'],
+    ['a doorway with a painted wooden door and climbing roses', 'un seuil avec une porte en bois peint et des rosiers grimpants'],
 ];
 
 /** Intérieurs et extérieurs pour un objet posé, sans personne, par famille : [anglais, français]. */
@@ -27,17 +35,21 @@ const AMBIANCE_HOME_SETTINGS = [
         ['a sunny reading corner by a window, with a rug and plants', 'un coin lecture ensoleillé près d\'une fenêtre, avec un tapis et des plantes'],
         ['a rustic stone farmhouse room with exposed beams', 'une pièce de ferme en pierre avec poutres apparentes'],
         ['an entrance hall with a vintage console and a mirror', 'une entrée avec une console ancienne et un miroir'],
+        ['a loft with a brick wall and large industrial windows', 'un loft au mur de briques et grandes fenêtres d\'atelier'],
+        ['a Provence sitting room with terracotta floor tiles', 'un séjour provençal au sol en tomettes'],
     ],
     'bedroom' => [
         ['a calm bedroom with white walls, wooden floor and soft morning light', 'une chambre calme aux murs blancs et au parquet, en lumière douce du matin'],
         ['a country-house bedroom with an iron bed and floral curtains', 'une chambre de maison de campagne avec lit en fer et rideaux fleuris'],
         ['a cozy attic bedroom with wooden beams', 'une chambre sous les toits aux poutres de bois'],
+        ['a bright bedroom with a rattan headboard and linen bedding', 'une chambre claire avec tête de lit en rotin et linge en lin'],
     ],
     'dining' => [
         ['a laid wooden dining table in a farmhouse kitchen, morning light', 'une table en bois dressée dans une cuisine de ferme, lumière du matin'],
         ['a sunny garden table under a tree, set for lunch', 'une table de jardin ensoleillée sous un arbre, dressée pour le déjeuner'],
         ['a French kitchen counter with herbs, bread and warm wood tones', 'un plan de travail de cuisine française avec herbes, pain et tons de bois'],
         ['a rustic dining room with a linen tablecloth and candles', 'une salle à manger rustique avec nappe en lin et bougies'],
+        ['a bistro table on a sunny balcony', 'une table de bistrot sur un balcon ensoleillé'],
     ],
     'reading' => [
         ['a reading nook with an armchair, a lamp and a cup of tea', 'un coin lecture avec fauteuil, lampe et tasse de thé'],
@@ -45,6 +57,7 @@ const AMBIANCE_HOME_SETTINGS = [
         ['a library shelf corner, warm light', 'un coin de bibliothèque, lumière chaude'],
         ['a café table with a coffee, by the window', 'une table de café avec un café, près de la fenêtre'],
         ['a garden bench in the shade of a tree', 'un banc de jardin à l\'ombre d\'un arbre'],
+        ['a window seat with cushions on a rainy day', 'une banquette sous la fenêtre avec des coussins, un jour de pluie'],
     ],
     'garden' => [
         ['a cottage garden with flowers and old stone, soft daylight', 'un jardin de campagne fleuri avec de la vieille pierre, lumière douce'],
@@ -107,22 +120,24 @@ const AMBIANCE_SPORT_SETTINGS = [
         ['a home gym with a rubber floor mat, a weight bench and daylight', 'une salle de musculation à la maison, avec tapis de sol, banc et lumière du jour'],
         ['a gym weight area with a dumbbell rack softly blurred behind', 'l\'espace poids d\'une salle de sport, râtelier d\'haltères flou à l\'arrière-plan'],
         ['a bright living room workout corner, on an exercise mat on a wooden floor', 'un coin entraînement dans un salon lumineux, sur un tapis posé sur le parquet'],
+        ['a garage gym with a brick wall and a kettlebell nearby', 'une salle aménagée dans un garage, mur de briques et kettlebell à côté'],
+        ['a sunny terrace workout spot on a wooden deck', 'un coin entraînement sur une terrasse en bois ensoleillée'],
     ],
     'velos_sport' => [
         ['a quiet cycle path in the morning', 'une piste cyclable tranquille, le matin'],
         ['a city pavement against an old brick wall', 'un trottoir en ville, contre un vieux mur de briques'],
     ],
-    'sports_balle' => [['a grass sports pitch with goal posts blurred behind', 'un terrain de sport en herbe, buts flous à l\'arrière-plan']],
-    'raquettes' => [['a clay tennis court bench by the net, sunny day', 'un banc au bord d\'un court en terre battue, par beau temps']],
+    'sports_balle' => [['a grass sports pitch with goal posts blurred behind', 'un terrain de sport en herbe, buts flous à l\'arrière-plan'], ['a school playground court with painted lines', 'un terrain de cour d\'école aux lignes peintes']],
+    'raquettes' => [['a clay tennis court bench by the net, sunny day', 'un banc au bord d\'un court en terre battue, par beau temps'], ['a bright indoor badminton hall', 'un gymnase de badminton lumineux']],
     'plein_air' => [
         ['a campsite on grass with a tent blurred behind', 'un campement sur l\'herbe, tente floue à l\'arrière-plan'],
         ['a mountain hiking trail viewpoint', 'un point de vue sur un sentier de randonnée en montagne'],
     ],
-    'glisse' => [['a wooden ski chalet porch with snow around', 'la terrasse en bois d\'un chalet, entourée de neige']],
-    'nautique' => [['a wooden pontoon by calm water', 'un ponton en bois au bord d\'une eau calme']],
-    'combat' => [['a dojo with tatami mats and soft light', 'un dojo aux tatamis, en lumière douce']],
-    'equitation' => [['a stable with wooden stalls and straw', 'une écurie avec box en bois et paille']],
-    'course' => [['a running track, early morning light', 'une piste d\'athlétisme, lumière du petit matin']],
+    'glisse' => [['a wooden ski chalet porch with snow around', 'la terrasse en bois d\'un chalet, entourée de neige'], ['a snowy slope edge with pine trees', 'le bord d\'une piste enneigée, entre des sapins']],
+    'nautique' => [['a wooden pontoon by calm water', 'un ponton en bois au bord d\'une eau calme'], ['a sandy beach near the water line', 'une plage de sable près de l\'eau']],
+    'combat' => [['a dojo with tatami mats and soft light', 'un dojo aux tatamis, en lumière douce'], ['a boxing gym corner with a punching bag blurred behind', 'un coin de salle de boxe, sac de frappe flou à l\'arrière-plan']],
+    'equitation' => [['a stable with wooden stalls and straw', 'une écurie avec box en bois et paille'], ['a wooden paddock fence in a meadow', 'la barrière en bois d\'un paddock, dans un pré']],
+    'course' => [['a running track, early morning light', 'une piste d\'athlétisme, lumière du petit matin'], ['a forest running trail in the morning', 'un sentier de course en forêt, le matin']],
 ];
 
 /** Décors possibles d'une pièce posée : ceux de son sport précis, sinon ceux de sa famille. */
@@ -288,7 +303,8 @@ function ambiance_scene_setting(array $product): array
         $nature = (string) ($product['nature'] ?? '');
         $sub = (string) ($product['sous_categorie'] ?? '');
         $text = mb_strtolower(implode(' ', [(string) ($product['name'] ?? ''), (string) ($product['description'] ?? ''), category_label((string) ($product['cat'] ?? ''))]));
-        $gender = ambiance_gender($text, $sub);
+        // « genre » imposé : versions femme et homme d'un vêtement unisexe (includes/unisex.php).
+        $gender = $product['genre'] ?? ambiance_gender($text, $sub);
         if ($gender === 'any' && in_array($nature, ['bijoux', 'accessoires'], true) && !in_array($sub, ['ceintures', 'montres'], true)) $gender = 'woman';
         [$en, $fr] = AMBIANCE_WORN_SETTINGS[array_rand(AMBIANCE_WORN_SETTINGS)];
         $who = ['woman' => ['a woman', 'une femme'], 'man' => ['a man', 'un homme'], 'any' => ['a person (a woman or a man, according to who this item is designed for)', 'une personne (femme ou homme, selon le public de l\'article)']][$gender];

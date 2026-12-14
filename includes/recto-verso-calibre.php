@@ -39,7 +39,9 @@ function recto_verso_calibrate_images(GdImage $front, GdImage $back, string $fon
     foreach ([[$front, 'RECTO'], [$back, 'VERSO']] as $i => [$src, $tag]) {
         [$x, $y, $w, $h] = $boxes[$i];
         $canvas = imagecreatetruecolor($side, $side);
-        imagefill($canvas, 0, 0, imagecolorallocate($canvas, 255, 255, 255));
+        // Fond repris du détourage (blanc souvent cassé), sinon un cadre apparaît autour de l'objet.
+        $bg = imagecolorsforindex($src, imagecolorat($src, (int) (imagesx($src) * 0.04), (int) (imagesy($src) * 0.04)));
+        imagefill($canvas, 0, 0, imagecolorallocate($canvas, $bg['red'], $bg['green'], $bg['blue']));
         imagecopyresampled($canvas, $src, intdiv($side - $widths[$i], 2), intdiv($side - $height, 2), $x, $y, $widths[$i], $height, $w, $h);
         $size = max(10, (int) round($side * 0.032));
         imagettftext($canvas, $size, 0, (int) ($side * 0.03), (int) ($side * 0.03) + $size, imagecolorallocate($canvas, 60, 60, 60), $font, $tag);

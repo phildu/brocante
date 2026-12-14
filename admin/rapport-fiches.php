@@ -33,6 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ->execute([...array_values($set), $product['ref']]);
             $product = get_product($product['ref']);
         }
+        unisex_set($product['ref'], !empty($_POST['unisex']));
         listing_checks_set($product, array_map('strval', array_keys((array) ($_POST['ok'] ?? []))));
         flash_set('Fiche ' . $product['ref'] . ' enregistrée.');
     }
@@ -113,6 +114,9 @@ $badge = static fn (string $level): string => '<span style="display:inline-block
           </tr>
         <?php endforeach; ?>
       </table>
+      <?php if (($p['nature'] ?? '') === 'vetements'): ?>
+        <p style="margin:8px 0 0;"><label><input type="checkbox" name="unisex" value="1"<?= product_is_unisex($p) ? ' checked' : '' ?>> Unisexe (mises en situation femme et homme)</label></p>
+      <?php endif; ?>
       <p class="rf-actions" style="margin:10px 0 0;"><button type="submit" class="btn-small">Enregistrer</button></p>
     </form>
   <?php endforeach; ?>

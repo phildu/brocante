@@ -351,6 +351,7 @@
         "trial_started_at",
         "trial_until",
         "trial_used",
+        "unisex_refs",
         "universes",
         "universes_legacy_done",
         "visitor_salt",
