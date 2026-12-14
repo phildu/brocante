@@ -88,3 +88,14 @@ function images_stale_html(array $products, string $back): string
     }
     return $html === '' ? '' : '<div class="publish-status" data-kind="error" style="margin-bottom:20px;">' . $html . '</div>';
 }
+
+/** Bouton proposé tant que des images portent l'ancienne pastille « IA ». */
+function watermark_outdated_html(array $products): string
+{
+    $count = 0;
+    foreach ($products as $product) $count += count(ai_watermark_outdated($product['ref']));
+    if (!$count) return '';
+    return '<form method="post" action="/admin/regen-images.php" class="publish-status" data-kind="info" style="margin-bottom:20px;">' . shop_csrf_input()
+        . '<input type="hidden" name="watermark" value="1">' . $count . ' image(s) portent encore l\'ancienne pastille « IA ». '
+        . '<button type="submit" class="btn-small">Passer au filigrane fondu</button></form>';
+}

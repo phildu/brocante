@@ -149,7 +149,7 @@ function catalog_sort_link(string $key, string $label, string $sortKey, string $
     <p><a class="btn-small" href="/admin/rapport-fiches.php">Rapport des fiches (certitude, Vinted, Leboncoin)</a></p>
 
     <?= catalog_alerts_html() ?>
-    <?php require_once __DIR__ . '/../includes/image-refresh.php'; echo images_stale_html($products, '/admin/catalog.php'); ?>
+    <?php require_once __DIR__ . '/../includes/image-refresh.php'; echo images_stale_html($products, '/admin/catalog.php'), watermark_outdated_html($products); ?>
 
     <div id="keycheck-box"><?= keycheck_alert_html() ?></div>
     <?php if (keycheck_stale()): ?>
