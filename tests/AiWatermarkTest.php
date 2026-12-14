@@ -17,7 +17,7 @@ final class AiWatermarkTest extends TestCase
         $new = ai_watermark_file('a.jpg', $root);
         $this->assertSame('a-ia.jpg', $new);
         $marked = imagecreatefromjpeg("$root/$new");
-        $this->assertLessThan(200, imagecolorat($marked, 385, 290) & 255);
+        $this->assertLessThan(200, imagecolorat($marked, 385, 11) & 255);
         $this->assertSame($new, ai_watermark_file($new, $root)); // jamais deux fois
         $this->assertSame("$root/a.jpg", ai_clean_path("$root/a-ia.jpg"));
         $this->assertSame('absent.jpg', ai_watermark_file('absent.jpg', $root));

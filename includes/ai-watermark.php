@@ -19,7 +19,7 @@ function ai_watermark_file(string $path, string $root): string
     $pad = (int) round($size * 0.5);
     $margin = (int) round($short * 0.025);
     $x = imagesx($img) - $margin - $tw - 2 * $pad;
-    $y = imagesy($img) - $margin - $th - 2 * $pad;
+    $y = $margin; // en haut : le bas de la fiche porte déjà un bandeau
     imagefilledrectangle($img, $x, $y, $x + $tw + 2 * $pad, $y + $th + 2 * $pad, imagecolorallocatealpha($img, 0, 0, 0, 55));
     imagettftext($img, $size, 0, $x + $pad - $b[0], $y + $pad - $b[7], imagecolorallocate($img, 255, 255, 255), $font, 'IA');
     $new = $m[1] . '-ia.' . $m[2];
