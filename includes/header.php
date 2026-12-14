@@ -104,6 +104,12 @@ echo share_og_html($ogTitle, (string) ($ogDescription ?? ($siteTagline ?: $siteN
 <?php if (!shop_state_is_public($shopState) && $shopPreview): ?>
 <div class="template-preview-bar" role="status">Aperçu privé — boutique <strong><?= h(mb_strtolower(shop_state_label($shopState))) ?></strong>, visible seulement avec ce lien.</div>
 <?php endif; ?>
+<?php require_once __DIR__ . '/shop-family.php'; if ($familyLinks = family_public_links(tenant_slug())): ?>
+<nav class="shop-family" aria-label="Nos boutiques">
+  <span>Nos boutiques</span>
+  <?php foreach ($familyLinks as $familyLink): ?><a href="<?= h($familyLink['url']) ?>"<?= $familyLink['current'] ? ' aria-current="true"' : '' ?>><?= h($familyLink['name']) ?></a><?php endforeach; ?>
+</nav>
+<?php endif; ?>
 <?php if ($__viewHeader = shop_view('header')): include $__viewHeader; else: ?>
 <header class="site">
   <div class="wrap site-bar">

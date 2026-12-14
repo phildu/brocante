@@ -1948,3 +1948,13 @@ img, video, canvas, iframe, svg { max-width: 100%; }
   .qr-pay-code { width: 168px; height: 168px; align-self: center; }
   .qr-pay-actions .btn { flex: 1 1 auto; justify-content: center; }
 }
+
+/* Bandeau « Nos boutiques » (boutiques connexes, includes/header.php). */
+.shop-family { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 18px; padding: 7px 16px; border-bottom: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 0.82rem; }
+.shop-family span { color: var(--ink-soft); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; }
+.shop-family a { color: inherit; text-decoration: none; }
+.shop-family a[aria-current] { font-weight: 700; border-bottom: 2px solid var(--accent); }
+.shop-family { position: relative; z-index: 21; min-height: 34px; box-sizing: border-box; }
+.template-preview-bar ~ .shop-family { z-index: 1; }
+html[data-layout="mode"] .shop-family ~ header.site.md-over:not(.is-solid) { top: 34px; }
+html[data-layout="mode"] .template-preview-bar ~ .shop-family ~ header.site.md-over:not(.is-solid) { top: 67px; }
