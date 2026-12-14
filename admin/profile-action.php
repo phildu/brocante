@@ -44,6 +44,18 @@ if ($avatarAction !== '') {
     exit;
 }
 
+// Compte principal : seul son identifiant se change ici (rangé dans tenant.php).
+if ((admin_session()['id'] ?? null) === null && isset($_POST['main_admin_user'])) {
+    try {
+        $user = set_main_admin_user((string) $_POST['main_admin_user'], (string) ($_POST['current_password'] ?? ''));
+        flash_set("Identifiant changé : connectez-vous désormais avec « $user » (le mot de passe ne change pas).");
+    } catch (InvalidArgumentException | RuntimeException $ex) {
+        flash_set($ex->getMessage(), 'error');
+    }
+    header('Location: /admin/profile.php');
+    exit;
+}
+
 // Le compte modifié est toujours celui de la session, jamais un identifiant envoyé par le formulaire.
 $actingId = admin_session()['id'] ?? null;
 if ($actingId === null) {

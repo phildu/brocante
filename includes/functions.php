@@ -3365,6 +3365,38 @@ function admin_login_matches(string $user, string $password): bool
     return false;
 }
 
+/** tenant.php avec un autre identifiant principal, ou null si la ligne « admin_user » est introuvable. */
+function tenant_php_with_admin_user(string $php, string $user): ?string
+{
+    $value = "(?:'(?:[^'\\\\]|\\\\.)*'|\"(?:[^\"\\\\]|\\\\.)*\")";
+    $new = preg_replace_callback("/^(\\s*)'admin_user'\\s*=>\\s*$value\\s*,/m",
+        static fn (array $m): string => $m[1] . "'admin_user' => " . var_export($user, true) . ',', $php, 1, $found);
+    return $found ? $new : null;
+}
+
+/** Change l'identifiant du compte principal de la boutique courante (mot de passe actuel exigé). */
+function set_main_admin_user(string $user, string $currentPassword): string
+{
+    $user = mb_strtolower(trim($user));
+    if (!preg_match('/^[a-z0-9._@-]{3,40}$/', $user)) {
+        throw new InvalidArgumentException('Identifiant : 3 à 40 caractères parmi lettres sans accent, chiffres, point, tiret, souligné, @.');
+    }
+    if (!admin_login_matches((string) tenant('admin_user'), $currentPassword)) {
+        sleep(1); // freine les essais en série
+        throw new InvalidArgumentException('Mot de passe actuel incorrect.');
+    }
+    if (account_staff_by_login($user)) {
+        throw new InvalidArgumentException('Cet identifiant est déjà utilisé par un autre compte.');
+    }
+    $file = dirname(__DIR__) . '/tenants/' . tenant_slug() . '/tenant.php';
+    $php = is_file($file) ? tenant_php_with_admin_user((string) file_get_contents($file), $user) : null;
+    if ($php === null || file_put_contents("$file.tmp", $php) === false || !rename("$file.tmp", $file)) {
+        throw new RuntimeException("L'identifiant n'a pas pu être enregistré : changez-le depuis le portail des commerces.");
+    }
+    if (function_exists('opcache_invalidate')) opcache_invalidate($file, true);
+    return $user;
+}
+
 function admin_password_configured(): bool
 {
     foreach (admin_accounts() as [$user, $password]) {
