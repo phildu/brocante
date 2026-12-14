@@ -94,13 +94,49 @@ const AMBIANCE_HOME_SETTINGS = [
         ['a tidy garage with warm light and wooden shelves', 'un garage bien rangé, lumière chaude et étagères en bois'],
         ['a country road with a vintage car blurred behind, golden light', 'une route de campagne avec une voiture ancienne floue derrière, lumière dorée'],
     ],
+    // Sport sans sous-catégorie connue : un lieu de rangement, jamais un paysage.
     'sport' => [
-        ['a sunny park path in the morning', 'un chemin de parc, un matin ensoleillé'],
-        ['a forest trail in soft light', 'un sentier de forêt en lumière douce'],
-        ['a countryside road with fields, golden hour', 'une route de campagne bordée de champs, heure dorée'],
-        ['a lakeside meadow in the morning mist', 'une prairie au bord d\'un lac, dans la brume du matin'],
+        ['a tidy sports equipment room with wooden shelves, natural light', 'un local de sport bien rangé aux étagères en bois, lumière naturelle'],
+        ['a bright home hallway with a bench and sports gear storage', 'une entrée lumineuse avec un banc et des rangements pour le sport'],
     ],
 ];
+
+/** Décors propres à chaque sport (sous-catégorie) : l'objet est là où on s'en sert vraiment. */
+const AMBIANCE_SPORT_SETTINGS = [
+    'fitness' => [
+        ['a home gym with a rubber floor mat, a weight bench and daylight', 'une salle de musculation à la maison, avec tapis de sol, banc et lumière du jour'],
+        ['a gym weight area with a dumbbell rack softly blurred behind', 'l\'espace poids d\'une salle de sport, râtelier d\'haltères flou à l\'arrière-plan'],
+        ['a bright living room workout corner, on an exercise mat on a wooden floor', 'un coin entraînement dans un salon lumineux, sur un tapis posé sur le parquet'],
+    ],
+    'velos_sport' => [
+        ['a quiet cycle path in the morning', 'une piste cyclable tranquille, le matin'],
+        ['a city pavement against an old brick wall', 'un trottoir en ville, contre un vieux mur de briques'],
+    ],
+    'sports_balle' => [['a grass sports pitch with goal posts blurred behind', 'un terrain de sport en herbe, buts flous à l\'arrière-plan']],
+    'raquettes' => [['a clay tennis court bench by the net, sunny day', 'un banc au bord d\'un court en terre battue, par beau temps']],
+    'plein_air' => [
+        ['a campsite on grass with a tent blurred behind', 'un campement sur l\'herbe, tente floue à l\'arrière-plan'],
+        ['a mountain hiking trail viewpoint', 'un point de vue sur un sentier de randonnée en montagne'],
+    ],
+    'glisse' => [['a wooden ski chalet porch with snow around', 'la terrasse en bois d\'un chalet, entourée de neige']],
+    'nautique' => [['a wooden pontoon by calm water', 'un ponton en bois au bord d\'une eau calme']],
+    'combat' => [['a dojo with tatami mats and soft light', 'un dojo aux tatamis, en lumière douce']],
+    'equitation' => [['a stable with wooden stalls and straw', 'une écurie avec box en bois et paille']],
+    'course' => [['a running track, early morning light', 'une piste d\'athlétisme, lumière du petit matin']],
+];
+
+/** Décors possibles d'une pièce posée : ceux de son sport précis, sinon ceux de sa famille. */
+function ambiance_settings(string $family, array $product): array
+{
+    if ($family === 'sport') {
+        $sub = (string) ($product['sous_categorie'] ?? '');
+        if ($sub === 'velos') $sub = 'velos_sport';
+        $name = mb_strtolower((string) ($product['name'] ?? ''));
+        if (preg_match('/\b(?:halt[èe]res?|kettlebells?|musculation)\b/u', $name)) $sub = 'fitness';
+        if (isset(AMBIANCE_SPORT_SETTINGS[$sub])) return AMBIANCE_SPORT_SETTINGS[$sub];
+    }
+    return AMBIANCE_HOME_SETTINGS[$family] ?? AMBIANCE_HOME_SETTINGS['living'];
+}
 
 /** Mots indiquant le public visé d'un vêtement (nom, description, rayon). */
 function ambiance_gender(string $haystack, string $sub): string
@@ -153,6 +189,7 @@ function ambiance_family(array $product): string
     }
     // Nature absente : repli sur les mots de la fiche.
     if ($has('robes?|jupes?|pantalons?|vestes?|manteaux?|pulls?|chemises?|chemisiers?|blousons?|v[êe]tements?|chaussures?|bottes?|sacs?|foulards?|[ée]charpes?|chapeaux?|bijoux?|colliers?|bracelets?|bagues?|montres?|hoodies?|sweats?|sweat-shirts?|t-shirts?|tee-shirts?|jeans?|shorts?|polos?|doudounes?|parkas?|bonnets?|casquettes?|sneakers?|baskets?|gilets?|cardigans?|maillots?|tuniques?|costumes?')) return 'worn';
+    if ($has('halt[èe]res?|kettlebells?|musculation|raquettes?|skis?')) return 'sport';
     if ($has('livres?|romans?|bd|magazines?|cahiers?|carnets?')) return 'reading';
     if ($has('disques?|vinyles?|platines?|radios?|guitares?|instruments?')) return 'music';
     if ($has('lits?|draps?|couvertures?|plaids?')) return 'bedroom';
@@ -266,9 +303,9 @@ function ambiance_scene(?array $product): ?array
                 . 'Pour varier, le décor est tiré au hasard parmi un jardin, la campagne, un bureau, une rue ou un intérieur, selon ce qui convient',
         ];
     }
-    $options = AMBIANCE_HOME_SETTINGS[$family] ?? AMBIANCE_HOME_SETTINGS['living'];
+    $options = ambiance_settings($family, $product);
     [$en, $fr] = $options[array_rand($options)];
-    return ['family' => $family, 'person' => false, 'en' => "$en, no people", 'fr' => "$fr, sans personne"];
+    return ['family' => $family, 'person' => false, 'en' => "$en, no people. The setting must make sense for this exact object: resting where it is really used or stored", 'fr' => "$fr, sans personne"];
 }
 
 /** Aperçu du prompt : la nature détectée et les décors possibles, sans tirage (le vrai tirage se fait à la génération). */
@@ -283,7 +320,7 @@ function ambiance_scene_preview(?array $product): ?array
             'fr' => "Une personne porte l'article, dans un décor tiré au hasard à chaque génération : $fr"];
     }
     if ($family === '') return null;
-    $options = AMBIANCE_HOME_SETTINGS[$family] ?? AMBIANCE_HOME_SETTINGS['living'];
+    $options = ambiance_settings($family, $product);
     return ['en' => 'Automatic setting (random draw at each generation), one of: ' . implode('; ', array_column($options, 0)),
         'fr' => 'Décor tiré au hasard à chaque génération parmi : ' . implode(' · ', array_column($options, 1))];
 }

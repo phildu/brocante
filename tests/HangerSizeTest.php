@@ -36,4 +36,12 @@ final class HangerSizeTest extends TestCase
         $this->assertTrue(ambiance_hem_ok('x', 'mid_thigh', fn () => 'unknown'));
         $this->assertTrue(ambiance_hem_ok('x', 'mid_thigh', fn () => null));
     }
+
+    public function testDumbbellsStayIndoorsInAGym(): void
+    {
+        $gym = AMBIANCE_SPORT_SETTINGS['fitness'];
+        $this->assertSame($gym, ambiance_settings('sport', ['name' => 'Haltère à disques', 'sous_categorie' => '']));
+        $this->assertSame($gym, ambiance_settings('sport', ['name' => 'Banc', 'sous_categorie' => 'fitness']));
+        $this->assertSame(AMBIANCE_HOME_SETTINGS['sport'], ambiance_settings('sport', ['name' => 'Objet']));
+    }
 }
