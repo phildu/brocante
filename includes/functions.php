@@ -722,6 +722,7 @@ function sync_cover_photo(string $ref): void
 /** D'où vient une image de la galerie, en clair pour l'acheteur. */
 function photo_origin(string $label, bool $illustration, string $type = 'photo'): string
 {
+    if ($illustration && str_starts_with($label, 'Détail')) return 'Gros plan reconstitué par IA à partir d\'une photo floue — les détails peuvent différer';
     if (!$illustration) return $type === 'video' ? 'Vidéo originale' : 'Photo originale, non retouchée par IA';
     if (str_starts_with($label, 'Détourée')) return 'Photo détourée par IA (fond remplacé par du blanc)';
     if (str_starts_with($label, 'Ambiance')) return 'Mise en situation générée par IA';

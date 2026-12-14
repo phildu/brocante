@@ -439,6 +439,10 @@ switch ($action) {
 
         require_once __DIR__ . '/../includes/scale-photo.php';
         product_scale_photo($ref);
+        require_once __DIR__ . '/../includes/detail-photo.php';
+        product_detail_photo($ref);
+        require_once __DIR__ . '/../includes/unisex.php';
+        unisex_ambiances($ref);
 
         // La fiche montre les images générées ; les photos du shooting sont masquées (réglage, réversible dans la galerie).
         apply_generated_only($ref);

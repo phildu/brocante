@@ -35,7 +35,12 @@ function ai_watermark_file(string $path, string $root): string
 function ai_clean_path(string $path): string
 {
     $clean = (string) preg_replace('/-ia\.(jpe?g|png|webp)$/i', '.$1', $path);
-    return $clean !== $path && is_file($clean) ? $clean : $path;
+    if ($clean === $path || !is_file($clean)) $clean = $path;
+    // Mention « RECTO » / « VERSO » (includes/recto-verso-calibre.php) : même principe, retour à l'image sans elle.
+    if (preg_match('/^(.*)-rv\.jpg$/i', $clean, $m)) {
+        foreach (['.jpg', '.jpeg', '.png', '.webp'] as $ext) if (is_file($m[1] . $ext)) return $m[1] . $ext;
+    }
+    return $clean;
 }
 
 /** Filigrane toutes les images générées d'une pièce qui ne le sont pas encore (ordinateur et smartphone). */

@@ -339,6 +339,10 @@ switch ($action) {
         studio_job_set($product['ref'], 'ready', $failed);
         require_once __DIR__ . '/../includes/scale-photo.php';
         product_scale_photo($product['ref']);
+        require_once __DIR__ . '/../includes/detail-photo.php';
+        product_detail_photo($product['ref']);
+        require_once __DIR__ . '/../includes/unisex.php';
+        unisex_ambiances($product['ref']);
         // La fiche montre les images générées ; les photos du shooting sont masquées (réglage, réversible dans la galerie).
         apply_generated_only($product['ref']);
         require_once __DIR__ . '/../includes/catalog-alerts.php';

@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../includes/session.php';
 require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/listing-report.php';
+require_once __DIR__ . '/../includes/image-refresh.php';
 require_admin();
 
 // Saisie : on enregistre les valeurs corrigées, puis les cases « vérifié ».
@@ -9,6 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     shop_require_csrf();
     $product = get_product((string) ($_POST['ref'] ?? ''));
     if ($product) {
+        image_inputs_remember($product);
         $values = (array) ($_POST['v'] ?? []);
         $set = [];
         foreach (array_keys(listing_product_report($product)) as $key) {
@@ -31,6 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ->execute([...array_values($set), $product['ref']]);
             $product = get_product($product['ref']);
         }
+        unisex_set($product['ref'], !empty($_POST['unisex']));
         listing_checks_set($product, array_map('strval', array_keys((array) ($_POST['ok'] ?? []))));
         flash_set('Fiche ' . $product['ref'] . ' enregistrée.');
     }
@@ -80,6 +83,7 @@ $badge = static fn (string $level): string => '<span style="display:inline-block
   <p class="eyebrow"><a href="/admin/catalog.php">← Catalogue</a></p>
   <h1 style="font-size:2rem;margin:12px 0;">Rapport des fiches (<?= count($reports) ?> pièces en ligne)</h1>
   <?php if ($flash): ?><p class="publish-status" data-kind="<?= h($flash['kind']) ?>"><?= h($flash['message']) ?></p><?php endif; ?>
+  <?= images_stale_html($products, '/admin/rapport-fiches.php') ?>
   <p><?php foreach ($totals as $level => $n): ?><?= $badge($level) ?> <strong><?= $n ?></strong> &nbsp; <?php endforeach; ?></p>
   <p>Prêtes pour Vinted : <strong><?= $ready['vinted'] ?></strong> / <?= count($reports) ?> — pour Leboncoin : <strong><?= $ready['leboncoin'] ?></strong> / <?= count($reports) ?></p>
   <p class="hint">« Probable » : lu sur la photo par l'IA. « Estimé » : à mesurer, peser ou confirmer. Corrigez, cochez « vérifié » et enregistrez.</p>
@@ -110,6 +114,9 @@ $badge = static fn (string $level): string => '<span style="display:inline-block
           </tr>
         <?php endforeach; ?>
       </table>
+      <?php if (($p['nature'] ?? '') === 'vetements'): ?>
+        <p style="margin:8px 0 0;"><label><input type="checkbox" name="unisex" value="1"<?= product_is_unisex($p) ? ' checked' : '' ?>> Unisexe (mises en situation femme et homme)</label></p>
+      <?php endif; ?>
       <p class="rf-actions" style="margin:10px 0 0;"><button type="submit" class="btn-small">Enregistrer</button></p>
     </form>
   <?php endforeach; ?>
