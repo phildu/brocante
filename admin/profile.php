@@ -113,9 +113,16 @@ $avatarCost = ai_format_eur(vendor_avatar_cost_eur());
 
     <?php if (!$account): ?>
       <div class="admin-block">
-        <p>Vous êtes connecté avec le <strong>compte principal</strong> du commerce (administrateur). Il est défini dans
-          <code>tenants/<?= h(tenant_slug()) ?>/tenant.php</code> et ne se modifie pas depuis l'administration : pour changer son identifiant
-          ou son mot de passe, utilisez « Changer l'accès admin » du portail des commerces.</p>
+        <p>Vous êtes connecté avec le <strong>compte principal</strong> du commerce (administrateur).</p>
+        <form method="post" action="/admin/profile-action.php" class="profile-form">
+          <input type="hidden" name="csrf" value="<?= h($csrf) ?>">
+          <div class="field"><label for="p-main-user">Identifiant de connexion</label>
+            <input type="text" name="main_admin_user" id="p-main-user" required minlength="3" maxlength="40" autocapitalize="none" autocomplete="username" value="<?= h(tenant('admin_user')) ?>"></div>
+          <div class="field"><label for="p-main-pass">Mot de passe actuel <small>(pour confirmer)</small></label>
+            <input type="password" name="current_password" id="p-main-pass" required autocomplete="current-password"></div>
+          <button type="submit" class="btn">Changer l'identifiant</button>
+        </form>
+        <p class="hint">Le mot de passe se change depuis le portail des commerces ou par « Mot de passe oublié ».</p>
         <p class="hint">Vous pouvez créer votre propre compte nominatif (modifiable ici) dans <a href="/admin/accounts.php">Comptes</a>.</p>
       </div>
     <?php else: ?>
