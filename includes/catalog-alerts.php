@@ -45,7 +45,7 @@ function catalog_alerts_parse(string $text, array $refs): array
         $ref = (string) ($same['ref'] ?? '');
         if (!in_array($ref, $refs, true)) continue;
         $why = mb_substr(trim((string) ($same['raison'] ?? '')), 0, 160);
-        $messages[] = 'Peut-être la même pièce que la réf. ' . $ref . ($why !== '' ? ' : ' . $why : '') . '. À fusionner ?';
+        $messages[] = 'Peut-être la même pièce que la réf. ' . $ref . ($why !== '' ? ' : ' . rtrim($why, ' .') : '') . '. À fusionner ?';
     }
     foreach (array_slice((array) ($data['doutes'] ?? []), 0, 3) as $doubt) {
         $doubt = is_string($doubt) ? mb_substr(trim($doubt), 0, 160) : '';
