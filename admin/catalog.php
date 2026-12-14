@@ -353,6 +353,7 @@ function catalog_sort_link(string $key, string $label, string $sortKey, string $
                 <div class="field-row-3">
                   <div class="field"><label>Lien de l'extrait (facultatif)</label><input type="url" name="extrait_url" maxlength="500" value="<?= h($p['extrait_url'] ?? '') ?>" placeholder="YouTube, Deezer, Spotify, fichier MP3 ou PDF"></div>
                 </div>
+                <div class="field"><label>Texte de l'extrait (livres, facultatif)</label><textarea name="extrait_texte" rows="4" maxlength="1500" placeholder="Quelques lignes recopiées depuis votre exemplaire"><?= h($p['extrait_texte'] ?? '') ?></textarea></div>
                 <div class="field-row-3">
                   <div class="field"><label>Nature <?= $aiBtn('nature', 'Détecter la nature (vêtement, déco…) et la sous-catégorie') ?></label><select name="nature"><?= product_nature_select_html($p['nature'] ?? null) ?></select></div>
                   <div class="field"><label>Sous-catégorie</label><select name="sous_categorie"><?= product_subcategory_select_html($p['sous_categorie'] ?? null) ?></select></div>
@@ -558,6 +559,7 @@ function catalog_sort_link(string $key, string $label, string $sortKey, string $
           <div class="field-row-3">
             <div class="field"><label>Lien de l'extrait (facultatif)</label><input type="url" name="extrait_url" maxlength="500" placeholder="YouTube, Deezer, Spotify, fichier MP3 ou PDF"></div>
           </div>
+          <div class="field"><label>Texte de l'extrait (livres, facultatif)</label><textarea name="extrait_texte" rows="4" maxlength="1500" placeholder="Quelques lignes recopiées depuis votre exemplaire"></textarea></div>
           <div class="field-row-3">
             <div class="field"><label>Taille <?= $aiBtn('size', 'Lire la taille sur l\'étiquette ou estimer les dimensions') ?></label><input type="text" name="size_text" placeholder="ex : 20 × 15 × 30 cm, M, 38"></div>
             <div class="field"><label>Poids (g) <?= $aiBtn('weight', 'Estimer le poids (à vérifier avec une balance)') ?></label><input type="number" name="weight_grams" min="0" step="1" placeholder="poids en g (frais de port)"><input type="hidden" name="weight_text" value=""></div>

@@ -38,6 +38,24 @@ final class ExtraitTest extends TestCase
         $this->assertFalse(extrait_album_matches($name, ['artistName' => 'Daft Punk', 'collectionName' => 'Homework']));
     }
 
+    public function testRestrictedPreviewIsNotAnExcerpt(): void
+    {
+        $url = 'https://archive.org/details/x';
+        $this->assertTrue(extrait_ol_readable(['preview' => 'borrow', 'preview_url' => $url]));
+        $this->assertFalse(extrait_ol_readable(['preview' => 'restricted', 'preview_url' => $url]));
+        $this->assertFalse(extrait_ol_readable(['preview' => 'noview', 'preview_url' => $url]));
+    }
+
+    public function testSellerTextComesFirstForBooks(): void
+    {
+        $book = ['extrait_texte' => "Première ligne.\r\n\r\n\r\nSeconde."] + self::item('livres');
+        $this->assertStringContainsString('Lire un extrait', extrait_button_html($book));
+        $data = extrait_lookup($book);
+        $this->assertSame('text', $data['type']);
+        $this->assertSame("Première ligne.\n\nSeconde.", $data['text']);
+        $this->assertSame(1500, mb_strlen(extrait_texte_clean(str_repeat('é', 2000))));
+    }
+
     public function testNoButtonForABookWithoutIsbnOrLink(): void
     {
         $this->assertSame('', extrait_button_html(self::item('livres')));
