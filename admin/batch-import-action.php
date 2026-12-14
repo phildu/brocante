@@ -437,6 +437,9 @@ switch ($action) {
             queue_mobile_variant(add_product_photo($ref, $ambiancePath, 'Ambiance', true), $ambiancePath, $detourePath, '', $scene);
         }
 
+        require_once __DIR__ . '/../includes/scale-photo.php';
+        product_scale_photo($ref);
+
         // La fiche montre les images générées ; les photos du shooting sont masquées (réglage, réversible dans la galerie).
         apply_generated_only($ref);
         // Le catalogue d'abord : assez de pièces comparables imposent leur poids médian.

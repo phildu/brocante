@@ -337,6 +337,8 @@ switch ($action) {
         // Étapes échouées (« detoure,ambiance »), gardées pour l'afficher dans la liste.
         $failed = preg_replace('/[^a-z,]/', '', (string) ($_POST['failed'] ?? ''));
         studio_job_set($product['ref'], 'ready', $failed);
+        require_once __DIR__ . '/../includes/scale-photo.php';
+        product_scale_photo($product['ref']);
         // La fiche montre les images générées ; les photos du shooting sont masquées (réglage, réversible dans la galerie).
         apply_generated_only($product['ref']);
         require_once __DIR__ . '/../includes/catalog-alerts.php';
