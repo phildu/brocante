@@ -56,6 +56,8 @@ $stmt->execute([
     'cost_cents' => $costInput === null ? null : (int) round($costInput * 100),
 ]);
 
-flash_set('Pièce « ' . $name . ' » ajoutée — Réf. N°' . $ref . '.');
+require_once __DIR__ . '/../includes/catalog-alerts.php';
+$alerts = catalog_alerts_check($ref);
+flash_set('Pièce « ' . $name . ' » ajoutée — Réf. N°' . $ref . '.' . ($alerts ? ' Attention : ' . implode(' ', $alerts) : ''));
 header('Location: /admin/catalog.php#produit-' . urlencode($ref));
 exit;

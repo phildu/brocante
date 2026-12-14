@@ -441,6 +441,8 @@ switch ($action) {
         apply_generated_only($ref);
         // Le catalogue d'abord : assez de pièces comparables imposent leur poids médian.
         catalog_refine_weight($ref);
+        require_once __DIR__ . '/../includes/catalog-alerts.php';
+        $alerts = catalog_alerts_check($ref);
         // Les appels IA de ce traitement (avant la création de la fiche) sont rattachés à la pièce.
         db()->prepare('UPDATE ai_usage SET ref = ? WHERE ref IS NULL AND at >= ? AND script = ?')->execute([$ref, $usageStart, 'batch-import-action.php']);
         $batch['groups'][$groupIndex]['status'] = 'done';
@@ -448,6 +450,7 @@ switch ($action) {
         $_SESSION['batch_import'] = $batch;
 
         flash_set('Fiche « ' . $sheet['name'] . ' » créée (Réf. N°' . $ref . ', masquée) — relisez-la dans le catalogue.'
+            . ($alerts ? ' Attention : ' . implode(' ', $alerts) : '')
             . (!$ambiancePath ? ' La mise en situation a échoué, seule la photo détourée est utilisée comme couverture.' : ''));
         break;
     }

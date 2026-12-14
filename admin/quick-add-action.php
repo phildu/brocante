@@ -339,7 +339,8 @@ switch ($action) {
         studio_job_set($product['ref'], 'ready', $failed);
         // La fiche montre les images générées ; les photos du shooting sont masquées (réglage, réversible dans la galerie).
         apply_generated_only($product['ref']);
-        quick_add_reply(['ok' => true]);
+        require_once __DIR__ . '/../includes/catalog-alerts.php';
+        quick_add_reply(['ok' => true, 'alerts' => catalog_alerts_check($product['ref'])]);
     }
 
     case 'jobs': {
