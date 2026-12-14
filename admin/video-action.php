@@ -49,9 +49,7 @@ switch ($action) {
     case 'veo_start': {
         if ($gate = ai_gate()) video_reply(['ok' => false, 'error' => $gate], 402);
         $sourceId = (int) ($_POST['source_photo_id'] ?? 0);
-        $stmt = db()->prepare("SELECT * FROM product_photos WHERE id = ? AND product_ref = ? AND COALESCE(type, 'photo') = 'photo'");
-        $stmt->execute([$sourceId, $ref]);
-        $photo = $stmt->fetch();
+        $photo = db_fetch_one("SELECT * FROM product_photos WHERE id = ? AND product_ref = ? AND COALESCE(type, 'photo') = 'photo'", [$sourceId, $ref]);
         $srcAbs = $photo ? __DIR__ . '/../' . $photo['path'] : '';
         if (!$photo || !is_file($srcAbs)) video_reply(['ok' => false, 'error' => 'Photo de départ introuvable.'], 404);
 
@@ -81,9 +79,7 @@ switch ($action) {
     }
 
     case 'cutout_start': {
-        $stmt = db()->prepare("SELECT * FROM product_photos WHERE id = ? AND product_ref = ? AND COALESCE(type, 'photo') = 'photo'");
-        $stmt->execute([(int) ($_POST['source_photo_id'] ?? 0), $ref]);
-        $photo = $stmt->fetch();
+        $photo = db_fetch_one("SELECT * FROM product_photos WHERE id = ? AND product_ref = ? AND COALESCE(type, 'photo') = 'photo'", [(int) ($_POST['source_photo_id'] ?? 0), $ref]);
         $srcAbs = $photo ? __DIR__ . '/../' . $photo['path'] : '';
         if (!$photo || !is_file($srcAbs)) video_reply(['ok' => false, 'error' => 'Photo de départ introuvable.'], 404);
         $started = modal_cutout_start($srcAbs);
@@ -94,9 +90,7 @@ switch ($action) {
     }
 
     case 'veo_poll': {
-        $stmt = db()->prepare('SELECT * FROM veo_jobs WHERE id = ? AND product_ref = ?');
-        $stmt->execute([(int) ($_POST['job'] ?? 0), $ref]);
-        $job = $stmt->fetch();
+        $job = db_fetch_one('SELECT * FROM veo_jobs WHERE id = ? AND product_ref = ?', [(int) ($_POST['job'] ?? 0), $ref]);
         if (!$job) video_reply(['ok' => false, 'state' => 'failed', 'error' => 'Génération introuvable.']);
         if ($job['status'] === 'done') video_reply(['ok' => true, 'state' => 'done']);
         if ($job['status'] === 'failed') video_reply(['ok' => true, 'state' => 'failed', 'error' => $job['error']]);

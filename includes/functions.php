@@ -1622,6 +1622,19 @@ function queue_format_completion(array $row): ?string
     return $kind;
 }
 
+/**
+ * Une seule ligne, lecture refermée aussitôt. À utiliser avant un long appel (IA, téléchargement) : une requête lue par
+ * fetch() sans être refermée garde la base SQLite verrouillée en lecture, et les écritures échouent (« database is locked »).
+ */
+function db_fetch_one(string $sql, array $params = []): array|false
+{
+    $stmt = db()->prepare($sql);
+    $stmt->execute($params);
+    $row = $stmt->fetch();
+    $stmt->closeCursor();
+    return $row;
+}
+
 /** Visuels dont un format reste à générer. */
 function pending_mobile_variant_ids(): array
 {
@@ -1634,9 +1647,7 @@ function pending_mobile_variant_ids(): array
  */
 function run_mobile_variant(int $photoId): array
 {
-    $stmt = db()->prepare('SELECT * FROM product_photos WHERE id = ?');
-    $stmt->execute([$photoId]);
-    $row = $stmt->fetch();
+    $row = db_fetch_one('SELECT * FROM product_photos WHERE id = ?', [$photoId]);
     if (!$row || $row['mobile_pending'] === null) return ['ok' => true, 'done' => true];
     ai_usage_context($row['product_ref']);
     $job = json_decode((string) $row['mobile_pending'], true) ?: [];
