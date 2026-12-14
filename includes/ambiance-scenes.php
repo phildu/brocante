@@ -292,6 +292,15 @@ function ambiance_scene(?array $product): ?array
             'fr' => "$who[1] portant exactement cet article, photographiée dans $fr, $frame[1], photographie de mode naturelle",
         ];
     }
+    // Lingerie et maillots : présentés sur un mannequin de couture, jamais sur une personne.
+    if (($product['nature'] ?? '') === 'vetements' && in_array($product['sous_categorie'] ?? '', ['lingerie', 'maillots'], true)) {
+        [$en, $fr] = AMBIANCE_HOME_SETTINGS['bedroom'][array_rand(AMBIANCE_HOME_SETTINGS['bedroom'])];
+        return [
+            'family' => $family, 'person' => false,
+            'en' => "the item displayed on a headless fabric dressmaker's dress form (a tailor's bust on a wooden stand, plain linen, clearly not a human: no skin, head, arms or legs), in $en, no people",
+            'fr' => "l'article présenté sur un mannequin de couture (buste en tissu sur pied, sans personne), dans $fr",
+        ];
+    }
     if ($family === '') {
         return [
             'family' => '', 'person' => false,

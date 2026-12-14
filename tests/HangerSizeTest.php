@@ -44,4 +44,12 @@ final class HangerSizeTest extends TestCase
         $this->assertSame($gym, ambiance_settings('sport', ['name' => 'Banc', 'sous_categorie' => 'fitness']));
         $this->assertSame(AMBIANCE_HOME_SETTINGS['sport'], ambiance_settings('sport', ['name' => 'Objet']));
     }
+
+    public function testLingerieGoesOnADressFormNeverOnAPerson(): void
+    {
+        if (!function_exists('category_label')) require_once __DIR__ . '/../includes/functions.php';
+        $scene = ambiance_scene(['name' => 'Nuisette', 'nature' => 'vetements', 'sous_categorie' => 'lingerie']);
+        $this->assertFalse($scene['person']);
+        $this->assertStringContainsString('dress form', $scene['en']);
+    }
 }
