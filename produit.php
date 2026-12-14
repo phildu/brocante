@@ -139,7 +139,15 @@ if ($view = shop_view('product')) {
     <div class="product-info">
       <div class="pi-head">
         <p class="ref">Réf. N°<?= h($product['ref']) ?></p>
-        <span class="pi-price price-group"><?= $priceHtml ?></span>
+        <span class="pi-price price-group"><?= $priceHtml ?>
+          <?php if (shop_sales_enabled() && in_stock($product) && is_fixed_price(effective_price($product))): ?>
+            <form method="post" action="/cart-add.php" class="buy-form"><?= cart_csrf_field() ?>
+              <input type="hidden" name="ref" value="<?= h($product['ref']) ?>">
+              <input type="hidden" name="redirect" value="/produit.php?ref=<?= h($product['ref']) ?>">
+              <button class="btn btn-primary" type="submit">Ajouter au panier</button>
+            </form>
+          <?php endif; ?>
+        </span>
       </div>
       <h1 style="font-size:clamp(1.6rem,3vw,2.2rem);margin:8px 0 14px;"><?= h($product['name']) ?></h1>
       <span class="badge" style="margin-bottom:16px;display:inline-block;"><?= h($product['badge']) ?></span>
