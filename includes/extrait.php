@@ -6,6 +6,8 @@
 //   lire    : aperçu Google Books ou Open Library, d'après l'ISBN ;
 //   écouter : extraits de 30 secondes du catalogue Apple Music (iTunes Search), d'après « Artiste — Titre » ;
 //   voir    : recherche de la bande-annonce sur YouTube.
+//
+// Pour un livre, le texte recopié par le vendeur (products.extrait_texte) passe avant tout : aucune recherche, aucune IA.
 
 require_once __DIR__ . '/barcode.php';
 
@@ -31,6 +33,13 @@ function extrait_isbn(array $p): string
     $code = (string) ($p['barcode'] ?? '');
     if (barcode_isbn10_valid($code)) return barcode_isbn10_to_13($code);
     return preg_match('/^97[89]\d{10}$/', $code) ? $code : '';
+}
+
+/** Citation courte : lignes nettoyées, 1500 caractères au plus. */
+function extrait_texte_clean($value): string
+{
+    $v = trim(preg_replace("/\n{3,}/", "\n\n", str_replace("\r", '', (string) $value)));
+    return mb_substr($v, 0, 1500);
 }
 
 /** Ce que la fenêtre doit afficher pour le lien du vendeur : ['type' => 'frame' | 'audio' | 'video' | 'link', 'url' => ...]. */
@@ -59,7 +68,8 @@ function extrait_button_html(array $p): string
 {
     $kind = extrait_kind($p);
     $custom = trim((string) ($p['extrait_url'] ?? ''));
-    if ($kind === null || ($kind === 'lire' && $custom === '' && extrait_isbn($p) === '')) return '';
+    $text = trim((string) ($p['extrait_texte'] ?? ''));
+    if ($kind === null || ($kind === 'lire' && $custom === '' && $text === '' && extrait_isbn($p) === '')) return '';
     $js = '/assets/extrait.js?v=' . (int) @filemtime(dirname(__DIR__) . '/assets/extrait.js');
     return '<button type="button" class="btn btn-ghost" data-extrait="' . h($p['ref']) . '">' . h(extrait_label($kind)) . '</button> '
         . '<script src="' . h($js) . '" defer></script>';
@@ -135,7 +145,10 @@ function extrait_lookup(array $p): array
     if ($kind === null) return ['ok' => false];
     $out = ['ok' => true, 'title' => extrait_label($kind) . ' — ' . $p['name']];
     $custom = trim((string) ($p['extrait_url'] ?? ''));
-    if (preg_match('#^https?://#i', $custom)) return $out + extrait_embed($custom);
+    $hasLink = (bool) preg_match('#^https?://#i', $custom);
+    $text = $kind === 'lire' ? extrait_texte_clean($p['extrait_texte'] ?? '') : '';
+    if ($text !== '') return $out + ['type' => 'text', 'text' => $text] + ($hasLink ? ['url' => $custom] : []);
+    if ($hasLink) return $out + extrait_embed($custom);
 
     if ($kind === 'voir') {
         return $out + ['type' => 'link', 'url' => 'https://www.youtube.com/results?search_query=' . rawurlencode($p['name'] . ' bande annonce'), 'text' => 'Chercher la bande-annonce sur YouTube'];

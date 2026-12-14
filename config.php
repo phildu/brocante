@@ -230,6 +230,9 @@ SQL);
         if ($productColumns && !in_array('extrait_url', $productColumns, true)) {
             $pdo->exec('ALTER TABLE products ADD COLUMN extrait_url TEXT');
         }
+        if ($productColumns && !in_array('extrait_texte', $productColumns, true)) {
+            $pdo->exec('ALTER TABLE products ADD COLUMN extrait_texte TEXT');
+        }
         // Bases créées avant l'ajout des visuels en deux formats.
         $photoColumns = $pdo->query('PRAGMA table_info(product_photos)')->fetchAll(PDO::FETCH_COLUMN, 1);
         if ($photoColumns && !in_array('path_mobile', $photoColumns, true)) {

@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../includes/session.php';
 require_once __DIR__ . '/../includes/functions.php';
+require_once __DIR__ . '/../includes/extrait.php';
 require_admin();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -103,6 +104,10 @@ if (isset($_POST['extrait_url'])) {
     if (trim((string) $_POST['extrait_url']) !== '' && $extraitUrl === '') $promoNote .= " Lien de l'extrait ignoré : adresse non valide (http ou https attendu).";
     $set .= ', extrait_url = :extrait_url';
     $params['extrait_url'] = $extraitUrl !== '' ? $extraitUrl : null;
+}
+if (isset($_POST['extrait_texte'])) {
+    $set .= ', extrait_texte = :extrait_texte';
+    $params['extrait_texte'] = extrait_texte_clean($_POST['extrait_texte']) ?: null;
 }
 // Réassort possible : mention, délai et prix affichés sur la fiche publique (voir product_restock_line_html()).
 if (isset($_POST['restock_form'])) {

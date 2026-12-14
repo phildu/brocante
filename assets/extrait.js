@@ -33,6 +33,9 @@
       var credit = el('p');
       credit.appendChild(d.url ? el('a', { href: d.url, target: '_blank', rel: 'noopener' }, d.text) : el('span', {}, d.text));
       body.appendChild(credit);
+    } else if (d.type === 'text') {
+      body.appendChild(el('blockquote', { style: 'margin:0;white-space:pre-line;max-height:50vh;overflow:auto;line-height:1.6' }, d.text));
+      if (d.url) body.appendChild(link(d.url, 'En voir plus'));
     } else if (d.type === 'frame') {
       body.appendChild(el('iframe', { src: d.url, style: 'width:100%;height:min(360px,60vh);border:0', allow: 'encrypted-media; fullscreen', allowfullscreen: '' }));
     } else if (d.type === 'audio' || d.type === 'video') {
