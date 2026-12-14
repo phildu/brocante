@@ -4,6 +4,7 @@ require_once __DIR__ . '/includes/functions.php';
 require_once __DIR__ . '/includes/share.php';
 require_once __DIR__ . '/includes/recommendations.php';
 require_once __DIR__ . '/includes/shop-qr.php';
+require_once __DIR__ . '/includes/extrait.php';
 
 $ref = (string) ($_GET['ref'] ?? '');
 $product = get_product($ref);
@@ -32,6 +33,8 @@ $ogImage = shop_cover($product, $gallery) ?: null;
 $ogDescription = trim((shop_sales_enabled() && $product['price'] !== '' ? $product['price'] . ' — ' : '') . mb_substr(trim(preg_replace('/\s+/', ' ', (string) $product['description'])), 0, 200));
 include __DIR__ . '/includes/header.php';
 $shareBtn = share_button_html($ogUrl, $product['name'] . ' — ' . $siteName, $ogDescription, $ogImage ? share_media_url($ogImage) : '');
+// Livres, disques, CD, DVD : bouton « extrait », placé avec le partage pour apparaître dans tous les modèles de boutique.
+$shareBtn = extrait_button_html($product) . $shareBtn;
 // Carte « Payer avec son téléphone » : le client scanne le code depuis la boutique.
 $qrHtml = product_qr_html($product);
 

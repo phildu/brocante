@@ -98,6 +98,12 @@ if (isset($_POST['barcode'])) {
     $set .= ', barcode = :barcode';
     $params['barcode'] = product_barcode_clean($_POST['barcode']) ?: null;
 }
+if (isset($_POST['extrait_url'])) {
+    $extraitUrl = pricing_safe_url($_POST['extrait_url']);
+    if (trim((string) $_POST['extrait_url']) !== '' && $extraitUrl === '') $promoNote .= " Lien de l'extrait ignoré : adresse non valide (http ou https attendu).";
+    $set .= ', extrait_url = :extrait_url';
+    $params['extrait_url'] = $extraitUrl !== '' ? $extraitUrl : null;
+}
 // Réassort possible : mention, délai et prix affichés sur la fiche publique (voir product_restock_line_html()).
 if (isset($_POST['restock_form'])) {
     $set .= ', restock_possible = :restock_possible, restock_delay = :restock_delay, restock_price = :restock_price';

@@ -30,8 +30,8 @@ if (!$photoPath && !empty($_POST['use_cover']) && trim((string) ($_POST['cover_u
 
 analytics_ensure_schema();
 $costInput = parse_euros($_POST['cost_price'] ?? null);
-$stmt = db()->prepare('INSERT INTO products (ref, name, cat, photo, icon, description, materials, colors, brand, distributor, etat, nature, sous_categorie, size_text, weight_text, weight_grams, barcode, price, new_price, badge, featured, sort_order, cost_cents)
-                        VALUES (:ref, :name, :cat, :photo, NULL, :description, :materials, :colors, :brand, :distributor, :etat, :nature, :sous_categorie, :size_text, :weight_text, :weight_grams, :barcode, :price, :new_price, :badge, 0, :sort_order, :cost_cents)');
+$stmt = db()->prepare('INSERT INTO products (ref, name, cat, photo, icon, description, materials, colors, brand, distributor, etat, nature, sous_categorie, size_text, weight_text, weight_grams, barcode, extrait_url, price, new_price, badge, featured, sort_order, cost_cents)
+                        VALUES (:ref, :name, :cat, :photo, NULL, :description, :materials, :colors, :brand, :distributor, :etat, :nature, :sous_categorie, :size_text, :weight_text, :weight_grams, :barcode, :extrait_url, :price, :new_price, :badge, 0, :sort_order, :cost_cents)');
 $stmt->execute([
     'ref' => $ref,
     'name' => $name,
@@ -49,6 +49,7 @@ $stmt->execute([
     'weight_grams' => $weightGrams,
     'sous_categorie' => $nature['sous_categorie'] ?: null,
     'barcode' => product_barcode_clean($_POST['barcode'] ?? '') ?: null,
+    'extrait_url' => pricing_safe_url($_POST['extrait_url'] ?? '') ?: null,
     'price' => price_from_input($_POST['price'] ?? '', '0 €'),
     'new_price' => price_from_input($_POST['new_price'] ?? '') ?: null,
     'badge' => trim((string) ($_POST['badge'] ?? '')) ?: 'Chiné',
