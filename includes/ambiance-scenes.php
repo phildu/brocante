@@ -163,6 +163,68 @@ function ambiance_family(array $product): string
     return '';
 }
 
+/*
+ * Contrôle de taille : la fiche mesure le vêtement en prenant son cintre pour règle (« long. env. 40 cm »), la mise
+ * en situation impose où il doit s'arrêter sur la personne, puis l'image générée est relue (generate_image_for_ratio).
+ */
+
+/** Consigne de mesure commune à la fiche et à la régénération du champ « taille ». */
+const HANGER_SCALE_RULE = 'Si le vêtement est pendu à un cintre, sers-toi du cintre comme règle (un cintre adulte mesure environ 40 cm de large, un cintre à pinces 35 cm) pour mesurer sa longueur, et ajoute-la TOUJOURS sous la forme « long. env. 40 cm » après la taille.';
+
+/** Repères de tombé, du plus haut au plus bas : clé => description pour le modèle. */
+const HEM_ZONES = [
+    'hip' => 'at the hips',
+    'mid_thigh' => 'at mid-thigh, clearly above the knees',
+    'above_knee' => 'just above the knees',
+    'knee' => 'at the knees',
+    'calf' => 'at mid-calf',
+    'ankle' => 'at the ankles',
+];
+
+/** Longueur en cm notée dans la taille (« S (probable) · long. env. 40 cm »), ou null. */
+function ambiance_length_cm(string $sizeText): ?int
+{
+    if (!preg_match('/long(?:ueur|\.)?\s*:?\s*(?:env(?:iron|\.)?\s*)?(\d{2,3})\s*cm/iu', $sizeText, $m)) return null;
+    $cm = (int) $m[1];
+    return $cm >= 20 && $cm <= 180 ? $cm : null;
+}
+
+/** Où doit s'arrêter la pièce sur un adulte (clé de HEM_ZONES) ; null si ce n'est ni jupe, ni robe, ni manteau, ou sans mesure. */
+function ambiance_hem_zone(array $product): ?string
+{
+    $cm = ambiance_length_cm((string) ($product['size_text'] ?? ''));
+    if ($cm === null) return null;
+    $name = mb_strtolower((string) ($product['name'] ?? ''));
+    // Bornes hautes (cm) : une jupe se mesure depuis la taille, robe et manteau depuis l'épaule.
+    if (preg_match('/\bjupes?\b/u', $name)) $limits = ['mid_thigh' => 45, 'above_knee' => 52, 'knee' => 65, 'calf' => 85];
+    elseif (preg_match('/\brobes?\b/u', $name)) $limits = ['mid_thigh' => 85, 'above_knee' => 95, 'knee' => 110, 'calf' => 130];
+    elseif (preg_match('/\b(?:manteaux?|vestes?|blousons?|parkas?|trench)\b/u', $name)) $limits = ['hip' => 75, 'mid_thigh' => 90, 'above_knee' => 100, 'knee' => 110, 'calf' => 130];
+    else return null;
+    foreach ($limits as $zone => $max) if ($cm <= $max) return $zone;
+    return 'ankle';
+}
+
+/** Ajoute à une scène « portée » la consigne de taille, repérée par « SIZE CONTROL [zone] ». */
+function ambiance_size_rule(array $product): string
+{
+    $zone = ambiance_hem_zone($product);
+    if ($zone === null) return '';
+    return '. SIZE CONTROL [' . $zone . '] (mandatory): measured against its hanger, this garment is about ' . ambiance_length_cm((string) $product['size_text'])
+        . ' cm long; on the person its hem must end ' . HEM_ZONES[$zone] . '. Never lengthen or shorten it';
+}
+
+/** L'image générée respecte-t-elle le tombé attendu ? Vrai aussi quand la relecture est impossible ou incertaine. */
+function ambiance_hem_ok(string $bytes, string $zone, ?callable $describe = null): bool
+{
+    $tmp = tempnam(sys_get_temp_dir(), 'hem');
+    file_put_contents($tmp, $bytes);
+    $describe ??= 'gemini_describe_image';
+    $answer = strtolower((string) $describe($tmp, 'Where does the hem of the main garment on sale (skirt, dress or coat) end on the person in this photo? '
+        . 'Answer with exactly one word among: ' . implode(', ', array_keys(HEM_ZONES)) . ', unknown.'));
+    @unlink($tmp);
+    return !preg_match('/\b(' . implode('|', array_keys(HEM_ZONES)) . ')\b/', $answer, $m) || $m[1] === $zone;
+}
+
 /**
  * Décor automatique de la photo d'ambiance d'une pièce, tiré au hasard : ['en' => scène pour le modèle,
  * 'fr' => même scène pour l'aperçu, 'family' => …, 'person' => bool] ; null si la pièce est inconnue
@@ -189,7 +251,7 @@ function ambiance_scene(?array $product): ?array
         };
         return [
             'family' => 'worn', 'person' => true,
-            'en' => "$who[0] wearing exactly this item, photographed in $en, $frame[0], candid editorial fashion photography",
+            'en' => "$who[0] wearing exactly this item, photographed in $en, $frame[0], candid editorial fashion photography" . ambiance_size_rule($product),
             'fr' => "$who[1] portant exactement cet article, photographiée dans $fr, $frame[1], photographie de mode naturelle",
         ];
     }
