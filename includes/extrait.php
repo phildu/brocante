@@ -106,6 +106,12 @@ function extrait_music(string $name): array
     return ['tracks' => [], 'page' => ''];
 }
 
+/** Open Library donne-t-il vraiment à lire ? « restricted » (réservé, notamment aux lecteurs empêchés) et « noview » ne comptent pas. */
+function extrait_ol_readable(array $d): bool
+{
+    return in_array($d['preview'] ?? '', ['full', 'borrow'], true) && !empty($d['preview_url']);
+}
+
 /** Adresse d'un aperçu feuilletable pour cet ISBN, ou ''. */
 function extrait_book(string $isbn): array
 {
@@ -116,7 +122,7 @@ function extrait_book(string $isbn): array
     }
     $o = barcode_json('https://openlibrary.org/api/books?format=json&jscmd=viewapi&bibkeys=ISBN:' . $isbn);
     $d = $o['ISBN:' . $isbn] ?? null;
-    if ($d && in_array($d['preview'] ?? '', ['full', 'borrow', 'restricted'], true) && !empty($d['preview_url'])) {
+    if ($d && extrait_ol_readable($d)) {
         return ['url' => (string) $d['preview_url'], 'source' => 'Open Library'];
     }
     return ['url' => '', 'source' => ''];
@@ -136,7 +142,7 @@ function extrait_lookup(array $p): array
     }
     $key = $kind === 'lire' ? extrait_isbn($p) : (string) $p['name'];
     if ($key === '') return ['ok' => false];
-    $cache = dirname(__DIR__) . '/data/extraits/' . sha1($kind . '|' . $key) . '.json';
+    $cache = dirname(__DIR__) . '/data/extraits/' . sha1('v2|' . $kind . '|' . $key) . '.json';
     $found = is_file($cache) ? json_decode((string) file_get_contents($cache), true) : null;
     if (!is_array($found) || time() - filemtime($cache) > (empty($found['tracks']) && empty($found['url']) ? 1 : 30) * 86400) {
         $found = $kind === 'lire' ? extrait_book($key) : extrait_music($key);

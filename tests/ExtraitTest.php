@@ -38,6 +38,14 @@ final class ExtraitTest extends TestCase
         $this->assertFalse(extrait_album_matches($name, ['artistName' => 'Daft Punk', 'collectionName' => 'Homework']));
     }
 
+    public function testRestrictedPreviewIsNotAnExcerpt(): void
+    {
+        $url = 'https://archive.org/details/x';
+        $this->assertTrue(extrait_ol_readable(['preview' => 'borrow', 'preview_url' => $url]));
+        $this->assertFalse(extrait_ol_readable(['preview' => 'restricted', 'preview_url' => $url]));
+        $this->assertFalse(extrait_ol_readable(['preview' => 'noview', 'preview_url' => $url]));
+    }
+
     public function testNoButtonForABookWithoutIsbnOrLink(): void
     {
         $this->assertSame('', extrait_button_html(self::item('livres')));
