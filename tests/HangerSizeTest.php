@@ -58,4 +58,13 @@ final class HangerSizeTest extends TestCase
         require_once __DIR__ . '/../includes/functions.php';
         $this->assertStringContainsString('remove the hanger', build_detoure_fallback_prompt());
     }
+
+    public function testDimensionsGoWithEveryScene(): void
+    {
+        require_once __DIR__ . '/../includes/functions.php';
+        foreach ([['name' => 'Haltère', 'nature' => 'sport'], ['name' => 'Nuisette', 'nature' => 'vetements', 'sous_categorie' => 'lingerie'], ['name' => 'Truc']] as $product) {
+            $this->assertStringContainsString('long. env. 36 cm', ambiance_scene($product + ['size_text' => 'long. env. 36 cm'])['en']);
+            $this->assertStringNotContainsString('REAL SIZE', ambiance_scene($product)['en']);
+        }
+    }
 }

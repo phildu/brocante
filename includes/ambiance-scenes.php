@@ -206,7 +206,7 @@ function ambiance_family(array $product): string
  */
 
 /** Consigne de mesure commune à la fiche et à la régénération du champ « taille ». */
-const HANGER_SCALE_RULE = 'Si le vêtement est pendu à un cintre, sers-toi du cintre comme règle (un cintre adulte mesure environ 40 cm de large, un cintre à pinces 35 cm) pour mesurer sa longueur, et ajoute-la TOUJOURS sous la forme « long. env. 40 cm » après la taille.';
+const HANGER_SCALE_RULE = 'Si le vêtement est pendu à un cintre, sers-toi du cintre comme règle (un cintre adulte mesure environ 40 cm de large, un cintre à pinces 35 cm) pour mesurer sa longueur, et ajoute-la TOUJOURS sous la forme « long. env. 40 cm » après la taille, suivie de la largeur « larg. env. 35 cm ». Pour un objet, donne TOUJOURS ses dimensions en centimètres.';
 
 /** Repères de tombé, du plus haut au plus bas : clé => description pour le modèle. */
 const HEM_ZONES = [
@@ -270,6 +270,19 @@ function ambiance_hem_ok(string $bytes, string $zone, ?callable $describe = null
 function ambiance_scene(?array $product): ?array
 {
     if (!$product) return null;
+    $scene = ambiance_scene_setting($product);
+    // Les dimensions de la fiche accompagnent toutes les mises en situation (le tombé d'un vêtement porté a sa propre consigne).
+    $size = trim(preg_replace('/\s+/u', ' ', str_replace(['"', '[', ']'], ' ', (string) ($product['size_text'] ?? ''))));
+    if ($size !== '') {
+        $scene['en'] .= '. REAL SIZE of this item, as noted by the seller (in French; long. = length, larg. = width, haut. = height): "'
+            . $size . '". Render it at exactly this real-life scale relative to the people, furniture and surroundings';
+    }
+    return $scene;
+}
+
+/** Décor et cadrage, sans les dimensions. */
+function ambiance_scene_setting(array $product): array
+{
     $family = ambiance_family($product);
     if ($family === 'worn') {
         $nature = (string) ($product['nature'] ?? '');
