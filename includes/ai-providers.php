@@ -417,6 +417,31 @@ function ai_provider_text(array $provider, string $prompt, array $imagePaths = [
 }
 
 /**
+ * Champs du formulaire /images/edits d'un service « compatible OpenAI ». $images : photo source d'abord, puis les références.
+ * Meta (Muse Image) prend la taille au format demandé (« auto » sans format) et rend du PNG au lieu du WebP par défaut ;
+ * les autres services n'acceptent que les tailles d'OpenAI.
+ */
+function ai_provider_openai_edit_fields(array $provider, string $model, string $prompt, ?string $aspectRatio, array $images): array
+{
+    $meta = parse_url((string) ($provider['base_url'] ?? ''), PHP_URL_HOST) === 'api.meta.ai';
+    $hint = $aspectRatio !== null ? $prompt . ' Compose l\'image au format ' . $aspectRatio . '.' : $prompt;
+    $fields = ['model' => $model, 'prompt' => $hint, 'n' => '1'];
+    if ($meta) {
+        if ($aspectRatio !== null) $fields['size'] = implode('x', ai_provider_ratio_size($aspectRatio, 1536));
+        $fields['output_format'] = 'png';
+    } else {
+        $fields['size'] = match ($aspectRatio) {
+            '3:2', '16:9', '4:3' => '1536x1024',
+            '9:16', '2:3' => '1024x1536',
+            default => '1024x1024',
+        };
+    }
+    if (count($images) === 1) $fields['image'] = $images[0];
+    else foreach (array_values($images) as $i => $image) $fields['image[' . $i . ']'] = $image;
+    return $fields;
+}
+
+/**
  * Image générée (image source + consigne) par le fournisseur actif, hors Gemini. Retourne les octets ou null.
  * Connecteur « Compatible OpenAI » : POST /images/edits en multipart, réponse b64_json ou URL.
  */
@@ -430,20 +455,23 @@ function ai_provider_image(array $provider, string $srcAbsPath, string $prompt, 
     }
     $key = ai_provider_key_value($provider);
     if ($key === '') return null;
-    $src = @file_get_contents($srcAbsPath);
-    if ($src === false) return null;
     $model = trim((string) ($provider['model'] ?? '')) ?: 'gpt-image-1';
-    $size = match ($aspectRatio) {
-        '3:2', '16:9', '4:3' => '1536x1024',
-        '9:16', '2:3' => '1024x1536',
-        default => '1024x1024',
-    };
-    $hint = $aspectRatio !== null ? $prompt . ' Compose l\'image au format ' . $aspectRatio . '.' : $prompt;
-    $tmp = tempnam(sys_get_temp_dir(), 'ai-img-');
-    if ($tmp === false) return null;
-    file_put_contents($tmp, $src);
-    @chmod($tmp, 0600);
-    $fields = ['model' => $model, 'prompt' => $hint, 'n' => '1', 'size' => $size, 'image' => new CURLFile($tmp, @getimagesize($srcAbsPath)['mime'] ?? 'image/jpeg', 'source.jpg')];
+    // Copies temporaires de la photo source puis des références (10 images au plus) ; une référence illisible est ignorée.
+    $tmps = [];
+    $images = [];
+    foreach (array_slice(array_merge([$srcAbsPath], array_values($extraAbsPaths)), 0, 10) as $i => $path) {
+        $bytes = @file_get_contents($path);
+        $tmp = $bytes === false ? false : tempnam(sys_get_temp_dir(), 'ai-img-');
+        if ($tmp === false) {
+            if ($i === 0) return null;
+            continue;
+        }
+        file_put_contents($tmp, $bytes);
+        @chmod($tmp, 0600);
+        $tmps[] = $tmp;
+        $images[] = new CURLFile($tmp, @getimagesize($path)['mime'] ?? 'image/jpeg', 'source' . ($i ?: '') . '.jpg');
+    }
+    $fields = ai_provider_openai_edit_fields($provider, $model, $prompt, $aspectRatio, $images);
     try {
         for ($attempt = 1; $attempt <= 2; $attempt++) {
             $ch = curl_init(ai_provider_endpoint($provider, 'images/edits'));
@@ -477,7 +505,7 @@ function ai_provider_image(array $provider, string $srcAbsPath, string $prompt, 
             if ($attempt < 2) sleep(3);
         }
     } finally {
-        @unlink($tmp);
+        foreach ($tmps as $tmp) @unlink($tmp);
     }
     return null;
 }
