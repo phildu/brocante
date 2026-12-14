@@ -1560,7 +1560,8 @@
   @media (min-width: 861px) {
     .pi-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
     .pi-head .ref { margin: 0; }
-    .product-info .pi-price { display: inline-flex; justify-content: flex-end; text-align: right; }
+    .product-info .pi-price { display: inline-flex; justify-content: flex-end; align-items: center; text-align: right; }
+    .pi-price .btn { padding: 10px 16px; white-space: nowrap; }
     .product-info .pi-price .price { font-size: 1.7rem; }
     .product-info .card-foot .price-group { display: none; }
     .product-info .card-foot { justify-content: flex-end; }
