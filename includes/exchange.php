@@ -31,7 +31,7 @@ const EXCHANGE_JSON_MAX = 67108864;      // 64 Mo : un JSON du paquet au-delà e
 const EXCHANGE_FILE_MAX = 209715200;     // 200 Mo : un fichier du paquet au-delà est refusé
 
 /** Réglages de tenant.php qui voyagent (le reste — identifiants, adresse, chemins de base — reste propre à chaque environnement). */
-const EXCHANGE_SHOP_CONFIG_KEYS = ['name', 'tagline', 'presence_mode', 'logo', 'logo_macaron', 'colors', 'colors_dark', 'template', 'fonts', 'fonts_url', 'categories', 'texts', 'ai'];
+const EXCHANGE_SHOP_CONFIG_KEYS = ['name', 'tagline', 'presence_mode', 'logo', 'logo_macaron', 'colors', 'colors_dark', 'template', 'fonts', 'fonts_url', 'categories', 'texts', 'ai', 'parent_shop'];
 
 /** Réglages d'une galerie qui voyagent. */
 const EXCHANGE_GALLERY_KEYS = ['name', 'tagline', 'description', 'presence_mode', 'accent', 'style', 'app_icons', 'members', 'type', 'event', 'map', 'promos'];

@@ -56,7 +56,7 @@ function admin_menu_default_order(): array
         'catalogue' => ['catalogue', 'univers', 'etiquettes', 'prise', 'batch', 'connecteurs'],
         'ventes' => ['commandes', 'offres', 'promos', 'comptes', 'remises', 'bareme-etat', 'shipping'],
         'contenus' => ['hero', 'slideshow', 'banners', 'media', 'legal', 'impression'],
-        'boutique' => ['presence', 'galeries', 'apparence', 'social', 'domaine'],
+        'boutique' => ['presence', 'boutiques', 'galeries', 'apparence', 'social', 'domaine'],
         'reglages' => ['ia', 'sms', 'notifications', 'plugins', 'mcp', 'menu', 'sync', 'reglages-general', 'reglages-pages', 'reglages-paiement', 'profil'],
         'extensions' => [],
     ];
@@ -162,6 +162,7 @@ function admin_menu_core_items(): array
         'offres' => ['/admin/offers.php', 'Offres de prix', 'receipt'],
         'bareme-etat' => ['/admin/condition-pricing.php', 'Barème des états', 'receipt'],
         'presence' => ['/admin/presence.php', 'Boutique physique / en ligne', 'grid'],
+        'boutiques' => ['/admin/boutiques.php', 'Mes boutiques', 'grid'],
         'galeries' => ['/admin/ma-galerie.php', 'Mes galeries', 'users'],
         'commandes' => ['/admin/orders.php', 'Commandes', 'receipt'],
         // Page économique de la boutique (chiffre d'affaires, marge, frais, fréquentation), ligne « main » : voir admin/rentabilite.php.
