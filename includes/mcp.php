@@ -15,6 +15,7 @@
 require_once __DIR__ . '/functions.php';
 require_once __DIR__ . '/app-env.php';
 require_once __DIR__ . '/backup.php';
+require_once __DIR__ . '/mcp-upload.php';
 
 const MCP_PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 const MCP_MAX_BODY = 512 * 1024;
@@ -56,6 +57,7 @@ function mcp_token_create(): string
     $token = 'bbmcp_' . bin2hex(random_bytes(24));
     shop_setting_set('mcp_token_hash', hash('sha256', $token));
     shop_setting_set('mcp_token_created', gmdate('Y-m-d H:i:s'));
+    mcp_upload_revoke_all();
     return $token;
 }
 
@@ -63,6 +65,7 @@ function mcp_token_revoke(): void
 {
     db()->exec('CREATE TABLE IF NOT EXISTS settings (name TEXT PRIMARY KEY, value TEXT NOT NULL)');
     db()->exec("DELETE FROM settings WHERE name IN ('mcp_token_hash', 'mcp_token_created')");
+    mcp_upload_revoke_all();
 }
 
 function mcp_token_active(): bool
@@ -198,6 +201,10 @@ function mcp_product_fields(): array
         'weight_grams' => 'Poids en grammes (frais de port)',
         'lot_qty' => 'Pièces vendues ensemble (1 = pièce seule)',
         'negotiable' => 'true = bouton « Faire une offre »',
+        'nature' => 'Nature de l\'objet (vetements, chaussures, accessoires, bijoux…)',
+        'sous_categorie' => 'Sous-catégorie de la nature (ex. pantalons, pulls, vestes, robes)',
+        'est_min' => 'Estimation basse en euros (nombre ; vide = aucune)',
+        'est_max' => 'Estimation haute en euros (nombre ; vide = aucune)',
     ];
 }
 
@@ -236,7 +243,22 @@ function mcp_product_clean(array $in, array $current = []): array
             case 'size_text': case 'weight_text': $out[$k] = mcp_str($v, 60); break;
             case 'weight_grams': $out[$k] = mcp_int($v, 0, 300000, 'weight_grams'); break;
             case 'lot_qty': $out[$k] = mcp_int($v, 1, 999, 'lot_qty'); break;
+            case 'nature':
+                $out[$k] = mcp_str($v, 40);
+                if ($out[$k] !== '' && !isset(product_nature_options()[$out[$k]])) throw new McpToolError('Nature inconnue. Valides : ' . implode(', ', array_keys(product_nature_options())) . '.');
+                break;
+            case 'sous_categorie': $out[$k] = mcp_str($v, 40); break;
+            case 'est_min': case 'est_max':
+                $raw = str_replace(',', '.', mcp_str($v, 20));
+                if ($raw !== '' && (!is_numeric($raw) || (float) $raw < 0 || (float) $raw >= 10000000)) throw new McpToolError("$k : nombre en euros attendu.");
+                $out[$k] = $raw === '' ? null : (float) $raw;
+                break;
         }
+    }
+    if (($out['sous_categorie'] ?? '') !== '') {
+        $nature = $out['nature'] ?? (string) ($current['nature'] ?? '');
+        $subs = product_nature_options()[$nature]['subs'] ?? [];
+        if (!isset($subs[$out['sous_categorie']])) throw new McpToolError($subs ? 'Sous-catégorie inconnue. Valides : ' . implode(', ', array_keys($subs)) . '.' : 'Indiquez d\'abord la nature de l\'objet.');
     }
     // Cohérence prix / promo, comme le formulaire du catalogue.
     $price = $out['price'] ?? (string) ($current['price'] ?? '');
@@ -455,6 +477,22 @@ function mcp_tools(): array
                 mcp_backup_before_write();
                 shop_setting_set($key, $value);
                 return ['cle' => $key, 'avant' => $before, 'apres' => $value, 'applique' => true, '_audit' => [[$key => $before], [$key => $value]]];
+            },
+        ],
+        'product_photo_upload_url' => [
+            'write' => true,
+            'description' => 'Ouvre un envoi de photos pour une fiche (15 minutes, 20 photos). Retourne l\'adresse et le jeton d\'envoi : envoyez ensuite chaque fichier depuis la machine, par exemple avec curl -H "X-Upload-Token: …" -F photo=@image.jpg -F label="Photo principale" <adresse>.',
+            'schema' => ['type' => 'object', 'properties' => ['ref' => $id], 'required' => ['ref']],
+            'run' => static function (array $a): array {
+                $ref = mcp_str($a['ref'] ?? '', 40);
+                if (!get_product($ref)) throw new McpToolError('Produit introuvable.');
+                require_once __DIR__ . '/mcp-oauth.php';
+                return [
+                    'ref' => $ref, 'adresse' => mcp_oauth_issuer() . '/mcp-upload.php', 'entete' => 'X-Upload-Token',
+                    'jeton_envoi' => mcp_upload_token_create($ref), 'expire_dans_secondes' => MCP_UPLOAD_TTL,
+                    'champs' => 'photo (fichier, requis), mobile (fichier 9:16), label, illustration=1 (image IA), hidden=1 (masquée), watermarked=1 (mention « IA » déjà présente)',
+                    'applique' => true,
+                ];
             },
         ],
         'discounts_list' => [
