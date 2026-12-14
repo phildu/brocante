@@ -5,6 +5,13 @@ require_once __DIR__ . '/../includes/key-check.php';
 require_once __DIR__ . '/../includes/connectors.php';
 require_admin();
 connectors_ensure_schema(); // colonnes d'import (source_id…) créées à la volée sur une base existante
+require_once __DIR__ . '/../includes/catalog-alerts.php';
+if (isset($_POST['alert_done'])) {
+    shop_require_csrf();
+    catalog_alerts_set((string) $_POST['alert_done'], []);
+    header('Location: /admin/catalog.php');
+    exit;
+}
 
 $content = get_content();
 $flash = flash_get();
@@ -131,6 +138,8 @@ function catalog_sort_link(string $key, string $label, string $sortKey, string $
     <?php if ($flash): ?>
       <p class="publish-status" data-kind="<?= h($flash['kind']) ?>" style="margin-bottom:20px;"><?= h($flash['message']) ?></p>
     <?php endif; ?>
+
+    <?= catalog_alerts_html() ?>
 
     <div id="keycheck-box"><?= keycheck_alert_html() ?></div>
     <?php if (keycheck_stale()): ?>

@@ -170,6 +170,7 @@ if ($view = shop_view('product')) {
 <?php endif; ?>
 
 <?php include __DIR__ . '/includes/footer.php'; ?>
+<script src="/assets/loupe.js?v=<?= (int) @filemtime(__DIR__ . '/assets/loupe.js') ?>" defer></script>
 
 <script>
 (function () {

@@ -1458,6 +1458,12 @@ function generate_image_for_ratio(string $srcAbsPath, string $prompt, string $as
 {
     $prepared = prepare_generation_source($srcAbsPath, $aspectRatio, $fill ?? GENERATED_IMAGE_SUBJECT_FILL);
     $bytes = gemini_generate_image($prepared ?? $srcAbsPath, $prompt . generated_framing_prompt($aspectRatio, $directed), $retries, $aspectRatio, $extraAbsPaths);
+    // Contrôle de taille (includes/ambiance-scenes.php) : une seule reprise si le tombé relu n'est pas le bon.
+    if ($bytes && preg_match('/SIZE CONTROL \[([a-z_]+)\]/', $prompt, $m) && !ambiance_hem_ok($bytes, $m[1])) {
+        $retry = gemini_generate_image($prepared ?? $srcAbsPath, $prompt . generated_framing_prompt($aspectRatio, $directed)
+            . ' A previous attempt got the garment length wrong: its hem must end ' . HEM_ZONES[$m[1]] . '.', $retries, $aspectRatio, $extraAbsPaths);
+        $bytes = $retry ?: $bytes;
+    }
     if ($prepared) @unlink($prepared);
     return $bytes ? fit_generated_to_ratio($bytes, $aspectRatio) : null;
 }
@@ -2106,7 +2112,7 @@ function build_product_sheet_prompt(int $photoCount = 1, string $notes = ''): st
         . ($notes !== '' ? "Indications du vendeur, à prendre en compte : « " . $notes . " ». " : '')
         . "Réponds UNIQUEMENT avec un objet JSON strict, "
         . "sans texte autour, sans markdown, de cette forme exacte : "
-        . '{"name": "nom court et vendeur (4-8 mots)", "description": "description chaleureuse en 2-3 phrases, honnête sur l\'état visible", "category": "la clé exacte (avant le signe =) de l\'UNIVERS du produit, son grand domaine, parmi : ' . $cats . '", "materials": "matières visibles, séparées par des virgules (ex : grès émaillé, bois de chêne), vide si invisibles", "brand": "marque lisible sur l\'objet ou son étiquette (logo, signature, poinçon), vide si aucune n\'est lisible — n\'en invente jamais", "colors": "couleurs dominantes de l\'objet, 1 à 4 noms français simples séparés par des virgules (ex : bleu marine, blanc cassé)", "etat": "' . product_condition_prompt_list() . '", "size_text": "vêtement ou chaussure : taille de l\'étiquette, sinon taille probable écrite « M (probable) » ; objet : dimensions estimées ; très courte", "weight_grams": "poids estimé en grammes (entier), 0 si impossible", "nature": "clé de la nature de l\'objet (ce qu\'il EST) parmi : ' . implode(', ', array_keys(product_nature_options())) . '", "sous_categorie": "clé de sa sous-catégorie, appartenant à cette nature. Natures [sous-catégories] : ' . product_nature_prompt_list() . '", "price_hint": "fourchette de prix indicative en euros, ex : 25-35 €"}. '
+        . '{"name": "nom court et vendeur (4-8 mots)", "description": "description chaleureuse en 2-3 phrases, honnête sur l\'état visible", "category": "la clé exacte (avant le signe =) de l\'UNIVERS du produit, son grand domaine, parmi : ' . $cats . '", "materials": "matières visibles, séparées par des virgules (ex : grès émaillé, bois de chêne), vide si invisibles", "brand": "marque lisible sur l\'objet ou son étiquette (logo, signature, poinçon), vide si aucune n\'est lisible — n\'en invente jamais", "colors": "couleurs dominantes de l\'objet, 1 à 4 noms français simples séparés par des virgules (ex : bleu marine, blanc cassé)", "etat": "' . product_condition_prompt_list() . '", "size_text": "vêtement ou chaussure : taille de l\'étiquette, sinon taille probable écrite « M (probable) » ; objet : dimensions estimées ; très courte. ' . HANGER_SCALE_RULE . '", "weight_grams": "poids estimé en grammes (entier), 0 si impossible", "nature": "clé de la nature de l\'objet (ce qu\'il EST) parmi : ' . implode(', ', array_keys(product_nature_options())) . '", "sous_categorie": "clé de sa sous-catégorie, appartenant à cette nature. Natures [sous-catégories] : ' . product_nature_prompt_list() . '", "price_hint": "fourchette de prix indicative en euros, ex : 25-35 €"}. '
         . "Décris uniquement ce que tu vois réellement — n'invente ni marque, ni époque, ni origine que "
         . "tu ne peux pas déterminer visuellement. Le prix est une simple estimation grossière à titre "
         . "indicatif, le vendeur l'ajustera.";
@@ -2439,7 +2445,7 @@ function build_product_fields_prompt(array $fields, array $current, int $photoCo
         'brand' => '"brand": "la MARQUE lisible sur l\'objet ou son étiquette (logo, signature, poinçon, étiquette cousue, fond de pièce) ; chaîne vide si aucune marque n\'est lisible — n\'en devine jamais une d\'après le style seul"',
         'nature' => '"nature": "la clé de la NATURE de l\'objet (ce qu\'il EST) et, dans le même objet JSON, "sous_categorie": "la clé de sa sous-catégorie, qui doit appartenir à cette nature. Natures [sous-catégories] : ' . product_nature_prompt_list() . '"',
         'etat' => '"etat": "' . product_condition_prompt_list() . '"',
-        'size' => '"size_text": "taille ou dimensions, COURTES. VÊTEMENT, chaussure ou accessoire porté : donne TOUJOURS une taille — celle de l\'étiquette si elle est lisible (« M », « 38 », « 42 FR »), sinon la taille la plus probable d\'après la coupe et les proportions, écrite avec « (probable) » (ex : « M (probable) », « 40 (probable) »), plus la longueur ou la largeur approximatives si elles se devinent. OBJET : ses dimensions estimées (ex : « env. 20 × 15 × 30 cm », hauteur ou diamètre selon la forme). Chaîne vide seulement si la photo ne permet vraiment aucune estimation"',
+        'size' => '"size_text": "taille ou dimensions, COURTES. VÊTEMENT, chaussure ou accessoire porté : donne TOUJOURS une taille — celle de l\'étiquette si elle est lisible (« M », « 38 », « 42 FR »), sinon la taille la plus probable d\'après la coupe et les proportions, écrite avec « (probable) » (ex : « M (probable) », « 40 (probable) »), plus la longueur ou la largeur approximatives si elles se devinent. OBJET : ses dimensions estimées (ex : « env. 20 × 15 × 30 cm », hauteur ou diamètre selon la forme). Chaîne vide seulement si la photo ne permet vraiment aucune estimation. ' . HANGER_SCALE_RULE . '"',
         'weight' => '"weight_grams": "nombre entier : poids estimé en grammes de l\'objet seul, sans emballage, d\'après sa nature, ses matières et sa taille apparente (ordres de grandeur : sweat 600, robe 450, pichet en grès 900, chaise en bois 4500) ; 0 si impossible à estimer"',
         'price' => '"price": "prix de vente indicatif : UN SEUL montant en euros, ex : 30 €"',
     ];
@@ -2757,6 +2763,10 @@ function build_detoure_fallback_prompt(): string
         . "background — keep the object exactly as it is (same shape, materials, colors, "
         . "proportions, angle, position in frame), no shadow, no reflection, no added props, "
         . "no text, no watermark. Photorealistic. "
+        // Vêtement sur cintre : le cintre disparaît et la pièce est redressée (la taille se mesure sur la photo d'origine).
+        . "Exception for a garment hanging on a hanger: remove the hanger, its hook, bar, clips and any clothes line or "
+        . "pegs completely, and straighten the garment so that it is upright, front facing, shoulders or waist level and "
+        . "centered — without redesigning, lengthening or shortening anything. No person, no mannequin. "
         . "Respond with the generated image only, no text in your reply.";
 }
 

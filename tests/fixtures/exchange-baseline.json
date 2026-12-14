@@ -246,6 +246,7 @@
         "avatars",
         "badge_secret",
         "canceled_at",
+        "catalog_alerts",
         "channels",
         "commission_ambassadeur",
         "commission_commercial",

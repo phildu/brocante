@@ -94,13 +94,49 @@ const AMBIANCE_HOME_SETTINGS = [
         ['a tidy garage with warm light and wooden shelves', 'un garage bien rangé, lumière chaude et étagères en bois'],
         ['a country road with a vintage car blurred behind, golden light', 'une route de campagne avec une voiture ancienne floue derrière, lumière dorée'],
     ],
+    // Sport sans sous-catégorie connue : un lieu de rangement, jamais un paysage.
     'sport' => [
-        ['a sunny park path in the morning', 'un chemin de parc, un matin ensoleillé'],
-        ['a forest trail in soft light', 'un sentier de forêt en lumière douce'],
-        ['a countryside road with fields, golden hour', 'une route de campagne bordée de champs, heure dorée'],
-        ['a lakeside meadow in the morning mist', 'une prairie au bord d\'un lac, dans la brume du matin'],
+        ['a tidy sports equipment room with wooden shelves, natural light', 'un local de sport bien rangé aux étagères en bois, lumière naturelle'],
+        ['a bright home hallway with a bench and sports gear storage', 'une entrée lumineuse avec un banc et des rangements pour le sport'],
     ],
 ];
+
+/** Décors propres à chaque sport (sous-catégorie) : l'objet est là où on s'en sert vraiment. */
+const AMBIANCE_SPORT_SETTINGS = [
+    'fitness' => [
+        ['a home gym with a rubber floor mat, a weight bench and daylight', 'une salle de musculation à la maison, avec tapis de sol, banc et lumière du jour'],
+        ['a gym weight area with a dumbbell rack softly blurred behind', 'l\'espace poids d\'une salle de sport, râtelier d\'haltères flou à l\'arrière-plan'],
+        ['a bright living room workout corner, on an exercise mat on a wooden floor', 'un coin entraînement dans un salon lumineux, sur un tapis posé sur le parquet'],
+    ],
+    'velos_sport' => [
+        ['a quiet cycle path in the morning', 'une piste cyclable tranquille, le matin'],
+        ['a city pavement against an old brick wall', 'un trottoir en ville, contre un vieux mur de briques'],
+    ],
+    'sports_balle' => [['a grass sports pitch with goal posts blurred behind', 'un terrain de sport en herbe, buts flous à l\'arrière-plan']],
+    'raquettes' => [['a clay tennis court bench by the net, sunny day', 'un banc au bord d\'un court en terre battue, par beau temps']],
+    'plein_air' => [
+        ['a campsite on grass with a tent blurred behind', 'un campement sur l\'herbe, tente floue à l\'arrière-plan'],
+        ['a mountain hiking trail viewpoint', 'un point de vue sur un sentier de randonnée en montagne'],
+    ],
+    'glisse' => [['a wooden ski chalet porch with snow around', 'la terrasse en bois d\'un chalet, entourée de neige']],
+    'nautique' => [['a wooden pontoon by calm water', 'un ponton en bois au bord d\'une eau calme']],
+    'combat' => [['a dojo with tatami mats and soft light', 'un dojo aux tatamis, en lumière douce']],
+    'equitation' => [['a stable with wooden stalls and straw', 'une écurie avec box en bois et paille']],
+    'course' => [['a running track, early morning light', 'une piste d\'athlétisme, lumière du petit matin']],
+];
+
+/** Décors possibles d'une pièce posée : ceux de son sport précis, sinon ceux de sa famille. */
+function ambiance_settings(string $family, array $product): array
+{
+    if ($family === 'sport') {
+        $sub = (string) ($product['sous_categorie'] ?? '');
+        if ($sub === 'velos') $sub = 'velos_sport';
+        $name = mb_strtolower((string) ($product['name'] ?? ''));
+        if (preg_match('/\b(?:halt[èe]res?|kettlebells?|musculation)\b/u', $name)) $sub = 'fitness';
+        if (isset(AMBIANCE_SPORT_SETTINGS[$sub])) return AMBIANCE_SPORT_SETTINGS[$sub];
+    }
+    return AMBIANCE_HOME_SETTINGS[$family] ?? AMBIANCE_HOME_SETTINGS['living'];
+}
 
 /** Mots indiquant le public visé d'un vêtement (nom, description, rayon). */
 function ambiance_gender(string $haystack, string $sub): string
@@ -153,6 +189,7 @@ function ambiance_family(array $product): string
     }
     // Nature absente : repli sur les mots de la fiche.
     if ($has('robes?|jupes?|pantalons?|vestes?|manteaux?|pulls?|chemises?|chemisiers?|blousons?|v[êe]tements?|chaussures?|bottes?|sacs?|foulards?|[ée]charpes?|chapeaux?|bijoux?|colliers?|bracelets?|bagues?|montres?|hoodies?|sweats?|sweat-shirts?|t-shirts?|tee-shirts?|jeans?|shorts?|polos?|doudounes?|parkas?|bonnets?|casquettes?|sneakers?|baskets?|gilets?|cardigans?|maillots?|tuniques?|costumes?')) return 'worn';
+    if ($has('halt[èe]res?|kettlebells?|musculation|raquettes?|skis?')) return 'sport';
     if ($has('livres?|romans?|bd|magazines?|cahiers?|carnets?')) return 'reading';
     if ($has('disques?|vinyles?|platines?|radios?|guitares?|instruments?')) return 'music';
     if ($has('lits?|draps?|couvertures?|plaids?')) return 'bedroom';
@@ -163,6 +200,68 @@ function ambiance_family(array $product): string
     return '';
 }
 
+/*
+ * Contrôle de taille : la fiche mesure le vêtement en prenant son cintre pour règle (« long. env. 40 cm »), la mise
+ * en situation impose où il doit s'arrêter sur la personne, puis l'image générée est relue (generate_image_for_ratio).
+ */
+
+/** Consigne de mesure commune à la fiche et à la régénération du champ « taille ». */
+const HANGER_SCALE_RULE = 'Si le vêtement est pendu à un cintre, sers-toi du cintre comme règle (un cintre adulte mesure environ 40 cm de large, un cintre à pinces 35 cm) pour mesurer sa longueur, et ajoute-la TOUJOURS sous la forme « long. env. 40 cm » après la taille, suivie de la largeur « larg. env. 35 cm ». Pour un objet, donne TOUJOURS ses dimensions en centimètres.';
+
+/** Repères de tombé, du plus haut au plus bas : clé => description pour le modèle. */
+const HEM_ZONES = [
+    'hip' => 'at the hips',
+    'mid_thigh' => 'at mid-thigh, clearly above the knees',
+    'above_knee' => 'just above the knees',
+    'knee' => 'at the knees',
+    'calf' => 'at mid-calf',
+    'ankle' => 'at the ankles',
+];
+
+/** Longueur en cm notée dans la taille (« S (probable) · long. env. 40 cm »), ou null. */
+function ambiance_length_cm(string $sizeText): ?int
+{
+    if (!preg_match('/long(?:ueur|\.)?\s*:?\s*(?:env(?:iron|\.)?\s*)?(\d{2,3})\s*cm/iu', $sizeText, $m)) return null;
+    $cm = (int) $m[1];
+    return $cm >= 20 && $cm <= 180 ? $cm : null;
+}
+
+/** Où doit s'arrêter la pièce sur un adulte (clé de HEM_ZONES) ; null si ce n'est ni jupe, ni robe, ni manteau, ou sans mesure. */
+function ambiance_hem_zone(array $product): ?string
+{
+    $cm = ambiance_length_cm((string) ($product['size_text'] ?? ''));
+    if ($cm === null) return null;
+    $name = mb_strtolower((string) ($product['name'] ?? ''));
+    // Bornes hautes (cm) : une jupe se mesure depuis la taille, robe et manteau depuis l'épaule.
+    if (preg_match('/\bjupes?\b/u', $name)) $limits = ['mid_thigh' => 45, 'above_knee' => 52, 'knee' => 65, 'calf' => 85];
+    elseif (preg_match('/\brobes?\b/u', $name)) $limits = ['mid_thigh' => 85, 'above_knee' => 95, 'knee' => 110, 'calf' => 130];
+    elseif (preg_match('/\b(?:manteaux?|vestes?|blousons?|parkas?|trench)\b/u', $name)) $limits = ['hip' => 75, 'mid_thigh' => 90, 'above_knee' => 100, 'knee' => 110, 'calf' => 130];
+    else return null;
+    foreach ($limits as $zone => $max) if ($cm <= $max) return $zone;
+    return 'ankle';
+}
+
+/** Ajoute à une scène « portée » la consigne de taille, repérée par « SIZE CONTROL [zone] ». */
+function ambiance_size_rule(array $product): string
+{
+    $zone = ambiance_hem_zone($product);
+    if ($zone === null) return '';
+    return '. SIZE CONTROL [' . $zone . '] (mandatory): measured against its hanger, this garment is about ' . ambiance_length_cm((string) $product['size_text'])
+        . ' cm long; on the person its hem must end ' . HEM_ZONES[$zone] . '. Never lengthen or shorten it';
+}
+
+/** L'image générée respecte-t-elle le tombé attendu ? Vrai aussi quand la relecture est impossible ou incertaine. */
+function ambiance_hem_ok(string $bytes, string $zone, ?callable $describe = null): bool
+{
+    $tmp = tempnam(sys_get_temp_dir(), 'hem');
+    file_put_contents($tmp, $bytes);
+    $describe ??= 'gemini_describe_image';
+    $answer = strtolower((string) $describe($tmp, 'Where does the hem of the main garment on sale (skirt, dress or coat) end on the person in this photo? '
+        . 'Answer with exactly one word among: ' . implode(', ', array_keys(HEM_ZONES)) . ', unknown.'));
+    @unlink($tmp);
+    return !preg_match('/\b(' . implode('|', array_keys(HEM_ZONES)) . ')\b/', $answer, $m) || $m[1] === $zone;
+}
+
 /**
  * Décor automatique de la photo d'ambiance d'une pièce, tiré au hasard : ['en' => scène pour le modèle,
  * 'fr' => même scène pour l'aperçu, 'family' => …, 'person' => bool] ; null si la pièce est inconnue
@@ -171,6 +270,19 @@ function ambiance_family(array $product): string
 function ambiance_scene(?array $product): ?array
 {
     if (!$product) return null;
+    $scene = ambiance_scene_setting($product);
+    // Les dimensions de la fiche accompagnent toutes les mises en situation (le tombé d'un vêtement porté a sa propre consigne).
+    $size = trim(preg_replace('/\s+/u', ' ', str_replace(['"', '[', ']'], ' ', (string) ($product['size_text'] ?? ''))));
+    if ($size !== '') {
+        $scene['en'] .= '. REAL SIZE of this item, as noted by the seller (in French; long. = length, larg. = width, haut. = height): "'
+            . $size . '". Render it at exactly this real-life scale relative to the people, furniture and surroundings';
+    }
+    return $scene;
+}
+
+/** Décor et cadrage, sans les dimensions. */
+function ambiance_scene_setting(array $product): array
+{
     $family = ambiance_family($product);
     if ($family === 'worn') {
         $nature = (string) ($product['nature'] ?? '');
@@ -189,8 +301,17 @@ function ambiance_scene(?array $product): ?array
         };
         return [
             'family' => 'worn', 'person' => true,
-            'en' => "$who[0] wearing exactly this item, photographed in $en, $frame[0], candid editorial fashion photography",
+            'en' => "$who[0] wearing exactly this item, photographed in $en, $frame[0], candid editorial fashion photography" . ambiance_size_rule($product),
             'fr' => "$who[1] portant exactement cet article, photographiée dans $fr, $frame[1], photographie de mode naturelle",
+        ];
+    }
+    // Lingerie et maillots : présentés sur un mannequin de couture, jamais sur une personne.
+    if (($product['nature'] ?? '') === 'vetements' && in_array($product['sous_categorie'] ?? '', ['lingerie', 'maillots'], true)) {
+        [$en, $fr] = AMBIANCE_HOME_SETTINGS['bedroom'][array_rand(AMBIANCE_HOME_SETTINGS['bedroom'])];
+        return [
+            'family' => $family, 'person' => false,
+            'en' => "the item displayed on a headless fabric dressmaker's dress form (a tailor's bust on a wooden stand, plain linen, clearly not a human: no skin, head, arms or legs), in $en, no people",
+            'fr' => "l'article présenté sur un mannequin de couture (buste en tissu sur pied, sans personne), dans $fr",
         ];
     }
     if ($family === '') {
@@ -204,9 +325,9 @@ function ambiance_scene(?array $product): ?array
                 . 'Pour varier, le décor est tiré au hasard parmi un jardin, la campagne, un bureau, une rue ou un intérieur, selon ce qui convient',
         ];
     }
-    $options = AMBIANCE_HOME_SETTINGS[$family] ?? AMBIANCE_HOME_SETTINGS['living'];
+    $options = ambiance_settings($family, $product);
     [$en, $fr] = $options[array_rand($options)];
-    return ['family' => $family, 'person' => false, 'en' => "$en, no people", 'fr' => "$fr, sans personne"];
+    return ['family' => $family, 'person' => false, 'en' => "$en, no people. The setting must make sense for this exact object: resting where it is really used or stored", 'fr' => "$fr, sans personne"];
 }
 
 /** Aperçu du prompt : la nature détectée et les décors possibles, sans tirage (le vrai tirage se fait à la génération). */
@@ -221,7 +342,7 @@ function ambiance_scene_preview(?array $product): ?array
             'fr' => "Une personne porte l'article, dans un décor tiré au hasard à chaque génération : $fr"];
     }
     if ($family === '') return null;
-    $options = AMBIANCE_HOME_SETTINGS[$family] ?? AMBIANCE_HOME_SETTINGS['living'];
+    $options = ambiance_settings($family, $product);
     return ['en' => 'Automatic setting (random draw at each generation), one of: ' . implode('; ', array_column($options, 0)),
         'fr' => 'Décor tiré au hasard à chaque génération parmi : ' . implode(' · ', array_column($options, 1))];
 }
