@@ -61,14 +61,14 @@ function recto_verso_calibrate(string $ref, ?string $root = null): bool
         if (preg_match(RECTO_VERSO_BACK, $photo['label'])) $back ??= $photo;
         else $front ??= $photo;
     }
-    if (!$front || !$back || preg_match('/-rv(-ia)?\.jpg$/', $back['path'])) return false;
+    if (!$front || !$back || preg_match('/-rv(-iaf?)?\.jpg$/', $back['path'])) return false;
     $load = static fn (string $path) => @imagecreatefromstring((string) @file_get_contents(ai_clean_path("$root/$path")));
     $a = $load($front['path']);
     $b = $load($back['path']);
     $pair = $a && $b ? recto_verso_calibrate_images($a, $b, dirname(__DIR__) . '/assets/fonts/Poppins-SemiBold.ttf') : null;
     if (!$pair) return false;
     foreach ([[$front, $pair[0], 'recto'], [$back, $pair[1], 'verso']] as [$photo, $image, $side]) {
-        $new = preg_replace('/(-ia)?\.(jpe?g|png|webp)$/i', '', $photo['path']) . '-rv.jpg';
+        $new = preg_replace('/(-iaf?)?\.(jpe?g|png|webp)$/i', '', $photo['path']) . '-rv.jpg';
         if (!imagejpeg($image, "$root/$new", 92)) return false;
         $label = trim((string) preg_replace('/\s*(—|-)\s*(recto|dos|verso|arrière|arriere)\b.*$/iu', '', $photo['label'])) . ' — ' . $side;
         db()->prepare('UPDATE product_photos SET path = ?, path_mobile = NULL, label = ?, is_hidden = 0 WHERE id = ?')->execute([$new, $label, $photo['id']]);
