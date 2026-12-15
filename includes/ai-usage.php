@@ -351,11 +351,48 @@ function ai_quota_state(): ?array
         'credit_left' => $creditLeft, 'available' => $available, 'blocked' => $available < 0.005, 'month' => $month];
 }
 
-/** Message à montrer quand les générations IA sont suspendues (IA coupée par l'exploitant, ou quota du mois épuisé et plus de crédit), ou null si l'IA est disponible. */
+// ── Plafond mensuel dur (coupe-circuit) ──
+
+/**
+ * Plafond mensuel d'IA d'une boutique en euros, d'après les réglages du portail (data/saas/ai-providers.json) :
+ * « shop_caps[boutique] » (exception) sinon « monthly_cap_eur » (valeur de la plateforme). Null : pas de plafond (0, vide ou absent).
+ * Contrairement au quota d'IA gratuite, ce plafond ne se rachète pas : une fois atteint, plus aucun appel payant jusqu'au mois suivant.
+ */
+function ai_monthly_cap_resolve(array $settings, string $slug): ?float
+{
+    $caps = isset($settings['shop_caps']) && is_array($settings['shop_caps']) ? $settings['shop_caps'] : [];
+    $value = ($slug !== '' && array_key_exists($slug, $caps)) ? $caps[$slug] : ($settings['monthly_cap_eur'] ?? null);
+    if ($value === null || $value === '' || !is_numeric($value)) return null;
+    $value = (float) $value;
+    return $value > 0 ? $value : null;
+}
+
+/** État du plafond pour une dépense du mois : ['cap', 'spent', 'left', 'blocked']. Bloqué dès que la dépense atteint le plafond. */
+function ai_cap_evaluate(float $cap, float $spentEur): array
+{
+    return ['cap' => $cap, 'spent' => $spentEur, 'left' => max(0.0, $cap - $spentEur), 'blocked' => $spentEur + 0.0001 >= $cap];
+}
+
+/** Plafond mensuel de CETTE boutique et dépense estimée du mois (UTC), ou null si aucun plafond. */
+function ai_cap_state(): ?array
+{
+    $cap = ai_monthly_cap_resolve(ai_provider_read(), function_exists('tenant_slug') ? (string) tenant_slug() : '');
+    if ($cap === null) return null;
+    return ai_cap_evaluate($cap, ai_usage_spent(gmdate('Y-m-01 00:00:00')));
+}
+
+/** Message à montrer quand les générations IA sont suspendues (IA coupée par l'exploitant, plafond mensuel atteint, ou quota du mois épuisé et plus de crédit), ou null si l'IA est disponible. */
 function ai_gate(): ?string
 {
     if (!ai_shop_enabled()) {
         return "Les fonctions d'IA sont désactivées pour cette boutique. Contactez l'exploitant de la plateforme pour les réactiver.";
+    }
+    try {
+        $cap = ai_cap_state();
+        if ($cap && $cap['blocked']) {
+            return 'Le plafond mensuel d\'IA (' . ai_format_eur($cap['cap']) . ') est atteint : les générations reprennent le mois prochain. Contactez l\'exploitant de la plateforme pour le relever.';
+        }
+    } catch (Throwable $e) {
     }
     try {
         $s = ai_quota_state();

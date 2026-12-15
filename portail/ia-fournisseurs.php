@@ -4,6 +4,7 @@
 // et on décide si l'IA est proposée à chaque boutique. Voir includes/ai-providers.php.
 require __DIR__ . '/_bootstrap.php';
 require_once PORTAIL_ROOT . '/includes/ai-providers.php';
+require_once PORTAIL_ROOT . '/includes/ai-usage.php';
 
 $shops = tenant_list();
 
@@ -26,9 +27,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!isset($shops[$slug]) || !in_array((string) $value, ['0', '1'], true)) continue;
             $overrides[$slug] = $value === '1';
         }
-        $ok = ai_provider_update(static function (array $s) use ($enabled, $overrides): array {
+        // Plafond mensuel en euros : valeur de la plateforme, puis exception par boutique (vide = comme la plateforme, 0 = aucun).
+        $capOf = static fn ($v): ?float => is_string($v) && trim($v) !== '' && is_numeric(str_replace(',', '.', trim($v))) ? max(0.0, round((float) str_replace(',', '.', trim($v)), 2)) : null;
+        $platformCap = $capOf($_POST['monthly_cap_eur'] ?? null);
+        $shopCaps = [];
+        foreach ((array) ($_POST['cap'] ?? []) as $slug => $value) {
+            $c = isset($shops[$slug]) ? $capOf($value) : null;
+            if ($c !== null) $shopCaps[$slug] = $c;
+        }
+        $ok = ai_provider_update(static function (array $s) use ($enabled, $overrides, $platformCap, $shopCaps): array {
             $s['enabled'] = $enabled;
             $s['shops'] = $overrides;
+            if ($platformCap === null) unset($s['monthly_cap_eur']); else $s['monthly_cap_eur'] = $platformCap;
+            $s['shop_caps'] = $shopCaps;
             return $s;
         });
         portail_flash($ok ? 'Réglage enregistré : les boutiques concernées appliquent aussitôt.' : "Impossible d'écrire data/saas/ai-providers.json (droits sur data/).", $ok ? 'ok' : 'error');
@@ -198,6 +209,9 @@ $driverDefaults = [
       <form method="post" autocomplete="off" class="ia-card" style="border:0;padding:0;gap:12px">
         <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>"><input type="hidden" name="action" value="settings">
         <label class="check"><input type="checkbox" name="enabled" value="1"<?= $platformEnabled ? ' checked' : '' ?>> Proposer les fonctions d'IA par défaut</label>
+        <?php $platformCap = ai_monthly_cap_resolve($settings, ''); $shopCaps = is_array($settings['shop_caps'] ?? null) ? $settings['shop_caps'] : []; ?>
+        <label class="check">Plafond mensuel par boutique (€) <input type="text" inputmode="decimal" name="monthly_cap_eur" value="<?= $platformCap !== null ? e((string) $platformCap) : '' ?>" placeholder="aucun" style="width:90px"></label>
+        <p class="hint">Coupe-circuit : une fois la dépense estimée du mois atteinte, la boutique n'émet plus aucun appel payant jusqu'au mois suivant (même avec du crédit racheté). Vide ou 0 : pas de plafond. Exception par boutique ci-dessous.</p>
         <div class="shops">
           <?php foreach ($shops as $slug => $shop): $setting = ai_shop_setting($slug); ?>
             <div class="row">
@@ -207,6 +221,7 @@ $driverDefaults = [
                 <option value="1"<?= $setting === true ? ' selected' : '' ?>>IA proposée</option>
                 <option value="0"<?= $setting === false ? ' selected' : '' ?>>IA désactivée</option>
               </select>
+              <input type="text" inputmode="decimal" name="cap[<?= e($slug) ?>]" value="<?= array_key_exists($slug, $shopCaps) ? e((string) $shopCaps[$slug]) : '' ?>" placeholder="plafond € (comme la plateforme)" aria-label="Plafond mensuel pour <?= e($shop['name']) ?>" style="width:170px">
             </div>
           <?php endforeach; ?>
           <?php if (!$shops): ?><p class="hint">Aucune boutique sur ce serveur pour le moment.</p><?php endif; ?>
