@@ -8,6 +8,7 @@
 #   scripts/release.sh prod [options]                 pré-vol → sauvegarde des bases → déploiement prod → contrôle → tag prod-<date>
 #   scripts/release.sh preprod|prod --dry-run [...]   essai à blanc : liste ce qui partirait, n'écrit rien
 # Options (transmises à deploy-brocante.sh) : --portail | --tenant <slug> | --dry-run | --first-install (prod) | --with-db (préprod)
+#   --allow-dirty         préprod seulement : tolère des fichiers non suivis/modifiés dans le dossier (pré-vol uniquement)
 #   --no-backup           prod seulement : saute la sauvegarde (tout premier déploiement, aucune base encore sur le serveur)
 #   --confirm-prod        prod seulement : confirmation donnée par l'option (à n'utiliser qu'après validation humaine de la commande)
 #   --skip-preprod-check  correctif urgent en prod sans passage préalable en préprod (à justifier dans DEPLOIEMENT.md)
@@ -51,7 +52,7 @@ case "$cmd" in
 
   preprod|prod)
     env="$cmd"
-    portail=0; tenant="petit-chalet"; dry=0; first=0; nobackup=0; passthru=()
+    portail=0; tenant="petit-chalet"; dry=0; first=0; nobackup=0; allow_dirty=0; passthru=()
     while [ $# -gt 0 ]; do
       case "$1" in
         --portail) portail=1; passthru+=("$1") ;;
@@ -59,11 +60,13 @@ case "$cmd" in
         --dry-run) dry=1; passthru+=("$1") ;;
         --first-install) first=1; passthru+=("$1") ;;
         --no-backup) nobackup=1 ;;
+        --allow-dirty) allow_dirty=1 ;;
         *) passthru+=("$1") ;;
       esac
       shift
     done
     [ "$nobackup" = "0" ] || [ "$env" = "prod" ] || die "--no-backup ne concerne que la prod."
+    [ "$allow_dirty" = "0" ] || [ "$env" = "preprod" ] || die "--allow-dirty ne concerne que la préprod."
     [ "$portail" = "1" ] || [ "$tenant" != "petit-chalet" ] || die "Précisez la cible : --portail (cas courant) ou --tenant <slug>."
 
     branch="$(git rev-parse --abbrev-ref HEAD)"
@@ -77,7 +80,7 @@ case "$cmd" in
     url="$(url_of "$f")"; [ -n "$url" ] || die "URL_FRONT manquant dans $f"
 
     say "1/4 Pré-vol (syntaxe PHP, tests, secrets)"
-    scripts/preflight.sh
+    if [ "$allow_dirty" = "1" ]; then scripts/preflight.sh --allow-dirty; else scripts/preflight.sh; fi
 
     if [ "$env" = "prod" ] && [ "$dry" = "0" ]; then
       say "2/4 Sauvegarde des bases de la prod"
