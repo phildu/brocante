@@ -738,7 +738,11 @@ function photo_origin(string $label, bool $illustration, string $type = 'photo')
  */
 function product_gallery(array $p): array
 {
-    $rows = array_values(array_filter(product_photos_list($p['ref']), fn($r) => !$r['is_hidden']));
+    // La photo d'échelle n'est montrée que si la fiche l'a cochée (règle du portail « échelle optionnelle »).
+    require_once __DIR__ . '/scale-photo.php';
+    require_once __DIR__ . '/fiche-rules.php';
+    $hideScale = empty($p['show_scale']) && fiche_scale_optional();
+    $rows = array_values(array_filter(product_photos_list($p['ref']), fn($r) => !$r['is_hidden'] && !($hideScale && $r['label'] === SCALE_PHOTO_LABEL)));
     $gallery = array_map(function ($r) {
         $isVideo = ($r['type'] ?? 'photo') === 'video';
         $kind = $isVideo ? null : image_format_kind(__DIR__ . '/../' . $r['path']);

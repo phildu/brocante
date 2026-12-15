@@ -145,6 +145,7 @@ function portail_nav_groups(): array
         ['label' => 'Boutiques', 'items' => [
             ['href' => '/portail/plugins.php', 'label' => ext_t('{Exts} des boutiques'), 'icon' => 'puzzle'],
             ['href' => '/portail/vocabulaire.php', 'label' => ext_t('{Exts} · nom et portée'), 'icon' => 'puzzle'],
+            ['href' => '/portail/regles-fiches.php', 'label' => 'Règles des fiches', 'icon' => 'sparkles'],
             ['href' => '/portail/menu.php', 'label' => 'Menu latéral', 'icon' => 'menu'],
             ['href' => '/portail/galeries.php', 'label' => 'Galeries', 'icon' => 'gallery', 'match' => ['galeries.php', 'galerie-*.php']],
             ['href' => '/portail/stripe.php', 'label' => 'Stripe (test / réel)', 'icon' => 'key'],

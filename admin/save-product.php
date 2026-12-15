@@ -88,6 +88,11 @@ if (!empty($_POST['price_fields'])) {
     $estMax = pricing_euros($_POST['est_max'] ?? '');
     if ($estMin === null && $estMax !== null) [$estMin, $estMax] = [$estMax, null];
     if ($estMin !== null && $estMax !== null && $estMax < $estMin) [$estMin, $estMax] = [$estMax, $estMin];
+    // Prix affiché = moyenne du mini et du maxi, arrondie selon les règles du portail (case « Prix = moyenne arrondie »).
+    if (!empty($_POST['price_from_range']) && $estMin !== null && $estMax !== null) {
+        require_once __DIR__ . '/../includes/fiche-rules.php';
+        $params['price'] = fiche_price_from_range($estMin, $estMax);
+    }
     $newUrl = pricing_safe_url($_POST['new_url'] ?? '');
     if (trim((string) ($_POST['new_url'] ?? '')) !== '' && $newUrl === '') $promoNote .= " Lien du neuf ignoré : adresse non valide (http ou https attendu).";
     $set .= ', price_floor = :price_floor, est_min = :est_min, est_max = :est_max, est_show = :est_show, negotiable = :negotiable, new_url = :new_url, new_price = :new_price, new_show = :new_show';

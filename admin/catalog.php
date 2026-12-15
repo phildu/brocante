@@ -378,7 +378,8 @@ function catalog_sort_link(string $key, string $label, string $sortKey, string $
                   <div class="field"><label>Négociation</label><label class="featured-check"><input type="checkbox" name="negotiable" value="1"<?= !empty($p['negotiable']) ? ' checked' : '' ?>> Prix négociable</label><p class="hint" style="margin:4px 0 0;">La fiche indique « Prix négociable » et propose « Faire une offre » au client.</p></div>
                   <div class="field"><label>Fourchette estimée (€)</label>
                     <div class="price-line"><input type="number" name="est_min" min="0" step="0.01" inputmode="decimal" value="<?= h($estMin) ?>" placeholder="de" style="max-width:90px"><span>à</span><input type="number" name="est_max" min="0" step="0.01" inputmode="decimal" value="<?= h($estMax) ?>" placeholder="à" style="max-width:90px"></div>
-                    <label class="featured-check" style="margin-top:6px;"><input type="checkbox" name="est_show" value="1"<?= !empty($p['est_show']) ? ' checked' : '' ?>> Afficher sur la fiche</label></div>
+                    <label class="featured-check" style="margin-top:6px;"><input type="checkbox" name="est_show" value="1"<?= !empty($p['est_show']) ? ' checked' : '' ?>> Afficher sur la fiche</label>
+                    <label class="featured-check" style="margin-top:6px;"><input type="checkbox" name="price_from_range" value="1"> Prix = moyenne arrondie (règle du portail)</label></div>
                 </div>
                 <div class="field-row-3">
                   <div class="field"><label>Prix du neuf (€)</label><input type="number" name="new_price" min="0" step="0.01" inputmode="decimal" data-price value="<?= h(price_input_value($p['new_price'] ?? '')) ?>" placeholder="si trouvé">

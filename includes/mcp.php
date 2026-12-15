@@ -260,6 +260,11 @@ function mcp_product_clean(array $in, array $current = []): array
         $subs = product_nature_options()[$nature]['subs'] ?? [];
         if (!isset($subs[$out['sous_categorie']])) throw new McpToolError($subs ? 'Sous-catégorie inconnue. Valides : ' . implode(', ', array_keys($subs)) . '.' : 'Indiquez d\'abord la nature de l\'objet.');
     }
+    // Fourchette donnée sans prix : le prix affiché suit la règle du portail (moyenne arrondie, voir includes/fiche-rules.php).
+    if (isset($out['est_min'], $out['est_max']) && !array_key_exists('price', $out)) {
+        require_once __DIR__ . '/fiche-rules.php';
+        $out['price'] = fiche_price_from_range((float) $out['est_min'], (float) $out['est_max']);
+    }
     // Cohérence prix / promo, comme le formulaire du catalogue.
     $price = $out['price'] ?? (string) ($current['price'] ?? '');
     if (array_key_exists('promo_price', $out)) {
