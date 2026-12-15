@@ -14,6 +14,8 @@ const AI_RATING_LABELS = [1 => 'Inutilisable', 2 => 'Faible', 3 => 'Passable', 4
 const AI_RATING_EFFECTIVE_MIN = 4;
 const AI_RATING_MAX_COMMENT = 500;
 const AI_RATING_WIDGET_HOURS = 12;
+// Après une note ou une fermeture, le widget se tait ce nombre de minutes (même si l'IA est relancée).
+const AI_RATING_COOLDOWN_MINUTES = 60;
 
 function ai_rating_ensure_schema(PDO $pdo): void
 {
@@ -216,6 +218,7 @@ function ai_rating_widget_html(): string
         return '';
     }
     if (!$usage) return '';
+    if ((int) ($_SESSION['ai_rating_snooze_until'] ?? 0) > time()) return '';
     $usageId = (int) $usage['id'];
     if ((int) ($_SESSION['ai_rating_skip'] ?? 0) === $usageId) return '';
 
@@ -233,7 +236,9 @@ function ai_rating_widget_html(): string
 <style>
   .airate { position: fixed; left: 18px; bottom: 18px; z-index: 65; width: min(330px, calc(100vw - 88px)); background: var(--surface, #fff); color: var(--ink, #1c1c1c);
     border: 1px solid var(--line, #d8d5ce); border-left: 4px solid var(--accent, #2f6f5e); box-shadow: 0 10px 30px rgba(0,0,0,.14); padding: 12px 14px; font-size: .86rem; }
-  .airate-title { margin: 0 0 8px; font-weight: 700; }
+  .airate-title { margin: 0 0 8px; padding-right: 26px; font-weight: 700; }
+  .airate-close { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; padding: 0; border: 0; background: none; color: var(--ink-soft, #6b675f); font-size: 1.3rem; line-height: 1; cursor: pointer; }
+  .airate-close:hover, .airate-close:focus-visible { color: var(--ink, #1c1c1c); outline: 2px solid var(--accent, #2f6f5e); }
   .airate-title span { display: block; font-weight: 400; font-size: .76rem; color: var(--ink-soft, #6b675f); margin-top: 2px; }
   .airate-stars { border: 0; padding: 0; margin: 0 0 8px; display: flex; gap: 2px; }
   .airate-stars legend { padding: 0; margin-bottom: 4px; font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-soft, #6b675f); }
@@ -256,6 +261,7 @@ function ai_rating_widget_html(): string
     <input type="hidden" name="csrf" value="<?= $e(function_exists('admin_csrf_token') ? admin_csrf_token() : '') ?>">
     <input type="hidden" name="usage_id" value="<?= $usageId ?>">
     <input type="hidden" name="back" value="<?= $e($back) ?>">
+    <button type="submit" name="later" value="1" formnovalidate class="airate-close" aria-label="Fermer (ne plus me solliciter pendant <?= AI_RATING_COOLDOWN_MINUTES ?> min)" title="Fermer">×</button>
     <p class="airate-title">Résultat IA à noter<span><?= $e($kind) ?> · <?= $e($provider) ?> · <?= $e($when) ?></span></p>
     <fieldset class="airate-stars">
       <legend>Votre note</legend>
@@ -266,7 +272,7 @@ function ai_rating_widget_html(): string
     <label class="airate-comment">Commentaire (facultatif)<input type="text" name="comment" maxlength="<?= AI_RATING_MAX_COMMENT ?>" placeholder="Ex. fond flou, pièce déformée…"></label>
     <div class="airate-actions">
       <button type="submit" class="airate-ok">Envoyer la note</button>
-      <button type="submit" name="later" value="1" formnovalidate class="airate-later">Plus tard</button>
+      <button type="submit" name="later" value="1" formnovalidate class="airate-later">Plus tard (1 h)</button>
       <a href="/admin/ai-usage.php">Tableau de bord</a>
     </div>
   </form>
