@@ -63,6 +63,22 @@ switch ($action) {
         break;
     }
 
+    // Photo d'échelle : créée à la demande (dessin local d'après le détourage et la taille de la fiche), affichée seulement si la fiche le demande.
+    case 'scale': {
+        require_once __DIR__ . '/../includes/scale-photo.php';
+        if (product_scale_photo($ref)) {
+            flash_set("Photo d'échelle créée. Cochez « Afficher l'échelle sur la fiche » pour la montrer aux visiteurs.");
+        } else {
+            flash_set("Photo d'échelle impossible : il faut une photo détourée (nom commençant par « Détourée ») et une taille avec des cotes en cm dans la fiche (ex. « haut. 30 cm, larg. 20 cm »).", 'error');
+        }
+        break;
+    }
+    case 'show_scale': {
+        db()->prepare('UPDATE products SET show_scale = ? WHERE ref = ?')->execute([!empty($_POST['show']) ? 1 : 0, $ref]);
+        flash_set(!empty($_POST['show']) ? "L'échelle est affichée sur la fiche." : "L'échelle n'est plus affichée sur la fiche.");
+        break;
+    }
+
     case 'rename': {
         $id = (int) ($_POST['photo_id'] ?? 0);
         $label = trim((string) ($_POST['label'] ?? ''));
@@ -294,7 +310,7 @@ switch ($action) {
 
     case 'generate': {
         $kind = (string) ($_POST['kind'] ?? '');
-        if (!in_array($kind, ['detoure', 'ambiance', 'angle', 'complete', 'libre', 'video'], true)) break;
+        if (!in_array($kind, ['detoure', 'ambiance', 'angle', 'complete', 'libre', 'packshot', 'video'], true)) break;
         if ($kind !== 'video' && ($gate = ai_gate())) { flash_set($gate, 'error'); break; }
 
         $sourcePhotoId = (int) ($_POST['source_photo_id'] ?? 0);
@@ -450,6 +466,7 @@ switch ($action) {
             'angle' => build_angle_prompt($anglePreset, $keywords),
             'complete' => build_complete_prompt($keywords),
             'libre' => $keywords,   // sans type : la consigne du vendeur, telle quelle
+            'packshot' => (static function (): string { require_once __DIR__ . '/../includes/fiche-rules.php'; return fiche_packshot_prompt(); })(),   // consigne réglée dans le portail
         } . multi_photo_prompt(1 + count($extras));
         // Version ordinateur (3:2) maintenant ; la version smartphone (9:16)
         // suit dans une requête séparée (queue_mobile_variant), pour rester
@@ -464,10 +481,10 @@ switch ($action) {
             break;
         }
         // La photo prend le nom de la consigne (« Ambiance — portée par une femme en mouvement ») : renommable ensuite.
-        $label = generated_photo_label(['ambiance' => 'Ambiance', 'angle' => 'Autre angle', 'complete' => 'Objet complété', 'libre' => 'Image libre'][$kind], $keywords);
+        $label = generated_photo_label(['ambiance' => 'Ambiance', 'angle' => 'Autre angle', 'complete' => 'Objet complété', 'libre' => 'Image libre', 'packshot' => 'Détourée (packshot IA)'][$kind], $keywords);
         $photoId = add_product_photo($ref, $desktop, $label, true);
         queue_mobile_variant($photoId, $desktop, $kind === 'ambiance' ? $sourcePath : null, $kind === 'ambiance' ? $keywords : '', $scene, $sizePreset);
-        $doneLabel = ['ambiance' => "La photo d'ambiance", 'angle' => 'La vue sous un autre angle', 'complete' => "Le complément de l'objet", 'libre' => "L'image"][$kind];
+        $doneLabel = ['ambiance' => "La photo d'ambiance", 'angle' => 'La vue sous un autre angle', 'complete' => "Le complément de l'objet", 'libre' => "L'image", 'packshot' => 'Le packshot recentré'][$kind];
         flash_set("$doneLabel a été générée et ajoutée à la galerie (format ordinateur 3:2) sous le nom « $label »" . ($keywords !== '' ? ' d\'après votre consigne' : '') . '. La version smartphone 9:16 se génère maintenant, sans rien bloquer.' . ($extras ? ' (à partir de ' . (1 + count($extras)) . ' photos de la pièce)' : ''));
         break;
     }

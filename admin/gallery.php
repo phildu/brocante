@@ -121,6 +121,28 @@ $pendingVideos = array_map(static fn (array $j): array => ['id' => (int) $j['id'
 
     <?php require __DIR__ . '/_diaporama-picker.php'; ?>
 
+    <?php
+      require_once __DIR__ . '/../includes/scale-photo.php';
+      $scalePhoto = null;
+      foreach ($photos as $ph) if ($ph['label'] === SCALE_PHOTO_LABEL) $scalePhoto = $ph;
+    ?>
+    <div class="admin-block" style="margin-bottom:24px;" id="echelle">
+      <h2 style="font-size:1.1rem;">Échelle de l'objet</h2>
+      <p class="hint">Photo cotée dessinée d'après le détourage et la taille de la fiche (<?= h(trim((string) $product['size_text']) !== '' ? $product['size_text'] : 'taille non renseignée') ?>). Elle reste cachée tant que vous ne cochez pas l'affichage.</p>
+      <?php if ($scalePhoto): ?><p><img src="/<?= h($scalePhoto['path']) ?>" alt="Échelle approximative" style="max-width:220px;border:1px solid var(--line);"></p><?php endif; ?>
+      <form method="post" action="/admin/gallery-action.php" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+        <input type="hidden" name="ref" value="<?= h($ref) ?>">
+        <button type="submit" name="action" value="scale" class="btn-small"><?= $scalePhoto ? "Refaire la photo d'échelle" : "Créer la photo d'échelle" ?></button>
+      </form>
+      <?php if ($scalePhoto): ?>
+      <form method="post" action="/admin/gallery-action.php" style="margin-top:10px;">
+        <input type="hidden" name="ref" value="<?= h($ref) ?>">
+        <input type="hidden" name="action" value="show_scale">
+        <label><input type="checkbox" name="show" value="1"<?= !empty($product['show_scale']) ? ' checked' : '' ?> onchange="this.form.submit()"> Afficher l'échelle sur la fiche (vérifiée)</label>
+      </form>
+      <?php endif; ?>
+    </div>
+
     <div class="admin-block" style="margin-bottom:24px;">
       <h2 style="font-size:1.1rem;">Générer une nouvelle vue</h2>
       <p class="hint"><?= $aiOn ? 'Choisissez la photo de départ et le type de vue. Pour "Autre angle", précisez si besoin l\'angle souhaité et des mots-clés libres.' : 'Choisissez la photo de départ : une petite vidéo (zoom, travelling) peut être fabriquée gratuitement.' ?></p>
@@ -152,6 +174,7 @@ $pendingVideos = array_map(static fn (array $j): array => ['id' => (int) $j['id'
               <option value="angle">🔄 Autre angle</option>
               <option value="ambiance">🪄 Mise en situation (ambiance)</option>
               <option value="detoure">✂️ Détourage (fond transparent)</option>
+              <option value="packshot">🧼 Packshot recentré (fond blanc, objet complété)</option>
               <option value="complete">🧩 Compléter l'objet (tronqué)</option>
               <option value="libre">📝 Sans type (votre consigne seule)</option>
               <?php endif; ?>

@@ -189,7 +189,8 @@ SQL);
                   'new_url' => 'TEXT', 'new_price' => 'TEXT', 'new_show' => 'INTEGER NOT NULL DEFAULT 0',
                   'lot_qty' => 'INTEGER NOT NULL DEFAULT 1',
                   'channels' => 'TEXT', 'sold_channel' => 'TEXT', 'sold_at' => 'TEXT', 'restocked_at' => 'TEXT',
-                  'keep_when_sold' => 'INTEGER NOT NULL DEFAULT 0'] as $extraColumn => $extraType) {
+                  'keep_when_sold' => 'INTEGER NOT NULL DEFAULT 0',
+                  'show_scale' => 'INTEGER NOT NULL DEFAULT 0'] as $extraColumn => $extraType) {
             if ($productColumns && !in_array($extraColumn, $productColumns, true)) {
                 $pdo->exec('ALTER TABLE products ADD COLUMN ' . $extraColumn . ' ' . $extraType);
             }
