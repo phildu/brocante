@@ -25,6 +25,7 @@ if ($back === '' || $back[0] !== '/' || str_starts_with($back, '//') || preg_mat
 
 if (!empty($_POST['later'])) {
     $_SESSION['ai_rating_skip'] = $usageId;
+    $_SESSION['ai_rating_snooze_until'] = time() + AI_RATING_COOLDOWN_MINUTES * 60;
     header('Location: ' . $back);
     exit;
 }
@@ -32,6 +33,7 @@ if (!empty($_POST['later'])) {
 $saved = ai_rating_save(db(), $usageId, (int) ($_POST['stars'] ?? 0), (string) ($_POST['comment'] ?? ''), ai_rating_tester($session));
 if ($saved) {
     unset($_SESSION['ai_rating_skip']);
+    $_SESSION['ai_rating_snooze_until'] = time() + AI_RATING_COOLDOWN_MINUTES * 60;
     flash_set('Merci : votre note est enregistrée et compte dans le taux d\'efficacité de l\'IA.');
 } else {
     flash_set('Note non enregistrée : choisissez une note de 1 à 5 sur un appel IA existant.', 'error');
