@@ -753,6 +753,7 @@ $metaDescription = $sector ? ($sector['note'] !== '' ? $sector['note'] : $sector
               l.bindTooltip(nt,{permanent:true,direction:'center',className:'pl-num'})}}
           else if(it.role!=='zone'&&it.role!=='territoire'&&it.role!=='secteur'){var tt=[it.num,it.label].filter(Boolean).join(' · ');if(tt){var t=document.createElement('span');t.textContent=tt;l.bindTooltip(t,it.kind==='marker'?{permanent:true,direction:'top',offset:[0,-10]}:{permanent:true,direction:'center'})}}
           if(dense&&hasSect&&(it.role==='secteur'||it.role==='slot'||it.role==='zone')){l.on('click',function(e){if(!(it.role==='zone'&&it.usage&&it.usage!=='vente'?zoomTo(l.getBounds()):zoomToSector(e.latlng)))L.popup().setLatLng(e.latlng).setContent(popup(it)).openOn(map)})}
+          else if(dense&&hasSect&&it.role==='territoire'){l.on('click',function(e){zoomToSector(e.latlng)})}
           else l.bindPopup(function(){return popup(it)});
           if(dense&&(it.role==='secteur'||(it.role==='zone'&&it.usage&&it.usage!=='vente'&&it.usage!=='circulation')))secLayers.push({l:l,f:l.options.fillOpacity});
           if(dense&&it.role==='slot'&&!bookMode){slotLayers.push(l);if(map.getZoom()>=SLOT_Z)l.addTo(map)}else l.addTo(map);if((it.role==='zone'||it.role==='territoire'||it.role==='secteur')&&l.bringToBack)l.bringToBack();layers.push({l:l});if(it.role!=='territoire'&&it.role!=='secteur')all.push(l)});
