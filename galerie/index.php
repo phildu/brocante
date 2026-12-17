@@ -593,6 +593,9 @@ $metaDescription = $sector ? ($sector['note'] !== '' ? $sector['note'] : $sector
       #plan-box .pl-logo{width:18px;height:18px;object-fit:contain;background:#fff;border-radius:3px}
       #plan-box .pl-num:before,#plan-box .pl-acces:before{display:none}
       #plan-box .pl-acces{font-weight:700}
+      #plan-box .pl-svc{font:600 9px/1.2 system-ui,sans-serif;padding:1px 4px;display:none}
+      #plan-box .pl-svc:before{display:none}
+      #plan-box.pl-z3 .pl-svc,#plan-box .pl-svc.pl-hov{display:block}
       #plan-box .pl-hint{position:absolute;z-index:500;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(255,255,255,.92);border:1px solid rgba(0,0,0,.2);border-radius:999px;padding:4px 12px;font-size:.8rem;color:#222;pointer-events:none;white-space:nowrap}
       #plan-box.pl-z3 .pl-hint{display:none}
       #plan-form .pf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;}
@@ -743,7 +746,7 @@ $metaDescription = $sector ? ($sector['note'] !== '' ? $sector['note'] : $sector
           if(it.role==='zone'||it.role==='territoire'||it.role==='secteur'){var bd=l.getBounds(),inside=dense&&it.role!=='territoire',sp=document.createElement('span');sp.style.cssText='display:inline-block;transform:'+(inside?'translate(-50%,-50%)':'translate(-50%,calc(-100% - '+(dense?10:0)+'px))')+';white-space:nowrap;font:700 '+(dense?9:11)+'px/1.3 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#222;background:rgba(255,255,255,.88);border:1px solid rgba(0,0,0,.3);border-radius:4px;padding:1px '+(dense?5:7)+'px;pointer-events:none';if(dense&&it.role==='zone'&&(!it.usage||it.usage==='vente'))sp.className='pl-zl';sp.textContent=(it.role==='territoire'?'⬡ ':'')+(!dense&&it.ztype&&(it.label||'').toLowerCase().indexOf(it.ztype.toLowerCase())!==0?it.ztype+' · ':'')+(it.label||'');
             var cc=inside?[it.pts.reduce(function(a,q){return a+q[0]},0)/it.pts.length,it.pts.reduce(function(a,q){return a+q[1]},0)/it.pts.length]:[bd.getNorth(),bd.getCenter().lng],zl=L.marker(cc,{icon:L.divIcon({className:'',html:sp,iconSize:[0,0]}),interactive:false,keyboard:false,zIndexOffset:1000});layers.push({l:zl});zl.addTo(map)}
           if(dense&&it.role!=='zone'&&it.role!=='territoire'&&it.role!=='secteur'){
-            if(it.kind==='marker'){var mt=it.label||it.shop||'';if(mt)l.bindTooltip(mt,it.usage==='acces'?{permanent:true,direction:'top',offset:[0,-12],className:'pl-acces'}:{direction:'top',offset:[0,-12]})}
+            if(it.kind==='marker'){var mt=it.label||it.shop||'';if(mt)l.bindTooltip(mt,it.usage==='acces'?{permanent:true,direction:'top',offset:[0,-12],className:'pl-acces'}:{permanent:true,direction:'bottom',offset:[0,12],className:'pl-svc'});if(it.usage!=='acces')l.on('mouseover',function(){var te=l.getTooltip()&&l.getTooltip().getElement();if(te)te.classList.add('pl-hov')}).on('mouseout',function(){var te=l.getTooltip()&&l.getTooltip().getElement();if(te)te.classList.remove('pl-hov')})}
             else if(it.num||it.logo){var nt=document.createElement('span');nt.style.cssText='display:flex;flex-direction:column;align-items:center;gap:1px';
               if(it.logo){var lg=document.createElement('img');lg.src=it.logo;lg.alt='';lg.className='pl-logo';lg.onerror=function(){lg.remove()};nt.appendChild(lg)}
               if(it.num){var nn=document.createElement('span');nn.textContent=it.num;nt.appendChild(nn)}
