@@ -596,7 +596,7 @@ $metaDescription = $sector ? ($sector['note'] !== '' ? $sector['note'] : $sector
       #plan-box .pl-svc{font:600 9px/1.2 system-ui,sans-serif;padding:1px 4px;display:none}
       #plan-box .pl-svc:before{display:none}
       #plan-box.pl-z3 .pl-svc,#plan-box .pl-svc.pl-hov{display:block}
-      #plan-box .pl-mask{position:absolute;inset:0;z-index:450;pointer-events:none;background:rgba(10,12,18,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+      #plan-box .pl-blur{filter:blur(3px) brightness(.55)}
       #plan-box .pl-hint{position:absolute;z-index:500;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(255,255,255,.92);border:1px solid rgba(0,0,0,.2);border-radius:999px;padding:4px 12px;font-size:.8rem;color:#222;pointer-events:none;white-space:nowrap}
       #plan-box.pl-z3 .pl-hint{display:none}
       #plan-form .pf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;}
@@ -734,12 +734,11 @@ $metaDescription = $sector ? ($sector['note'] !== '' ? $sector['note'] : $sector
       // Plan dense : un clic zoome sur le plus petit secteur touché tant qu'on est éloigné ; renvoie false si le zoom est déjà celui du secteur.
       function zoomToSector(ll){var best=null;d.items.forEach(function(it){if(it.role!=='secteur'||!inPoly(it.pts,ll))return;var b=L.polygon(it.pts).getBounds(),a=(b.getNorth()-b.getSouth())*(b.getEast()-b.getWest());if(!best||a<best.a)best={a:a,b:b}});
         if(!best)return false;var bb=best.b.pad(.04),tz=Math.min(map.getBoundsZoom(bb),20);if(map.getZoom()>=tz)return false;map.fitBounds(bb,{maxZoom:20});return true}
-      function outMask(){var t=d.items.filter(function(i){return i.role==='territoire'})[0];if(!t)return;
-        var m=document.createElement('div');m.className='pl-mask';map.getContainer().appendChild(m);
-        function upd(){var sz=map.getSize(),pp=t.pts.map(function(q){var c=map.latLngToContainerPoint(q);return c.x.toFixed(1)+' '+c.y.toFixed(1)}),
-          big='M-50 -50H'+(sz.x+50)+'V'+(sz.y+50)+'H-50Z';m.style.clipPath="path(evenodd,'"+big+' M'+pp.join('L')+"Z')"}
-        map.on('move zoom viewreset resize',upd);upd()}
-      var SLOT_Z=18;
+      // Plan dense : fond flouté et assombri partout, sauf à l'intérieur du territoire (copie nette du fond, découpée sur son contour).
+      function outMask(){var t=d.items.filter(function(i){return i.role==='territoire'})[0];if(!t||!sharpPane)return;
+        function upd(){sharpPane.style.clipPath='polygon('+t.pts.map(function(q){var c=map.latLngToLayerPoint(q);return c.x.toFixed(1)+'px '+c.y.toFixed(1)+'px'}).join(',')+')'}
+        map.on('zoomend viewreset moveend resize',upd);upd()}
+      var SLOT_Z=18,sharpPane=null;
       function zoomTo(b){var bb=b.pad(.1),tz=Math.min(map.getBoundsZoom(bb),20);if(map.getZoom()>=tz)return false;map.fitBounds(bb,{maxZoom:20});return true}
       function zoomClasses(){if(!map)return;var z=map.getZoom();secLayers.forEach(function(x){x.l.setStyle({fillOpacity:z>=19?x.f*.35:x.f})});slotLayers.forEach(function(l){if(z>=SLOT_Z){if(!map.hasLayer(l))l.addTo(map)}else if(map.hasLayer(l))map.removeLayer(l)});box.classList.toggle('pl-dense',dense);box.classList.toggle('pl-z3',z>=19);box.classList.toggle('pl-z4',z>=20)}
       function render(){slotLayers=[];secLayers=[];layers.forEach(function(x){x.l.remove()});layers=[];var all=[];
@@ -769,12 +768,15 @@ $metaDescription = $sector ? ($sector['note'] !== '' ? $sector['note'] : $sector
           box.textContent='';if(dense)box.style.height='min(84vh,780px)';
           map=L.map(box,{scrollWheelZoom:false,maxZoom:22,zoomSnap:dense?.25:1}).setView(d.center||[46.6,2.4],d.center?d.zoom:6);
           if(d.base==='none'){box.style.background='linear-gradient(rgba(0,0,0,.06) 1px,transparent 1px) 0 0/40px 40px, linear-gradient(90deg,rgba(0,0,0,.06) 1px,transparent 1px) 0 0/40px 40px, #f6f3ec'}
-          else{var sat=d.base==='sat',tl=L.tileLayer(d.tiles[sat?'sat':'osm'],{maxZoom:22,maxNativeZoom:19,attribution:sat?'Imagerie © <a href="https://www.ign.fr" target="_blank" rel="noopener">IGN</a>':'Plan © <a href="https://www.ign.fr" target="_blank" rel="noopener">IGN</a>'});
-            tl.on('tileerror',function(){if(!map.hasLayer(tl))return;map.removeLayer(tl);
-              tl=sat?L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:22,maxNativeZoom:19,attribution:'Imagerie © Esri, Maxar, Earthstar Geographics'})
-                :L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',{subdomains:'abcd',maxZoom:22,maxNativeZoom:20,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'});
-              tl.addTo(map)});
-            tl.addTo(map)}
+          else{var sat=d.base==='sat',terr=dense&&d.items.some(function(i){return i.role==='territoire'});
+            function addBase(pane){var o=function(x){x.pane=pane;return x},tl=L.tileLayer(d.tiles[sat?'sat':'osm'],o({maxZoom:22,maxNativeZoom:19,attribution:sat?'Imagerie © <a href="https://www.ign.fr" target="_blank" rel="noopener">IGN</a>':'Plan © <a href="https://www.ign.fr" target="_blank" rel="noopener">IGN</a>'}));
+              tl.on('tileerror',function(){if(!map.hasLayer(tl))return;map.removeLayer(tl);
+                tl=sat?L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',o({maxZoom:22,maxNativeZoom:19,attribution:'Imagerie © Esri, Maxar, Earthstar Geographics'}))
+                  :L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',o({subdomains:'abcd',maxZoom:22,maxNativeZoom:20,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'}));
+                tl.addTo(map)});
+              tl.addTo(map)}
+            addBase('tilePane');
+            if(terr){map.getPane('tilePane').classList.add('pl-blur');sharpPane=map.createPane('planSharpPane');sharpPane.style.zIndex=250;addBase('planSharpPane')}}
           L.control.scale({metric:true,imperial:false}).addTo(map);
           if(dense){map.on('zoomend',zoomClasses);zoomClasses();outMask();if(hasSect){var hn=document.createElement('div');hn.className='pl-hint';hn.textContent=showSlots?'Touchez un secteur pour zoomer · zoomez pour voir les numéros':'Touchez un secteur pour zoomer';box.appendChild(hn)}}
           if(d.background){map.createPane('planBgPane').style.zIndex=350;L.imageOverlay('/'+d.background.path,d.background.bounds,{pane:'planBgPane',opacity:d.background.opacity||.7}).addTo(map)}
