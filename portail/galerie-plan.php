@@ -919,7 +919,7 @@ ga_head('Plan des commerces');
         return m.unit === 'ml' ? Math.round(rate * frontM(p)) : m.unit === 'm2' ? Math.round(rate * areaM2(p)) : rate;
       }
       function track(layer, meta) {
-        meta.id = meta.id || uid(); meta.label = meta.label || ''; meta.num = meta.num || ''; meta.shop = meta.shop || ''; meta.note = meta.note || ''; meta.surface = meta.surface || ''; meta.color = meta.color || '#b5502e'; meta.role = meta.role || 'slot'; meta.ztype = meta.ztype || 'autre'; meta.unit = meta.unit || 'slot'; meta.price = meta.price || ''; meta.pricePro = meta.pricePro || ''; meta.usage = meta.usage || ''; meta.flow = meta.flow || ''; meta.indoor = !!meta.indoor; meta.service = meta.service || '';
+        meta.id = meta.id || uid(); meta.label = meta.label || ''; meta.num = meta.num || ''; meta.shop = meta.shop || ''; meta.note = meta.note || ''; meta.surface = meta.surface || ''; meta.color = meta.color || '#b5502e'; meta.role = meta.role || 'slot'; meta.ztype = meta.ztype || 'autre'; meta.unit = meta.unit || 'slot'; meta.price = meta.price || ''; meta.pricePro = meta.pricePro || ''; meta.usage = meta.usage || ''; meta.flow = meta.flow || ''; meta.indoor = !!meta.indoor; meta.service = meta.service || ''; meta.fiches = meta.fiches || [];
         layer._plan = meta; group.addLayer(layer); look(layer); if (!loading) restack();
         layer.on('click', function (e) { if (placing) return; L.DomEvent.stopPropagation(e); if (vertexMode) { vertexApply(e.latlng); return; }
           if (e.originalEvent && e.originalEvent.shiftKey) { toggleMulti(layer); return; }      // Maj + clic : ajoute ou retire de la sélection
@@ -969,7 +969,7 @@ ga_head('Plan des commerces');
       // --- Annulation (Ctrl+Z) : instantanés des éléments du plan ; chaque action en pousse un avant de modifier ---
       var undoStack = [], lastUndoAt = 0, suspendUndo = false;
       function snapshotItems() {
-        return group.getLayers().map(function (l) { var m = l._plan; return { id: m.id, kind: kindOf(l), pts: points(l), label: m.label, num: m.num, shop: m.shop, color: m.color, note: m.note, surface: m.surface, role: m.role, ztype: m.ztype, unit: m.unit, price: m.price, pricePro: m.pricePro, usage: m.usage, flow: m.flow, indoor: m.indoor, service: m.service }; });
+        return group.getLayers().map(function (l) { var m = l._plan; return { id: m.id, kind: kindOf(l), pts: points(l), label: m.label, num: m.num, shop: m.shop, color: m.color, note: m.note, surface: m.surface, role: m.role, ztype: m.ztype, unit: m.unit, price: m.price, pricePro: m.pricePro, usage: m.usage, flow: m.flow, indoor: m.indoor, service: m.service, fiches: m.fiches }; });
       }
       function pushUndo(force) {
         if (suspendUndo) return;
@@ -986,7 +986,7 @@ ga_head('Plan des commerces');
         group.clearLayers(); select(null); ghost.clearLayers();
         JSON.parse(snap).forEach(function (it) {
           var layer = it.kind === 'marker' ? L.marker(it.pts[0], { icon: dot(it.color) }) : it.kind === 'polygon' ? L.polygon(it.pts) : L.polyline(it.pts);
-          track(layer, { id: it.id, label: it.label, num: it.num, shop: it.shop, color: it.color, note: it.note, surface: it.surface, role: it.role, ztype: it.ztype, unit: it.unit, price: it.price, pricePro: it.pricePro, usage: it.usage, flow: it.flow, indoor: it.indoor, service: it.service });
+          track(layer, { id: it.id, label: it.label, num: it.num, shop: it.shop, color: it.color, note: it.note, surface: it.surface, role: it.role, ztype: it.ztype, unit: it.unit, price: it.price, pricePro: it.pricePro, usage: it.usage, flow: it.flow, indoor: it.indoor, service: it.service, fiches: it.fiches });
         });
         $('undoBtn').disabled = !undoStack.length;
         lastUndoAt = Date.now();      // Geoman ré-active ses modes globaux juste après un ré-ajout de couche (setTimeout) : cet instantané fantôme est ignoré
@@ -1002,7 +1002,7 @@ ga_head('Plan des commerces');
 
       (saved.items || []).forEach(function (it) {
         var layer = it.kind === 'marker' ? L.marker(it.pts[0], { icon: dot(it.color) }) : it.kind === 'polygon' ? L.polygon(it.pts) : L.polyline(it.pts);
-        track(layer, { id: it.id, label: it.label, num: it.num, shop: it.shop, color: it.color, note: it.note, surface: it.surface, role: it.role || 'slot', ztype: it.ztype, unit: it.unit, price: it.price_cents ? (it.price_cents / 100).toString().replace('.', ',') : '', pricePro: it.price_pro_cents ? (it.price_pro_cents / 100).toString().replace('.', ',') : '', usage: it.usage, flow: it.flow, indoor: it.indoor, service: it.service });
+        track(layer, { id: it.id, label: it.label, num: it.num, shop: it.shop, color: it.color, note: it.note, surface: it.surface, role: it.role || 'slot', ztype: it.ztype, unit: it.unit, price: it.price_cents ? (it.price_cents / 100).toString().replace('.', ',') : '', pricePro: it.price_pro_cents ? (it.price_pro_cents / 100).toString().replace('.', ',') : '', usage: it.usage, flow: it.flow, indoor: it.indoor, service: it.service, fiches: it.fiches });
       });
       loading = false; restack();
       if (!saved.center && group.getLayers().length) map.fitBounds(group.getBounds().pad(0.2));
@@ -1119,7 +1119,7 @@ ga_head('Plan des commerces');
         var snap = snapshotItems();
         if (e.layer._plan && !snap.some(function (i) { return i.id === e.layer._plan.id; })) {   // Geoman peut déjà l'avoir retiré du groupe
           var m = e.layer._plan;
-          snap.push({ id: m.id, kind: kindOf(e.layer), pts: points(e.layer), label: m.label, num: m.num, shop: m.shop, color: m.color, note: m.note, surface: m.surface, role: m.role, ztype: m.ztype, unit: m.unit, price: m.price, pricePro: m.pricePro });
+          snap.push({ id: m.id, kind: kindOf(e.layer), pts: points(e.layer), label: m.label, num: m.num, shop: m.shop, color: m.color, note: m.note, surface: m.surface, role: m.role, ztype: m.ztype, unit: m.unit, price: m.price, pricePro: m.pricePro, usage: m.usage, flow: m.flow, indoor: m.indoor, service: m.service, fiches: m.fiches });
         }
         undoStack.push(JSON.stringify(snap));
         if (undoStack.length > 60) undoStack.shift();
@@ -1446,7 +1446,7 @@ ga_head('Plan des commerces');
         pieces.forEach(function (pts, i) {
           track(L.polygon(pts), { role: m.role, ztype: m.ztype, label: (m.label || 'Zone') + ' ' + (i + 1) + '/' + pieces.length, color: m.color,
             unit: m.unit, price: m.price, pricePro: m.pricePro, surface: m.surface, note: m.note, shop: m.shop,
-            usage: m.usage, flow: m.flow, indoor: m.indoor, service: m.service });
+            usage: m.usage, flow: m.flow, indoor: m.indoor, service: m.service, fiches: m.fiches });
         });
         group.removeLayer(layer); select(null); restack(); count();
         return pieces.length;
@@ -1940,7 +1940,7 @@ ga_head('Plan des commerces');
         var c = map.getCenter();
         return { center: [c.lat, c.lng], zoom: map.getZoom(), bearing: bearing, ai: { style: $('aiStyle').value, level: parseInt($('aiLevel').value, 10) || 3, custom: $('aiCustom').value.trim() }, base: hidden ? 'none' : baseKind, catalog: catalog.filter(function (x) { return x.name && x.w >= 0.5 && x.d >= 0.5; }),
           background: bg ? { path: bg.path, bounds: bgLayer ? bgBoundsArr(bgLayer.getBounds()) : bg.bounds, opacity: bg.opacity } : null,
-          items: group.getLayers().map(function (l) { var m = l._plan; return { id: m.id, kind: kindOf(l), pts: points(l), label: m.label, num: m.num, shop: m.shop, color: m.color, note: m.note, surface: m.surface, role: m.role, ztype: m.ztype, unit: m.unit, price_cents: toCents(m.price), price_pro_cents: toCents(m.pricePro), usage: m.usage, flow: m.flow, indoor: !!m.indoor, service: m.service }; }), costs: { fixed_cents: toCents($('simFixed').value), var_cents: toCents($('simVar').value), pct: num('simPct', 0), occ: [0, 1, 2].map(function (i) { return num('simOcc' + i, 0); }), adj: [0, 1, 2].map(function (i) { return num('simAdj' + i, 0); }) }, booking: { enabled: $('bkOn').checked, hold_days: parseInt($('bkDays').value, 10) || 7, intro: $('bkIntro').value } };
+          items: group.getLayers().map(function (l) { var m = l._plan; return { id: m.id, kind: kindOf(l), pts: points(l), label: m.label, num: m.num, shop: m.shop, color: m.color, note: m.note, surface: m.surface, role: m.role, ztype: m.ztype, unit: m.unit, price_cents: toCents(m.price), price_pro_cents: toCents(m.pricePro), usage: m.usage, flow: m.flow, indoor: !!m.indoor, service: m.service, fiches: m.fiches || [] }; }), costs: { fixed_cents: toCents($('simFixed').value), var_cents: toCents($('simVar').value), pct: num('simPct', 0), occ: [0, 1, 2].map(function (i) { return num('simOcc' + i, 0); }), adj: [0, 1, 2].map(function (i) { return num('simAdj' + i, 0); }) }, booking: { enabled: $('bkOn').checked, hold_days: parseInt($('bkDays').value, 10) || 7, intro: $('bkIntro').value } };
       }
       $('saveForm').addEventListener('submit', function () {
         $('mapJson').value = JSON.stringify(collectMap());
