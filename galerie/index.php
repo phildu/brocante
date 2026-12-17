@@ -564,7 +564,7 @@ $metaDescription = $sector ? ($sector['note'] !== '' ? $sector['note'] : $sector
               'ztype' => $pi['role'] === 'zone' ? gt_location_label($gallery, (string) $pi['ztype']) : '', 'zone' => $isSlot ? ($zoneNames[$pi['zone']] ?? '') : '',
               'price' => $isSlot && $withPrices ? gallery_map_slot_price($planMap, $pi, false) : null, 'price_pro' => $isSlot && $withPrices ? gallery_map_slot_price($planMap, $pi, true) : null,
               'state' => $isSlot && !empty($bk['enabled']) ? ($pi['shop'] !== '' ? 'taken' : ($slotStates[$pi['id']] ?? 'free')) : '', 'free' => $free,
-              'sector' => $sectorUrls[$pi['id']] ?? '', 'shop' => $ps ? $ps['name'] : '', 'url' => $ps ? ($ps['url'] !== '' ? $ps['url'] : gal_url(['commerce' => $pi['shop']]) . '#pieces') : ''];
+              'sector' => $sectorUrls[$pi['id']] ?? '', 'logo' => $ps ? (string) ($ps['logo'] ?? '') : '', 'shop' => $ps ? $ps['name'] : '', 'url' => $ps ? ($ps['url'] !== '' ? $ps['url'] : gal_url(['commerce' => $pi['shop']]) . '#pieces') : ''];
       }
       $planData = $carteOn && $planItems ? ['center' => $planMap['center'], 'zoom' => $planMap['zoom'], 'base' => $planMap['base'], 'items' => $planItems,
           'tiles' => ['osm' => GALLERY_MAP_TILE_PLAN, 'sat' => GALLERY_MAP_TILE_SAT],
@@ -590,8 +590,12 @@ $metaDescription = $sector ? ($sector['note'] !== '' ? $sector['note'] : $sector
       #plan-box.pl-dense.pl-z4 .pl-num{display:block}
       #plan-box.pl-dense .pl-zl{display:none!important}
       #plan-box.pl-dense.pl-z3 .pl-zl{display:inline-block!important}
+      #plan-box .pl-logo{width:18px;height:18px;object-fit:contain;background:#fff;border-radius:3px}
       #plan-box .pl-num:before,#plan-box .pl-acces:before{display:none}
       #plan-box .pl-acces{font-weight:700}
+      #plan-box .pl-svc{font:600 9px/1.2 system-ui,sans-serif;padding:1px 4px;display:none}
+      #plan-box .pl-svc:before{display:none}
+      #plan-box.pl-z3 .pl-svc,#plan-box .pl-svc.pl-hov{display:block}
       #plan-box .pl-hint{position:absolute;z-index:500;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(255,255,255,.92);border:1px solid rgba(0,0,0,.2);border-radius:999px;padding:4px 12px;font-size:.8rem;color:#222;pointer-events:none;white-space:nowrap}
       #plan-box.pl-z3 .pl-hint{display:none}
       #plan-form .pf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;}
@@ -684,14 +688,15 @@ $metaDescription = $sector ? ($sector['note'] !== '' ? $sector['note'] : $sector
       <script type="application/json" id="plan-data"><?= json_encode($planData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
       <script>
       (function(){var b=document.getElementById('plan-show');if(!b)return;
-      var d=JSON.parse(document.getElementById('plan-data').textContent),map=null,layers=[],dense=d.items.length>150,showSlots=!dense,hasSect=d.items.some(function(i){return i.role==='secteur'}),bookMode=false,box=document.getElementById('plan-box'),placeWord=<?= json_encode(ucfirst((string) ($vocab['place'] ?? 'emplacement')), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+      var d=JSON.parse(document.getElementById('plan-data').textContent),map=null,layers=[],dense=d.items.length>150,showSlots=true,slotLayers=[],secLayers=[],hasSect=d.items.some(function(i){return i.role==='secteur'}),bookMode=false,box=document.getElementById('plan-box'),placeWord=<?= json_encode(ucfirst((string) ($vocab['place'] ?? 'emplacement')), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
       function load(u,t){return new Promise(function(ok,ko){var e=document.createElement(t==='css'?'link':'script');if(t==='css'){e.rel='stylesheet';e.href=u}else e.src=u;e.onload=ok;e.onerror=ko;document.head.appendChild(e)})}
       function eur(c){return c==null?null:(c/100).toFixed(2).replace('.',',')+' €'}
       function style(it,l){
         var c=it.color,o={color:c,weight:2,fillColor:c,fillOpacity:.3};
-        if(it.role==='zone')o={color:c,weight:2,dashArray:'8 6',fillColor:c,fillOpacity:.07};
+        if(it.role==='zone')o={color:c,weight:2,dashArray:'8 6',fillColor:c,fillOpacity:dense?.45:.07};
+        if(dense&&it.role==='zone'&&it.usage==='circulation')o={color:c,weight:1.5,dashArray:'4 6',fillColor:c,fillOpacity:.12};
         if(it.role==='territoire')o={color:c,weight:2.5,dashArray:'2 6',fillColor:c,fillOpacity:.04};
-        if(it.role==='secteur')o={color:c,weight:it.id===d.focus?4:3,dashArray:'10 4',fillColor:c,fillOpacity:it.id===d.focus?.12:.06};
+        if(it.role==='secteur')o={color:c,weight:it.id===d.focus?4:3,dashArray:'10 4',fillColor:c,fillOpacity:dense?(it.id===d.focus?.5:.4):(it.id===d.focus?.12:.06)};
         if(bookMode&&it.role==='slot'&&it.state){var st={free:'#2e8b57',pending:'#e08a1e',taken:'#9a9a9a'}[it.state];o={color:st,weight:2,fillColor:st,fillOpacity:it.state==='free'?.45:.35}}
         l.setStyle(o)}
       function popup(it){
@@ -728,28 +733,34 @@ $metaDescription = $sector ? ($sector['note'] !== '' ? $sector['note'] : $sector
       // Plan dense : un clic zoome sur le plus petit secteur touché tant qu'on est éloigné ; renvoie false si le zoom est déjà celui du secteur.
       function zoomToSector(ll){var best=null;d.items.forEach(function(it){if(it.role!=='secteur'||!inPoly(it.pts,ll))return;var b=L.polygon(it.pts).getBounds(),a=(b.getNorth()-b.getSouth())*(b.getEast()-b.getWest());if(!best||a<best.a)best={a:a,b:b}});
         if(!best)return false;var bb=best.b.pad(.04),tz=Math.min(map.getBoundsZoom(bb),20);if(map.getZoom()>=tz)return false;map.fitBounds(bb,{maxZoom:20});return true}
-      function zoomClasses(){if(!map)return;var z=map.getZoom();box.classList.toggle('pl-dense',dense);box.classList.toggle('pl-z3',z>=19);box.classList.toggle('pl-z4',z>=20)}
-      function render(){layers.forEach(function(x){x.l.remove()});layers=[];var all=[];
+      var SLOT_Z=18;
+      function zoomTo(b){var bb=b.pad(.1),tz=Math.min(map.getBoundsZoom(bb),20);if(map.getZoom()>=tz)return false;map.fitBounds(bb,{maxZoom:20});return true}
+      function zoomClasses(){if(!map)return;var z=map.getZoom();secLayers.forEach(function(x){x.l.setStyle({fillOpacity:z>=19?x.f*.35:x.f})});slotLayers.forEach(function(l){if(z>=SLOT_Z){if(!map.hasLayer(l))l.addTo(map)}else if(map.hasLayer(l))map.removeLayer(l)});box.classList.toggle('pl-dense',dense);box.classList.toggle('pl-z3',z>=19);box.classList.toggle('pl-z4',z>=20)}
+      function render(){slotLayers=[];secLayers=[];layers.forEach(function(x){x.l.remove()});layers=[];var all=[];
         d.items.forEach(function(it){
           var l;
           if(dense&&!showSlots&&!bookMode&&it.role==='slot')return;
           if(it.kind==='marker'&&dense&&glyph(it)){var gl=glyph(it);l=L.marker(it.pts[0],{icon:L.divIcon({className:'',html:'<span style="display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:2px solid '+it.color+';background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4);font-size:13px;line-height:1">'+gl+'</span>',iconSize:[24,24],iconAnchor:[12,12]})})}
           else if(it.kind==='marker')l=L.marker(it.pts[0],{icon:L.divIcon({className:'',html:'<span style="display:block;width:18px;height:18px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45),0 2px 5px rgba(0,0,0,.35);background:'+it.color+'"></span>',iconSize:[18,18],iconAnchor:[9,9]})});
           else{l=it.kind==='polygon'?L.polygon(it.pts):L.polyline(it.pts,{color:it.color,weight:3});if(it.kind==='polygon')style(it,l)}
-          if(it.role==='zone'||it.role==='territoire'||it.role==='secteur'){var bd=l.getBounds(),sp=document.createElement('span');sp.style.cssText='display:inline-block;transform:translate(-50%,-100%);white-space:nowrap;font:700 11px/1.3 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#222;background:rgba(255,255,255,.88);border:1px solid rgba(0,0,0,.3);border-radius:4px;padding:2px 7px;pointer-events:none';if(dense&&it.role==='zone'&&(!it.usage||it.usage==='vente'))sp.className='pl-zl';sp.textContent=(it.role==='territoire'?'⬡ ':'')+(!dense&&it.ztype&&(it.label||'').toLowerCase().indexOf(it.ztype.toLowerCase())!==0?it.ztype+' · ':'')+(it.label||'');
-            var zl=L.marker([bd.getNorth(),bd.getCenter().lng],{icon:L.divIcon({className:'',html:sp,iconSize:[0,0]}),interactive:false,keyboard:false});layers.push({l:zl});zl.addTo(map)}
+          if(it.role==='zone'||it.role==='territoire'||it.role==='secteur'){var bd=l.getBounds(),inside=dense&&it.role!=='territoire',sp=document.createElement('span');sp.style.cssText='display:inline-block;transform:'+(inside?'translate(-50%,-50%)':'translate(-50%,calc(-100% - '+(dense?10:0)+'px))')+';white-space:nowrap;font:700 '+(dense?9:11)+'px/1.3 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#222;background:rgba(255,255,255,.88);border:1px solid rgba(0,0,0,.3);border-radius:4px;padding:1px '+(dense?5:7)+'px;pointer-events:none';if(dense&&it.role==='zone'&&(!it.usage||it.usage==='vente'))sp.className='pl-zl';sp.textContent=(it.role==='territoire'?'⬡ ':'')+(!dense&&it.ztype&&(it.label||'').toLowerCase().indexOf(it.ztype.toLowerCase())!==0?it.ztype+' · ':'')+(it.label||'');
+            var cc=inside?[it.pts.reduce(function(a,q){return a+q[0]},0)/it.pts.length,it.pts.reduce(function(a,q){return a+q[1]},0)/it.pts.length]:[bd.getNorth(),bd.getCenter().lng],zl=L.marker(cc,{icon:L.divIcon({className:'',html:sp,iconSize:[0,0]}),interactive:false,keyboard:false,zIndexOffset:1000});layers.push({l:zl});zl.addTo(map)}
           if(dense&&it.role!=='zone'&&it.role!=='territoire'&&it.role!=='secteur'){
-            if(it.kind==='marker'){var mt=it.label||it.shop||'';if(mt)l.bindTooltip(mt,it.usage==='acces'?{permanent:true,direction:'top',offset:[0,-12],className:'pl-acces'}:{direction:'top',offset:[0,-12]})}
-            else if(it.num)l.bindTooltip(String(it.num),{permanent:true,direction:'center',className:'pl-num'})}
+            if(it.kind==='marker'){var mt=it.label||it.shop||'';if(mt)l.bindTooltip(mt,it.usage==='acces'?{permanent:true,direction:'top',offset:[0,-12],className:'pl-acces'}:{permanent:true,direction:'bottom',offset:[0,12],className:'pl-svc'});if(it.usage!=='acces')l.on('mouseover',function(){var te=l.getTooltip()&&l.getTooltip().getElement();if(te)te.classList.add('pl-hov')}).on('mouseout',function(){var te=l.getTooltip()&&l.getTooltip().getElement();if(te)te.classList.remove('pl-hov')})}
+            else if(it.num||it.logo){var nt=document.createElement('span');nt.style.cssText='display:flex;flex-direction:column;align-items:center;gap:1px';
+              if(it.logo){var lg=document.createElement('img');lg.src=it.logo;lg.alt='';lg.className='pl-logo';lg.onerror=function(){lg.remove()};nt.appendChild(lg)}
+              if(it.num){var nn=document.createElement('span');nn.textContent=it.num;nt.appendChild(nn)}
+              l.bindTooltip(nt,{permanent:true,direction:'center',className:'pl-num'})}}
           else if(it.role!=='zone'&&it.role!=='territoire'&&it.role!=='secteur'){var tt=[it.num,it.label].filter(Boolean).join(' · ');if(tt){var t=document.createElement('span');t.textContent=tt;l.bindTooltip(t,it.kind==='marker'?{permanent:true,direction:'top',offset:[0,-10]}:{permanent:true,direction:'center'})}}
-          if(dense&&hasSect&&(it.role==='secteur'||it.role==='slot'||(it.role==='zone'&&(!it.usage||it.usage==='vente')))){l.on('click',function(e){if(!zoomToSector(e.latlng))L.popup().setLatLng(e.latlng).setContent(popup(it)).openOn(map)})}
+          if(dense&&hasSect&&(it.role==='secteur'||it.role==='slot'||it.role==='zone')){l.on('click',function(e){if(!(it.role==='zone'&&it.usage&&it.usage!=='vente'?zoomTo(l.getBounds()):zoomToSector(e.latlng)))L.popup().setLatLng(e.latlng).setContent(popup(it)).openOn(map)})}
           else l.bindPopup(function(){return popup(it)});
-          l.addTo(map);if((it.role==='zone'||it.role==='territoire'||it.role==='secteur')&&l.bringToBack)l.bringToBack();layers.push({l:l});if(it.role!=='territoire'&&it.role!=='secteur')all.push(l)});
+          if(dense&&(it.role==='secteur'||(it.role==='zone'&&it.usage&&it.usage!=='vente'&&it.usage!=='circulation')))secLayers.push({l:l,f:l.options.fillOpacity});
+          if(dense&&it.role==='slot'&&!bookMode){slotLayers.push(l);if(map.getZoom()>=SLOT_Z)l.addTo(map)}else l.addTo(map);if((it.role==='zone'||it.role==='territoire'||it.role==='secteur')&&l.bringToBack)l.bringToBack();layers.push({l:l});if(it.role!=='territoire'&&it.role!=='secteur')all.push(l)});
         return all}
       b.addEventListener('click',function(){b.textContent='Chargement…';
         Promise.all([load('/assets/lib/leaflet/leaflet.min.css','css'),load('/assets/lib/leaflet/leaflet.min.js','js')]).then(function(){
-          box.textContent='';
-          map=L.map(box,{scrollWheelZoom:false,maxZoom:22}).setView(d.center||[46.6,2.4],d.center?d.zoom:6);
+          box.textContent='';if(dense)box.style.height='min(84vh,780px)';
+          map=L.map(box,{scrollWheelZoom:false,maxZoom:22,zoomSnap:dense?.25:1}).setView(d.center||[46.6,2.4],d.center?d.zoom:6);
           if(d.base==='none'){box.style.background='linear-gradient(rgba(0,0,0,.06) 1px,transparent 1px) 0 0/40px 40px, linear-gradient(90deg,rgba(0,0,0,.06) 1px,transparent 1px) 0 0/40px 40px, #f6f3ec'}
           else{var sat=d.base==='sat',tl=L.tileLayer(d.tiles[sat?'sat':'osm'],{maxZoom:22,maxNativeZoom:19,attribution:sat?'Imagerie © <a href="https://www.ign.fr" target="_blank" rel="noopener">IGN</a>':'Plan © <a href="https://www.ign.fr" target="_blank" rel="noopener">IGN</a>'});
             tl.on('tileerror',function(){if(!map.hasLayer(tl))return;map.removeLayer(tl);
@@ -763,6 +774,7 @@ $metaDescription = $sector ? ($sector['note'] !== '' ? $sector['note'] : $sector
           var all=render();
           var fo=d.focus&&d.items.filter(function(it){return it.id===d.focus})[0];
           if(fo)map.fitBounds(L.polygon(fo.pts).getBounds().pad(.15),{animate:false});
+          else if(dense&&hasSect){var gp=[];d.items.forEach(function(it){if(it.role==='secteur'||(it.role==='zone'&&it.usage==='parking'))it.pts.forEach(function(q){gp.push(q)})});if(gp.length)map.fitBounds(L.latLngBounds(gp).pad(.01),{animate:false})}
           else if(!d.center&&all.length)map.fitBounds(L.featureGroup(all).getBounds().pad(.2));
           var bk=document.getElementById('plan-book');
           if(bk)bk.addEventListener('click',function(){bookMode=!bookMode;bk.textContent=bookMode?'Quitter le choix d\'emplacement':'Je suis exposant : choisir mon emplacement';document.getElementById('plan-legend').style.display=bookMode?'flex':'none';document.getElementById('plan-legend').hidden=!bookMode;
