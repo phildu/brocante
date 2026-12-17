@@ -1621,7 +1621,7 @@ ga_head('Plan des commerces');
         var cells = terrCandidates(selected, surf, gap, angle);
         $('terrPreview').textContent = cells.length
           ? '→ ' + cells.length + ' emplacement' + (cells.length > 1 ? 's' : '') + ' de ' + fm(surf.w) + ' × ' + fm(surf.d) + ' m (écart ' + fm(gap) + ' m, angle ' + angle + '°) tiennent entièrement dans ce territoire.'
-            + (cells.length >= 400 ? ' ⚠ aperçu limité à 400 emplacements.' : '') + (group.getLayers().length + cells.length > 600 ? ' ⚠ plus de 600 éléments sur le plan.' : '')
+            + (cells.length >= 400 ? ' ⚠ aperçu limité à 400 emplacements.' : '') + (group.getLayers().length + cells.length > 1500 ? ' ⚠ plus de 1500 éléments sur le plan.' : '')
           : 'Aucun emplacement de ' + fm(surf.w) + ' × ' + fm(surf.d) + ' m ne tient entièrement dans ce territoire (écart ' + fm(gap) + ' m) : réduisez la surface ou l\'écart, ou redessinez le territoire plus grand.';
         if ($('terrGhost').checked && !justTerr && cells.length && cells.length <= 150) {
           var next = parseInt($('numNext').value, 10); next = isNaN(next) ? 1 : next; var numOn = $('numAuto').checked, pre = $('numPrefix').value;
@@ -1642,7 +1642,7 @@ ga_head('Plan des commerces');
         if (!surf) return;
         var cells = terrCandidates(selected, surf, Math.max(0, num('terrGap', 1)), parseFloat($('terrAngle').value) || 0);
         if (!cells.length) { terrRefresh(); return; }
-        if (group.getLayers().length + cells.length > 600) { $('count').textContent = 'Trop d\'éléments sur le plan (600 au plus).'; return; }
+        if (group.getLayers().length + cells.length > 1500) { $('count').textContent = 'Trop d\'éléments sur le plan (1500 au plus).'; return; }
         pushUndo(true);
         cells.forEach(function (q) { autoNum(track(L.polygon(q), { color: surf.color, surface: surf.id, label: '' })); });
         justTerr = true; select(selected); justTerr = false; count();      // l'aperçu n'est pas redessiné par-dessus les emplacements créés
@@ -1657,7 +1657,7 @@ ga_head('Plan des commerces');
         var sp = splitPlan(), n = sp.cells.length;
         $('splitPreview').textContent = '→ ' + n + ' parcelle' + (n > 1 ? 's' : '') + ' de ≈ ' + fm(sp.w) + ' × ' + fm(sp.d) + ' m'
           + (sp.aisle ? ', allée de ' + fm(sp.aw) + ' m dans le sens de ' + fm(sp.F) + ' m' : '') + ' — zone de ' + Math.round(sp.Lu) + ' × ' + Math.round(sp.Lv) + ' m.'
-          + (sp.w < 1 || sp.d < 1 ? ' ⚠ parcelles très petites.' : '') + (group.getLayers().length + n > 600 ? ' ⚠ plus de 600 éléments sur le plan.' : '');
+          + (sp.w < 1 || sp.d < 1 ? ' ⚠ parcelles très petites.' : '') + (group.getLayers().length + n > 1500 ? ' ⚠ plus de 1500 éléments sur le plan.' : '');
         drawGhost(sp); aidRefresh(sp);
       }
       ['splitMode', 'splitCols', 'splitRows', 'splitW', 'splitD', 'splitAisle', 'splitAisleW', 'splitAisleDir', 'splitAisleDraw', 'splitGhost', 'aidMin', 'aidMax', 'simPrice', 'simUnit', 'simFixed', 'simVar', 'simPct',
@@ -1669,7 +1669,7 @@ ga_head('Plan des commerces');
         if (!selected || !(selected instanceof L.Polygon) || points(selected).length !== 4) return;
         var sp = splitPlan(), n = sp.cells.length + (sp.aisle && $('splitAisleDraw').checked ? 1 : 0);
         if (sp.cells.length < 2 && !sp.aisle) { $('count').textContent = 'Indiquez au moins 2 parcelles.'; return; }
-        if (group.getLayers().length + n > 600) { $('count').textContent = 'Trop d\'éléments sur le plan (600 au plus).'; return; }
+        if (group.getLayers().length + n > 1500) { $('count').textContent = 'Trop d\'éléments sur le plan (1500 au plus).'; return; }
         pushUndo(true);
         var m = selected._plan, src = selected, fromZone = isZone(src), made = [];
         sp.cells.forEach(function (c) { made.push(track(L.polygon(sp.quad(c)), { color: m.color, shop: fromZone ? '' : m.shop, surface: fromZone ? '' : m.surface })); });
@@ -1798,7 +1798,7 @@ ga_head('Plan des commerces');
       $('zdAdd').addEventListener('click', function () {
         var picked = zdRows.filter(function (r) { return r.on; });
         if (!picked.length) { $('zdMsg').textContent = 'Cochez au moins une zone.'; return; }
-        if (group.getLayers().length + picked.length > 600) { $('zdMsg').textContent = 'Le plan dépasserait 600 éléments.'; return; }
+        if (group.getLayers().length + picked.length > 1500) { $('zdMsg').textContent = 'Le plan dépasserait 1500 éléments.'; return; }
         pushUndo(true);
         picked.forEach(function (r) {
           track(L.polygon(r.z.pts), { role: 'zone', ztype: r.z.ztype || 'autre', label: r.label, usage: r.usage, flow: r.flow, indoor: r.indoor, service: r.service, color: UCOL[r.usage] || '#b5502e' });
