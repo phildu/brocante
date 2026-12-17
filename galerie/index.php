@@ -585,6 +585,13 @@ $metaDescription = $sector ? ($sector['note'] !== '' ? $sector['note'] : $sector
       </div>
       <div id="plan-legend" hidden style="display:none;gap:14px;flex-wrap:wrap;margin:8px 0 0;font-size:.85rem;color:var(--ink-soft);"><span>🟩 libre</span><span>🟧 demandé</span><span>⬜ attribué</span></div>
       <style>
+      /* Plan dense (plus de 150 éléments) : étiquettes selon le zoom. Numéros d'emplacements à partir du zoom 20, pictos de service, noms de secteurs. */
+      #plan-box.pl-dense .pl-num{display:none;font:700 9px/1 system-ui,sans-serif;padding:0 2px;background:rgba(255,255,255,.75);border:0;box-shadow:none;color:#111}
+      #plan-box.pl-dense.pl-z4 .pl-num{display:block}
+      #plan-box .pl-num:before,#plan-box .pl-acces:before{display:none}
+      #plan-box .pl-acces{font-weight:700}
+      #plan-box .pl-hint{position:absolute;z-index:500;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(255,255,255,.92);border:1px solid rgba(0,0,0,.2);border-radius:999px;padding:4px 12px;font-size:.8rem;color:#222;pointer-events:none;white-space:nowrap}
+      #plan-box.pl-z3 .pl-hint{display:none}
       #plan-form .pf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;}
       #plan-form .pf-grid label{display:grid;gap:3px;font-size:.85rem;}
       #plan-form .pf-grid input,#plan-form .pf-grid select{width:100%;box-sizing:border-box;}
@@ -675,7 +682,7 @@ $metaDescription = $sector ? ($sector['note'] !== '' ? $sector['note'] : $sector
       <script type="application/json" id="plan-data"><?= json_encode($planData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
       <script>
       (function(){var b=document.getElementById('plan-show');if(!b)return;
-      var d=JSON.parse(document.getElementById('plan-data').textContent),map=null,layers=[],bookMode=false,box=document.getElementById('plan-box'),placeWord=<?= json_encode(ucfirst((string) ($vocab['place'] ?? 'emplacement')), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+      var d=JSON.parse(document.getElementById('plan-data').textContent),map=null,layers=[],dense=d.items.length>150,hasSect=d.items.some(function(i){return i.role==='secteur'}),bookMode=false,box=document.getElementById('plan-box'),placeWord=<?= json_encode(ucfirst((string) ($vocab['place'] ?? 'emplacement')), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
       function load(u,t){return new Promise(function(ok,ko){var e=document.createElement(t==='css'?'link':'script');if(t==='css'){e.rel='stylesheet';e.href=u}else e.src=u;e.onload=ok;e.onerror=ko;document.head.appendChild(e)})}
       function eur(c){return c==null?null:(c/100).toFixed(2).replace('.',',')+' €'}
       function style(it,l){
@@ -713,15 +720,29 @@ $metaDescription = $sector ? ($sector['note'] !== '' ? $sector['note'] : $sector
           });
         }
         f.kind.onchange=function(){syncKind();price()};syncKind();price();document.getElementById('plan-form-msg').textContent='';f.scrollIntoView({behavior:'smooth',block:'center'})}
+      function glyph(it){var s=((it.service||'')+' '+(it.label||'')).toLowerCase();
+        return /\bwc\b|toilet/.test(s)?'🚻':/restaur/.test(s)?'🍴':/accueil|info/.test(s)?'ℹ️':/billet|distributeur/.test(s)?'💶':/picerie/.test(s)?'🛒':/boulang|pâtiss|patiss/.test(s)?'🥐':/fleur/.test(s)?'💐':/pick/.test(s)?'📦':/v[ée]lo/.test(s)?'🚲':/pmr|handicap/.test(s)?'♿':/rassemblement/.test(s)?'🟢':it.usage==='acces'?'➜':''}
+      function inPoly(pt,ll){var x=ll.lng,y=ll.lat,c=false;for(var i=0,j=pt.length-1;i<pt.length;j=i++){var xi=pt[i][1],yi=pt[i][0],xj=pt[j][1],yj=pt[j][0];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c}
+      // Plan dense : un clic zoome sur le plus petit secteur touché tant qu'on est éloigné ; renvoie false si le zoom est déjà celui du secteur.
+      function zoomToSector(ll){var best=null;d.items.forEach(function(it){if(it.role!=='secteur'||!inPoly(it.pts,ll))return;var b=L.polygon(it.pts).getBounds(),a=(b.getNorth()-b.getSouth())*(b.getEast()-b.getWest());if(!best||a<best.a)best={a:a,b:b}});
+        if(!best)return false;var bb=best.b.pad(.04),tz=Math.min(map.getBoundsZoom(bb),20);if(map.getZoom()>=tz)return false;map.fitBounds(bb,{maxZoom:20});return true}
+      function zoomClasses(){if(!map)return;var z=map.getZoom();box.classList.toggle('pl-dense',dense);box.classList.toggle('pl-z3',z>=19);box.classList.toggle('pl-z4',z>=20)}
       function render(){layers.forEach(function(x){x.l.remove()});layers=[];var all=[];
         d.items.forEach(function(it){
           var l;
-          if(it.kind==='marker')l=L.marker(it.pts[0],{icon:L.divIcon({className:'',html:'<span style="display:block;width:18px;height:18px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45),0 2px 5px rgba(0,0,0,.35);background:'+it.color+'"></span>',iconSize:[18,18],iconAnchor:[9,9]})});
+          if(it.kind==='marker'&&dense&&glyph(it)){var gl=glyph(it);l=L.marker(it.pts[0],{icon:L.divIcon({className:'',html:'<span style="display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:2px solid '+it.color+';background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4);font-size:13px;line-height:1">'+gl+'</span>',iconSize:[24,24],iconAnchor:[12,12]})})}
+          else if(it.kind==='marker')l=L.marker(it.pts[0],{icon:L.divIcon({className:'',html:'<span style="display:block;width:18px;height:18px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45),0 2px 5px rgba(0,0,0,.35);background:'+it.color+'"></span>',iconSize:[18,18],iconAnchor:[9,9]})});
           else{l=it.kind==='polygon'?L.polygon(it.pts):L.polyline(it.pts,{color:it.color,weight:3});if(it.kind==='polygon')style(it,l)}
-          if(it.role==='zone'||it.role==='territoire'||it.role==='secteur'){var bd=l.getBounds(),sp=document.createElement('span');sp.style.cssText='display:inline-block;transform:translate(-50%,-100%);white-space:nowrap;font:700 11px/1.3 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#222;background:rgba(255,255,255,.88);border:1px solid rgba(0,0,0,.3);border-radius:4px;padding:2px 7px;pointer-events:none';sp.textContent=(it.role==='territoire'?'⬡ ':'')+(it.ztype&&(it.label||'').toLowerCase().indexOf(it.ztype.toLowerCase())!==0?it.ztype+' · ':'')+(it.label||'');
+          if(dense&&hasSect&&it.role==='zone'&&(it.usage===''||it.usage==='vente'||!it.usage)){}
+          else if(it.role==='zone'||it.role==='territoire'||it.role==='secteur'){var bd=l.getBounds(),sp=document.createElement('span');sp.style.cssText='display:inline-block;transform:translate(-50%,-100%);white-space:nowrap;font:700 11px/1.3 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#222;background:rgba(255,255,255,.88);border:1px solid rgba(0,0,0,.3);border-radius:4px;padding:2px 7px;pointer-events:none';sp.textContent=(it.role==='territoire'?'⬡ ':'')+(it.ztype&&(it.label||'').toLowerCase().indexOf(it.ztype.toLowerCase())!==0?it.ztype+' · ':'')+(it.label||'');
             var zl=L.marker([bd.getNorth(),bd.getCenter().lng],{icon:L.divIcon({className:'',html:sp,iconSize:[0,0]}),interactive:false,keyboard:false});layers.push({l:zl});zl.addTo(map)}
-          else if(it.role!=='territoire'&&it.role!=='secteur'){var tt=[it.num,it.label].filter(Boolean).join(' · ');if(tt){var t=document.createElement('span');t.textContent=tt;l.bindTooltip(t,it.kind==='marker'?{permanent:true,direction:'top',offset:[0,-10]}:{permanent:true,direction:'center'})}}
-          l.bindPopup(function(){return popup(it)});l.addTo(map);if((it.role==='zone'||it.role==='territoire'||it.role==='secteur')&&l.bringToBack)l.bringToBack();layers.push({l:l});if(it.role!=='territoire'&&it.role!=='secteur')all.push(l)});
+          if(dense&&it.role!=='zone'&&it.role!=='territoire'&&it.role!=='secteur'){
+            if(it.kind==='marker'){var mt=it.label||it.shop||'';if(mt)l.bindTooltip(mt,it.usage==='acces'?{permanent:true,direction:'top',offset:[0,-12],className:'pl-acces'}:{direction:'top',offset:[0,-12]})}
+            else if(it.num)l.bindTooltip(String(it.num),{permanent:true,direction:'center',className:'pl-num'})}
+          else if(it.role!=='zone'&&it.role!=='territoire'&&it.role!=='secteur'){var tt=[it.num,it.label].filter(Boolean).join(' · ');if(tt){var t=document.createElement('span');t.textContent=tt;l.bindTooltip(t,it.kind==='marker'?{permanent:true,direction:'top',offset:[0,-10]}:{permanent:true,direction:'center'})}}
+          if(dense&&hasSect&&(it.role==='secteur'||it.role==='slot'||(it.role==='zone'&&!it.usage))){l.on('click',function(e){if(!zoomToSector(e.latlng))L.popup().setLatLng(e.latlng).setContent(popup(it)).openOn(map)})}
+          else l.bindPopup(function(){return popup(it)});
+          l.addTo(map);if((it.role==='zone'||it.role==='territoire'||it.role==='secteur')&&l.bringToBack)l.bringToBack();layers.push({l:l});if(it.role!=='territoire'&&it.role!=='secteur')all.push(l)});
         return all}
       b.addEventListener('click',function(){b.textContent='Chargement…';
         Promise.all([load('/assets/lib/leaflet/leaflet.min.css','css'),load('/assets/lib/leaflet/leaflet.min.js','js')]).then(function(){
@@ -735,6 +756,7 @@ $metaDescription = $sector ? ($sector['note'] !== '' ? $sector['note'] : $sector
               tl.addTo(map)});
             tl.addTo(map)}
           L.control.scale({metric:true,imperial:false}).addTo(map);
+          if(dense){map.on('zoomend',zoomClasses);zoomClasses();if(hasSect){var hn=document.createElement('div');hn.className='pl-hint';hn.textContent='Touchez un secteur pour zoomer · zoomez pour voir les numéros';box.appendChild(hn)}}
           if(d.background){map.createPane('planBgPane').style.zIndex=350;L.imageOverlay('/'+d.background.path,d.background.bounds,{pane:'planBgPane',opacity:d.background.opacity||.7}).addTo(map)}
           var all=render();
           var fo=d.focus&&d.items.filter(function(it){return it.id===d.focus})[0];
