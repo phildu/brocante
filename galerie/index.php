@@ -705,7 +705,7 @@ $metaDescription = $sector ? ($sector['note'] !== '' ? $sector['note'] : $sector
         if(it.role==='zone')t.push((it.ztype&&(it.label||'').toLowerCase().indexOf(it.ztype.toLowerCase())!==0?it.ztype+' ':'')+(it.label||''));else{if(it.num)t.push(placeWord+' '+it.num);if(!(it.fiches&&it.fiches.length)&&it.label)t.push(it.label);if(!t.length)t.push(it.shop||'Commerce')}
         h.textContent=t.join(' — ');p.appendChild(h);
         var add=function(x){var n=document.createElement('div');n.textContent=x;p.appendChild(n)};
-        if(it.zone)add(it.zone);if(it.m2>0)add((it.m2>=100?Math.round(it.m2):it.m2)+' m²');if(it.note)add(it.note);
+        if(it.zone)add(it.zone);if(it.note)add(it.note);
         if(it.role==='slot'&&it.price!=null)add('Tarif : '+eur(it.price)+(it.price_pro!=null&&it.price_pro!==it.price?' (entreprise : '+eur(it.price_pro)+')':''));
         if(it.role==='slot'&&it.state)add({free:placeWord+' libre',pending:'Demande en cours',taken:placeWord+' indisponible'}[it.state]);
         (it.fiches||[]).forEach(function(f){var c=document.createElement('div');c.style.cssText='margin-top:6px;padding-top:6px;border-top:1px solid #ddd';
