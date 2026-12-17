@@ -741,10 +741,16 @@ $metaDescription = $sector ? ($sector['note'] !== '' ? $sector['note'] : $sector
       var SLOT_Z=18,sharpPane=null;
       function zoomTo(b){var bb=b.pad(.1),tz=Math.min(map.getBoundsZoom(bb),20);if(map.getZoom()>=tz)return false;map.fitBounds(bb,{maxZoom:20});return true}
       function zoomClasses(){if(!map)return;var z=map.getZoom();secLayers.forEach(function(x){x.l.setStyle({fillOpacity:z>=19?x.f*.35:x.f})});slotLayers.forEach(function(l){if(z>=SLOT_Z){if(!map.hasLayer(l))l.addTo(map)}else if(map.hasLayer(l))map.removeLayer(l)});box.classList.toggle('pl-dense',dense);box.classList.toggle('pl-z3',z>=19);box.classList.toggle('pl-z4',z>=20)}
-      function render(){slotLayers=[];secLayers=[];layers.forEach(function(x){x.l.remove()});layers=[];var all=[];
+      // Plan dense : les emplacements dont le plus petit secteur est « Le Déballage » ne sont pas détaillés (le secteur reste affiché).
+      function deballageSlots(){var out={},secs=d.items.filter(function(i){return i.role==='secteur'}).map(function(z){var la=z.pts.map(function(q){return q[0]}),lo=z.pts.map(function(q){return q[1]});return {z:z,a:(Math.max.apply(0,la)-Math.min.apply(0,la))*(Math.max.apply(0,lo)-Math.min.apply(0,lo))}});
+        d.items.forEach(function(it){if(it.role!=='slot')return;var c={lat:it.pts.reduce(function(a,q){return a+q[0]},0)/it.pts.length,lng:it.pts.reduce(function(a,q){return a+q[1]},0)/it.pts.length},best=null;
+          secs.forEach(function(x){if(inPoly(x.z.pts,c)&&(!best||x.a<best.a))best=x});if(best&&/d[ée]ballage/i.test(best.z.label||''))out[it.id]=1});return out}
+      var hideSl={};
+      function render(){hideSl=dense&&!bookMode?deballageSlots():{};slotLayers=[];secLayers=[];layers.forEach(function(x){x.l.remove()});layers=[];var all=[];
         d.items.forEach(function(it){
           var l;
           if(dense&&!showSlots&&!bookMode&&it.role==='slot')return;
+          if(hideSl[it.id])return;
           if(it.kind==='marker'&&dense&&glyph(it)){var gl=glyph(it);l=L.marker(it.pts[0],{icon:L.divIcon({className:'',html:'<span style="display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:2px solid '+it.color+';background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4);font-size:13px;line-height:1">'+gl+'</span>',iconSize:[24,24],iconAnchor:[12,12]})})}
           else if(it.kind==='marker')l=L.marker(it.pts[0],{icon:L.divIcon({className:'',html:'<span style="display:block;width:18px;height:18px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45),0 2px 5px rgba(0,0,0,.35);background:'+it.color+'"></span>',iconSize:[18,18],iconAnchor:[9,9]})});
           else{l=it.kind==='polygon'?L.polygon(it.pts):L.polyline(it.pts,{color:it.color,weight:3});if(it.kind==='polygon')style(it,l)}
