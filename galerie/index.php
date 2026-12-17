@@ -564,7 +564,7 @@ $metaDescription = $sector ? ($sector['note'] !== '' ? $sector['note'] : $sector
               'ztype' => $pi['role'] === 'zone' ? gt_location_label($gallery, (string) $pi['ztype']) : '', 'zone' => $isSlot ? ($zoneNames[$pi['zone']] ?? '') : '',
               'price' => $isSlot && $withPrices ? gallery_map_slot_price($planMap, $pi, false) : null, 'price_pro' => $isSlot && $withPrices ? gallery_map_slot_price($planMap, $pi, true) : null,
               'state' => $isSlot && !empty($bk['enabled']) ? ($pi['shop'] !== '' ? 'taken' : ($slotStates[$pi['id']] ?? 'free')) : '', 'free' => $free,
-              'sector' => $sectorUrls[$pi['id']] ?? '', 'logo' => $ps ? (string) ($ps['logo'] ?? '') : '', 'shop' => $ps ? $ps['name'] : '', 'url' => $ps ? ($ps['url'] !== '' ? $ps['url'] : gal_url(['commerce' => $pi['shop']]) . '#pieces') : ''];
+              'sector' => $sectorUrls[$pi['id']] ?? '', 'usage' => (string) ($pi['usage'] ?? ''), 'service' => (string) ($pi['service'] ?? ''), 'logo' => $ps ? (string) ($ps['logo'] ?? '') : '', 'shop' => $ps ? $ps['name'] : '', 'url' => $ps ? ($ps['url'] !== '' ? $ps['url'] : gal_url(['commerce' => $pi['shop']]) . '#pieces') : ''];
       }
       $planData = $carteOn && $planItems ? ['center' => $planMap['center'], 'zoom' => $planMap['zoom'], 'base' => $planMap['base'], 'items' => $planItems,
           'tiles' => ['osm' => GALLERY_MAP_TILE_PLAN, 'sat' => GALLERY_MAP_TILE_SAT],
@@ -596,6 +596,7 @@ $metaDescription = $sector ? ($sector['note'] !== '' ? $sector['note'] : $sector
       #plan-box .pl-svc{font:600 9px/1.2 system-ui,sans-serif;padding:1px 4px;display:none}
       #plan-box .pl-svc:before{display:none}
       #plan-box.pl-z3 .pl-svc,#plan-box .pl-svc.pl-hov{display:block}
+      #plan-box .pl-mask{position:absolute;inset:0;z-index:450;pointer-events:none;background:rgba(10,12,18,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
       #plan-box .pl-hint{position:absolute;z-index:500;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(255,255,255,.92);border:1px solid rgba(0,0,0,.2);border-radius:999px;padding:4px 12px;font-size:.8rem;color:#222;pointer-events:none;white-space:nowrap}
       #plan-box.pl-z3 .pl-hint{display:none}
       #plan-form .pf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;}
@@ -694,7 +695,7 @@ $metaDescription = $sector ? ($sector['note'] !== '' ? $sector['note'] : $sector
       function style(it,l){
         var c=it.color,o={color:c,weight:2,fillColor:c,fillOpacity:.3};
         if(it.role==='zone')o={color:c,weight:2,dashArray:'8 6',fillColor:c,fillOpacity:dense?.45:.07};
-        if(dense&&it.role==='zone'&&it.usage==='circulation')o={color:c,weight:1.5,dashArray:'4 6',fillColor:c,fillOpacity:.12};
+        if(dense&&it.role==='zone'&&(it.usage==='circulation'||it.usage==='parking'))o={color:'#8a8a8a',weight:1.5,dashArray:'4 6',fillColor:'#f2f2f2',fillOpacity:.6};
         if(it.role==='territoire')o={color:c,weight:2.5,dashArray:'2 6',fillColor:c,fillOpacity:.04};
         if(it.role==='secteur')o={color:c,weight:it.id===d.focus?4:3,dashArray:'10 4',fillColor:c,fillOpacity:dense?(it.id===d.focus?.5:.4):(it.id===d.focus?.12:.06)};
         if(bookMode&&it.role==='slot'&&it.state){var st={free:'#2e8b57',pending:'#e08a1e',taken:'#9a9a9a'}[it.state];o={color:st,weight:2,fillColor:st,fillOpacity:it.state==='free'?.45:.35}}
@@ -727,12 +728,17 @@ $metaDescription = $sector ? ($sector['note'] !== '' ? $sector['note'] : $sector
           });
         }
         f.kind.onchange=function(){syncKind();price()};syncKind();price();document.getElementById('plan-form-msg').textContent='';f.scrollIntoView({behavior:'smooth',block:'center'})}
-      function glyph(it){var s=((it.service||'')+' '+(it.label||'')).toLowerCase();
+      function glyph(it){if(it.usage==='acces')return /sortie/i.test(it.label||'')?'⬅':'➡';var s=((it.service||'')+' '+(it.label||'')).toLowerCase();
         return /\bwc\b|toilet/.test(s)?'🚻':/restaur/.test(s)?'🍴':/accueil|info/.test(s)?'ℹ️':/billet|distributeur/.test(s)?'💶':/picerie/.test(s)?'🛒':/boulang|pâtiss|patiss/.test(s)?'🥐':/fleur/.test(s)?'💐':/pick/.test(s)?'📦':/v[ée]lo/.test(s)?'🚲':/pmr|handicap/.test(s)?'♿':/rassemblement/.test(s)?'🟢':it.usage==='acces'?'➜':''}
       function inPoly(pt,ll){var x=ll.lng,y=ll.lat,c=false;for(var i=0,j=pt.length-1;i<pt.length;j=i++){var xi=pt[i][1],yi=pt[i][0],xj=pt[j][1],yj=pt[j][0];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c}
       // Plan dense : un clic zoome sur le plus petit secteur touché tant qu'on est éloigné ; renvoie false si le zoom est déjà celui du secteur.
       function zoomToSector(ll){var best=null;d.items.forEach(function(it){if(it.role!=='secteur'||!inPoly(it.pts,ll))return;var b=L.polygon(it.pts).getBounds(),a=(b.getNorth()-b.getSouth())*(b.getEast()-b.getWest());if(!best||a<best.a)best={a:a,b:b}});
         if(!best)return false;var bb=best.b.pad(.04),tz=Math.min(map.getBoundsZoom(bb),20);if(map.getZoom()>=tz)return false;map.fitBounds(bb,{maxZoom:20});return true}
+      function outMask(){var t=d.items.filter(function(i){return i.role==='territoire'})[0];if(!t)return;
+        var m=document.createElement('div');m.className='pl-mask';map.getContainer().appendChild(m);
+        function upd(){var sz=map.getSize(),pp=t.pts.map(function(q){var c=map.latLngToContainerPoint(q);return c.x.toFixed(1)+' '+c.y.toFixed(1)}),
+          big='M-50 -50H'+(sz.x+50)+'V'+(sz.y+50)+'H-50Z';m.style.clipPath="path(evenodd,'"+big+' M'+pp.join('L')+"Z')"}
+        map.on('move zoom viewreset resize',upd);upd()}
       var SLOT_Z=18;
       function zoomTo(b){var bb=b.pad(.1),tz=Math.min(map.getBoundsZoom(bb),20);if(map.getZoom()>=tz)return false;map.fitBounds(bb,{maxZoom:20});return true}
       function zoomClasses(){if(!map)return;var z=map.getZoom();secLayers.forEach(function(x){x.l.setStyle({fillOpacity:z>=19?x.f*.35:x.f})});slotLayers.forEach(function(l){if(z>=SLOT_Z){if(!map.hasLayer(l))l.addTo(map)}else if(map.hasLayer(l))map.removeLayer(l)});box.classList.toggle('pl-dense',dense);box.classList.toggle('pl-z3',z>=19);box.classList.toggle('pl-z4',z>=20)}
@@ -755,7 +761,7 @@ $metaDescription = $sector ? ($sector['note'] !== '' ? $sector['note'] : $sector
           if(dense&&hasSect&&(it.role==='secteur'||it.role==='slot'||it.role==='zone')){l.on('click',function(e){if(!(it.role==='zone'&&it.usage&&it.usage!=='vente'?zoomTo(l.getBounds()):zoomToSector(e.latlng)))L.popup().setLatLng(e.latlng).setContent(popup(it)).openOn(map)})}
           else if(dense&&hasSect&&it.role==='territoire'){l.on('click',function(e){zoomToSector(e.latlng)})}
           else l.bindPopup(function(){return popup(it)});
-          if(dense&&(it.role==='secteur'||(it.role==='zone'&&it.usage&&it.usage!=='vente'&&it.usage!=='circulation')))secLayers.push({l:l,f:l.options.fillOpacity});
+          if(dense&&(it.role==='secteur'||(it.role==='zone'&&it.usage&&it.usage!=='vente'&&it.usage!=='circulation'&&it.usage!=='parking')))secLayers.push({l:l,f:l.options.fillOpacity});
           if(dense&&it.role==='slot'&&!bookMode){slotLayers.push(l);if(map.getZoom()>=SLOT_Z)l.addTo(map)}else l.addTo(map);if((it.role==='zone'||it.role==='territoire'||it.role==='secteur')&&l.bringToBack)l.bringToBack();layers.push({l:l});if(it.role!=='territoire'&&it.role!=='secteur')all.push(l)});
         return all}
       b.addEventListener('click',function(){b.textContent='Chargement…';
@@ -770,7 +776,7 @@ $metaDescription = $sector ? ($sector['note'] !== '' ? $sector['note'] : $sector
               tl.addTo(map)});
             tl.addTo(map)}
           L.control.scale({metric:true,imperial:false}).addTo(map);
-          if(dense){map.on('zoomend',zoomClasses);zoomClasses();if(hasSect){var hn=document.createElement('div');hn.className='pl-hint';hn.textContent=showSlots?'Touchez un secteur pour zoomer · zoomez pour voir les numéros':'Touchez un secteur pour zoomer';box.appendChild(hn)}}
+          if(dense){map.on('zoomend',zoomClasses);zoomClasses();outMask();if(hasSect){var hn=document.createElement('div');hn.className='pl-hint';hn.textContent=showSlots?'Touchez un secteur pour zoomer · zoomez pour voir les numéros':'Touchez un secteur pour zoomer';box.appendChild(hn)}}
           if(d.background){map.createPane('planBgPane').style.zIndex=350;L.imageOverlay('/'+d.background.path,d.background.bounds,{pane:'planBgPane',opacity:d.background.opacity||.7}).addTo(map)}
           var all=render();
           var fo=d.focus&&d.items.filter(function(it){return it.id===d.focus})[0];
