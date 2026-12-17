@@ -564,7 +564,7 @@ $metaDescription = $sector ? ($sector['note'] !== '' ? $sector['note'] : $sector
               'ztype' => $pi['role'] === 'zone' ? gt_location_label($gallery, (string) $pi['ztype']) : '', 'zone' => $isSlot ? ($zoneNames[$pi['zone']] ?? '') : '',
               'price' => $isSlot && $withPrices ? gallery_map_slot_price($planMap, $pi, false) : null, 'price_pro' => $isSlot && $withPrices ? gallery_map_slot_price($planMap, $pi, true) : null,
               'state' => $isSlot && !empty($bk['enabled']) ? ($pi['shop'] !== '' ? 'taken' : ($slotStates[$pi['id']] ?? 'free')) : '', 'free' => $free,
-              'sector' => $sectorUrls[$pi['id']] ?? '', 'usage' => (string) ($pi['usage'] ?? ''), 'service' => (string) ($pi['service'] ?? ''), 'logo' => $ps ? (string) ($ps['logo'] ?? '') : '', 'shop' => $ps ? $ps['name'] : '', 'url' => $ps ? ($ps['url'] !== '' ? $ps['url'] : gal_url(['commerce' => $pi['shop']]) . '#pieces') : ''];
+              'sector' => $sectorUrls[$pi['id']] ?? '', 'usage' => (string) ($pi['usage'] ?? ''), 'service' => (string) ($pi['service'] ?? ''), 'fiches' => $pi['fiches'] ?? [], 'logo' => $ps ? (string) ($ps['logo'] ?? '') : '', 'shop' => $ps ? $ps['name'] : '', 'url' => $ps ? ($ps['url'] !== '' ? $ps['url'] : gal_url(['commerce' => $pi['shop']]) . '#pieces') : ''];
       }
       $planData = $carteOn && $planItems ? ['center' => $planMap['center'], 'zoom' => $planMap['zoom'], 'base' => $planMap['base'], 'items' => $planItems,
           'tiles' => ['osm' => GALLERY_MAP_TILE_PLAN, 'sat' => GALLERY_MAP_TILE_SAT],
@@ -702,12 +702,17 @@ $metaDescription = $sector ? ($sector['note'] !== '' ? $sector['note'] : $sector
         l.setStyle(o)}
       function popup(it){
         var p=document.createElement('div'),h=document.createElement('strong'),t=[];
-        if(it.role==='zone')t.push((it.ztype&&(it.label||'').toLowerCase().indexOf(it.ztype.toLowerCase())!==0?it.ztype+' ':'')+(it.label||''));else{if(it.num)t.push(placeWord+' '+it.num);if(it.label)t.push(it.label);if(!t.length)t.push(it.shop||'Commerce')}
+        if(it.role==='zone')t.push((it.ztype&&(it.label||'').toLowerCase().indexOf(it.ztype.toLowerCase())!==0?it.ztype+' ':'')+(it.label||''));else{if(it.num)t.push(placeWord+' '+it.num);if(!(it.fiches&&it.fiches.length)&&it.label)t.push(it.label);if(!t.length)t.push(it.shop||'Commerce')}
         h.textContent=t.join(' — ');p.appendChild(h);
         var add=function(x){var n=document.createElement('div');n.textContent=x;p.appendChild(n)};
         if(it.zone)add(it.zone);if(it.m2>0)add((it.m2>=100?Math.round(it.m2):it.m2)+' m²');if(it.note)add(it.note);
         if(it.role==='slot'&&it.price!=null)add('Tarif : '+eur(it.price)+(it.price_pro!=null&&it.price_pro!==it.price?' (entreprise : '+eur(it.price_pro)+')':''));
         if(it.role==='slot'&&it.state)add({free:placeWord+' libre',pending:'Demande en cours',taken:placeWord+' indisponible'}[it.state]);
+        (it.fiches||[]).forEach(function(f){var c=document.createElement('div');c.style.cssText='margin-top:6px;padding-top:6px;border-top:1px solid #ddd';
+          var n=document.createElement('strong');n.textContent=f.name;c.appendChild(n);
+          if(f.desc){var ds=document.createElement('div');ds.textContent=f.desc;ds.style.cssText='font-size:.85em;color:#444';c.appendChild(ds)}
+          [['site','Site'],['instagram','Instagram'],['facebook','Facebook']].forEach(function(k){if(!f[k[0]])return;var l=document.createElement('a');l.href=f[k[0]];l.target='_blank';l.rel='noopener noreferrer';l.textContent=k[1]+' ↗';l.style.cssText='display:inline-block;margin:2px 10px 0 0';c.appendChild(l)});
+          p.appendChild(c)});
         if(it.sector){var sa=document.createElement('a');sa.href=it.sector;sa.textContent='Voir ce secteur →';sa.style.display='block';p.appendChild(sa)}
         if(it.url){var a=document.createElement('a');a.href=it.url;a.target='_blank';a.rel='noopener';a.textContent=it.shop?'Boutique '+it.shop+' ↗':'Boutique ↗';a.style.display='block';p.appendChild(a)}
         if(bookMode&&it.role==='slot'&&it.free){var bt=document.createElement('button');bt.type='button';bt.textContent='Demander cet emplacement';bt.style.cssText='margin-top:6px;padding:6px 10px;cursor:pointer;';bt.addEventListener('click',function(){openForm(it);map.closePopup()});p.appendChild(bt)}

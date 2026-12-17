@@ -30,6 +30,27 @@ function gallery_member_key(array $m): string
 }
 
 /**
+ * Fiches vendeurs d'un emplacement (jusqu'à 3) : nom, description, site et réseaux. Seules des informations publiques : jamais d'e-mail ni de téléphone.
+ * -> liste de ['name','desc','site','facebook','instagram'] ; une fiche sans nom est ignorée, une adresse qui n'est pas en http(s) est effacée.
+ */
+function gallery_map_fiches($raw): array
+{
+    $url = static function ($v): string {
+        $v = trim((string) $v);
+        return mb_strlen($v) <= 200 && preg_match('#^https?://[^\s<>"\']+$#i', $v) ? $v : '';
+    };
+    $out = [];
+    foreach (array_slice(is_array($raw) ? array_values($raw) : [], 0, 3) as $f) {
+        if (!is_array($f)) continue;
+        $name = mb_substr(trim((string) ($f['name'] ?? '')), 0, 80);
+        if ($name === '') continue;
+        $out[] = ['name' => $name, 'desc' => mb_substr(trim((string) ($f['desc'] ?? '')), 0, 300),
+            'site' => $url($f['site'] ?? ''), 'facebook' => $url($f['facebook'] ?? ''), 'instagram' => $url($f['instagram'] ?? '')];
+    }
+    return $out;
+}
+
+/**
  * Plan nettoyé, ou null s'il est vide. $allowedShops : clés de commerce acceptées (celles des membres) ; une autre clé est effacée.
  * $locations : lieux de vente du type de galerie (clés acceptées pour « ztype ») ; les anciens types de zone restent toujours acceptés.
  * Éléments : repère (1 point), zone (3 points ou plus, rectangle compris) ou tracé (2 points ou plus).
@@ -75,6 +96,7 @@ function gallery_map_normalize(array $m, ?array $allowedShops = null, ?array $lo
             'flow' => isset(GALLERY_FLOWS[(string) ($it['flow'] ?? '')]) ? (string) $it['flow'] : '',
             'indoor' => !empty($it['indoor']),
             'service' => (string) ($it['usage'] ?? '') === 'service' ? mb_substr(trim((string) ($it['service'] ?? '')), 0, 40) : '',
+            'fiches' => $kind === 'polygon' && !in_array((string) ($it['role'] ?? ''), ['zone', 'territoire', 'secteur'], true) ? gallery_map_fiches($it['fiches'] ?? []) : [],
             'color' => preg_match('/^#[0-9a-fA-F]{6}$/', $color) ? strtolower($color) : '#b5502e'];
     }
     // Un emplacement appartient à la plus petite zone tarifaire qui contient son centre (calculé ici : on ne fait pas confiance au navigateur) ;
