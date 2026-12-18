@@ -452,6 +452,10 @@
     });
   }
 
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('[data-access-print]')) window.print();
+  });
+
   function start() {
     var roots = document.querySelectorAll('[data-shop-locate]');
     if (!roots.length) return;
