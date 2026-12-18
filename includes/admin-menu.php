@@ -53,7 +53,7 @@ function admin_menu_default_order(): array
 {
     return [
         'pilotage' => ['assistant', 'dashboard', 'rentabilite', 'depenses', 'emails'],
-        'catalogue' => ['catalogue', 'univers', 'etiquettes', 'prise', 'batch', 'connecteurs'],
+        'catalogue' => ['catalogue', 'univers', 'etiquettes', 'prise', 'batch', 'import-medias', 'connecteurs'],
         'ventes' => ['commandes', 'offres', 'promos', 'comptes', 'remises', 'bareme-etat', 'shipping'],
         'contenus' => ['hero', 'slideshow', 'banners', 'media', 'legal', 'impression'],
         'boutique' => ['presence', 'boutiques', 'galeries', 'apparence', 'social', 'domaine'],
@@ -155,6 +155,7 @@ function admin_menu_core_items(): array
         'prise' => ['/admin/quick-add.php', 'Nouvelle pièce (photo)', 'camera'],
         'assistant' => ['/admin/shooting-assistant.php', 'Studio photo/vidéo', 'camera'],
         'batch' => ['/admin/batch-import.php', 'Import par lot', 'upload'],
+        'import-medias' => ['/admin/media-import.php', 'Importer mes photos', 'image'],
         'connecteurs' => ['/admin/connectors.php', 'Boutiques connectées', 'cloud'],
         'impression' => ['/admin/impression/index.php', 'Impression', 'image'],
         'notifications' => ['/admin/notifications/index.php', 'Notifications', 'message'],
