@@ -236,7 +236,7 @@ saas_page_start('Ma boutique — ' . $cfg['name'], 'Dernière étape : le nom et
             ?>
             <label class="field full<?= isset($errors['terms']) ? ' has-error' : '' ?>" style="grid-template-columns:auto 1fr;align-items:start;gap:10px">
                 <input type="checkbox" name="terms" value="1" style="width:auto;margin-top:4px"<?= !empty($_POST['terms']) ? ' checked' : '' ?>>
-                <span style="font-weight:400">J'accepte les <a href="/accueil/conditions.php" target="_blank" rel="noopener">conditions d'utilisation de la plateforme</a>, d'être contacté(e) pour la création de mon <?= $creerWord ?> et que mes informations servent à ce seul usage.<?= $err('terms') ?></span>
+                <span style="font-weight:400">J'accepte les <a href="/accueil/conditions.php" target="_blank" rel="noopener">conditions d'utilisation de la plateforme</a>, d'être contacté(e) pour la création de mon <?= $creerWord ?? 'boutique' ?> et que mes informations servent à ce seul usage.<?= $err('terms') ?></span>
               </label>
             <?php endif; ?>
           </div>
@@ -254,7 +254,7 @@ saas_page_start('Ma boutique — ' . $cfg['name'], 'Dernière étape : le nom et
                 <?php foreach ($sheets as $s): $id = gmd_id($s); ?><option value="<?= saas_e($id) ?>"<?= $chosen === $id ? ' selected' : '' ?>><?= saas_e($s['name'] . ($s['places'] ? ' — ' . implode(', ', $s['places']) : '')) ?></option><?php endforeach; ?>
               </select><?= $err('directory_sheet') ?></label>
           <?php endif; ?>
-          <p style="margin:22px 0 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" type="submit">Créer mon <?= $creerWord ?></button>
+          <p style="margin:22px 0 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" type="submit">Créer mon <?= $creerWord ?? 'boutique' ?></button>
             <?php if ($status === 'draft'): ?><a class="btn ghost" href="/inscription/design.php?r=<?= rawurlencode((string) $req['id']) ?>&amp;k=<?= rawurlencode((string) $req['token']) ?>">← Retour au design</a><?php endif; ?></p>
         </form>
         <?php if ($status === 'draft'): ?>
