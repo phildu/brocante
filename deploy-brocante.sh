@@ -293,6 +293,7 @@ mirror --reverse --no-perms --no-umask \
   --exclude-glob portail/ \
   --exclude-glob accueil/ \
   --exclude-glob annuaire/ \
+  --exclude-glob grand-bazar/ \
   --exclude-glob inscription/ \
   --exclude-glob galerie/ \
   --exclude-glob data/ \
