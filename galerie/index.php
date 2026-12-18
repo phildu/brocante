@@ -558,14 +558,15 @@ $metaDescription = $sector ? ($sector['note'] !== '' ? $sector['note'] : $sector
       foreach (($planMap['items'] ?? []) as $pi) if ($pi['role'] === 'zone') $zoneNames[$pi['id']] = gallery_zone_name($pi, gt_locations($gallery));
       $sectorUrls = [];
       foreach ($sectors as $sec) $sectorUrls[$sec['id']] = gal_url(['secteur' => $sec['slug'], 'commerce' => null, 'page' => null]) . '#contenu';
-      // Vendeurs du plan : sans son accord, seul le nom est publié (includes/gallery-merchants.php) ; lien vers sa fiche si l'annuaire est publié.
+      // Vendeurs du plan : sans son accord, nom, logo et un lien (site ou Instagram) seulement ; lien vers sa fiche si l'annuaire est publié.
       $directory = gmd_load($gallery['slug']);
       $consents = gmd_consents($gallery['slug']);
       $anchors = gmd_anchors($directory['merchants']);
       $directoryUrl = '/galerie/' . rawurlencode($gallery['slug']) . '/marchands/' . ($preview ? '?apercu=' . rawurlencode(gallery_preview_token($gallery)) : '');
       $withSheet = static function (array $fiche, string $num) use ($directory, $consents, $anchors, $directoryUrl, $preview): array {
           $i = gmd_find($directory['merchants'], (string) $fiche['name'], $num);
-          $out = gmd_publishable($fiche, $i !== null && isset($consents[gmd_id($directory['merchants'][$i])]));
+          $out = gmd_plan_fiche($fiche, $i !== null && isset($consents[gmd_id($directory['merchants'][$i])]));
+          if ($i !== null && $directory['merchants'][$i]['logo'] !== '') $out['logo'] = '/' . $directory['merchants'][$i]['logo'];
           if ($i !== null && ($directory['published'] || $preview)) $out['annuaire'] = $directoryUrl . '#' . $anchors[$i];
           return $out;
       };
@@ -724,7 +725,8 @@ $metaDescription = $sector ? ($sector['note'] !== '' ? $sector['note'] : $sector
         if(it.role==='slot'&&it.price!=null)add('Tarif : '+eur(it.price)+(it.price_pro!=null&&it.price_pro!==it.price?' (entreprise : '+eur(it.price_pro)+')':''));
         if(it.role==='slot'&&it.state)add({free:placeWord+' libre',pending:'Demande en cours',taken:placeWord+' indisponible'}[it.state]);
         (it.fiches||[]).forEach(function(f){var c=document.createElement('div');if(p.firstChild)c.style.cssText='margin-top:6px;padding-top:6px;border-top:1px solid #ddd';
-          var n=document.createElement('strong');n.textContent=f.name;c.appendChild(n);
+          if(f.logo){var lg=document.createElement('img');lg.src=f.logo;lg.alt='';lg.style.cssText='display:block;height:44px;width:auto;max-width:160px;object-fit:contain;margin-bottom:4px';c.appendChild(lg)}
+          var n=document.createElement('strong');n.textContent=f.name;n.style.display='block';c.appendChild(n);
           if(f.desc){var ds=document.createElement('div');ds.textContent=f.desc;ds.style.cssText='font-size:.85em;color:#444';c.appendChild(ds)}
           [['site','Site'],['instagram','Instagram'],['facebook','Facebook']].forEach(function(k){if(!f[k[0]])return;var l=document.createElement('a');l.href=f[k[0]];l.target='_blank';l.rel='noopener noreferrer';l.textContent=k[1]+' ↗';l.style.cssText='display:inline-block;margin:2px 10px 0 0';c.appendChild(l)});
           if(f.annuaire){var an=document.createElement('a');an.href=f.annuaire;an.target='_blank';an.rel='noopener';an.textContent='Voir la fiche annuaire →';an.style.cssText='display:block;margin-top:4px;font-weight:700';c.appendChild(an)}

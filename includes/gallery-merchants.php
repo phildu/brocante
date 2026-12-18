@@ -7,6 +7,7 @@
 // Jamais d'e-mail, de téléphone ni de nom de contact : ils sont retirés des descriptions et ne font pas partie des champs.
 //
 // Consentement : sans accord explicite du marchand, seules les informations de base sont publiées (nom, emplacement, catégories, jours).
+// Sur le plan seulement, le logo et un lien (le site, à défaut Instagram) restent affichés sans accord (gmd_plan_fiche).
 // La présentation, la capture et les liens (GMD_CONSENT_FIELDS) attendent l'accord donné à la validation de la création de son compte
 // (inscription/creer.php), enregistré dans data/galeries/<identifiant>.consentements.json. Ce fichier contient des e-mails : il ne voyage pas.
 
@@ -48,6 +49,30 @@ function gmd_shot(string $path): string
     return preg_match('#^uploads/galeries/[a-z0-9][a-z0-9._-]*\.jpg$#', $path) ? $path : '';
 }
 
+function gmd_logo(string $path): string
+{
+    return preg_match('#^uploads/galeries/[a-z0-9][a-z0-9._-]*\.png$#', $path) ? $path : '';
+}
+
+/** Lien externe publiable, sinon ''. */
+function gmd_url($v): string
+{
+    $v = trim(is_scalar($v) ? (string) $v : '');
+    return mb_strlen($v) <= 200 && preg_match('#^https?://[^\s<>"\'@]+$#i', $v) ? $v : '';
+}
+
+/** Vendeur dans la fenêtre du plan : sans accord, un seul lien (le site, à défaut Instagram) s'ajoute aux informations de base. */
+function gmd_plan_fiche(array $fiche, bool $authorized): array
+{
+    if ($authorized) return $fiche;
+    $out = gmd_publishable($fiche, false);
+    foreach (['site', 'instagram'] as $key) {
+        $url = gmd_url($fiche[$key] ?? '');
+        if ($url !== '') { $out[$key] = $url; break; }
+    }
+    return $out;
+}
+
 /** Une fiche nettoyée, ou null sans nom. */
 function gmd_normalize($raw): ?array
 {
@@ -63,17 +88,14 @@ function gmd_normalize($raw): ?array
         }
         return array_slice($out, 0, 30);
     };
-    $url = static function ($v): string {
-        $v = trim(is_scalar($v) ? (string) $v : '');
-        return mb_strlen($v) <= 200 && preg_match('#^https?://[^\s<>"\'@]+$#i', $v) ? $v : '';
-    };
     // Les adresses web écrites dans la description sont retirées : elles figurent dans les liens de la fiche.
     $desc = (string) preg_replace('#\b(?:https?://|www\.)\S+#iu', '', $line($raw['desc'] ?? '', 600));
     $out = ['name' => $name, 'desc' => mb_substr(gmd_scrub($line($desc, 600)), 0, 300)];
     foreach (GMD_FACETS as $key => $_) $out[$key] = $list($raw[$key] ?? []);
     $out['places'] = $list($raw['places'] ?? []);
-    foreach (['site', 'facebook', 'instagram'] as $key) $out[$key] = $url($raw[$key] ?? '');
+    foreach (['site', 'facebook', 'instagram'] as $key) $out[$key] = gmd_url($raw[$key] ?? '');
     $out['shot'] = gmd_shot((string) ($raw['shot'] ?? ''));
+    $out['logo'] = gmd_logo((string) ($raw['logo'] ?? ''));
     return $out;
 }
 
@@ -203,8 +225,30 @@ function gmd_store_shot(string $bytes, string $slug): string
     return imagejpeg($dst, "$dir/$name", 80) ? 'uploads/galeries/' . $name : '';
 }
 
+/** Réencode un logo en PNG (transparence gardée, 240 × 120 au plus) sous uploads/galeries/ ; '' si l'image ne convient pas. */
+function gmd_store_logo(string $bytes, string $slug): string
+{
+    $info = $bytes !== '' && strlen($bytes) <= GMD_SHOT_MAX_BYTES ? @getimagesizefromstring($bytes) : false;
+    if (!$info || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true) || $info[0] * $info[1] > 16000000) return '';
+    $src = @imagecreatefromstring($bytes);
+    if (!$src) return '';
+    [$w, $h] = [imagesx($src), imagesy($src)];
+    $scale = min(1, 240 / $w, 120 / $h);
+    [$nw, $nh] = [max(1, (int) round($w * $scale)), max(1, (int) round($h * $scale))];
+    $dst = imagecreatetruecolor($nw, $nh);
+    imagealphablending($dst, false);
+    imagesavealpha($dst, true);
+    imagefill($dst, 0, 0, imagecolorallocatealpha($dst, 0, 0, 0, 127));
+    imagecopyresampled($dst, $src, 0, 0, 0, 0, $nw, $nh, $w, $h);
+    $dir = dirname(__DIR__) . '/uploads/galeries';
+    if (!is_dir($dir) && !@mkdir($dir, 0755, true)) return '';
+    $name = $slug . '-marchand-logo-' . substr(sha1($bytes), 0, 16) . '.png';
+    return imagepng($dst, "$dir/$name", 6) ? 'uploads/galeries/' . $name : '';
+}
+
 /**
- * Importe un paquet .zip : annuaire.json ({"merchants": [...]}) et captures/<fichier> cités par la clé « capture » d'une fiche.
+ * Importe un paquet .zip : annuaire.json ({"merchants": [...]}) et captures/<fichier> cités par la clé « capture » d'une fiche ;
+ * de même logos/<fichier> par la clé « logo ».
  * Remplace la liste ; l'état publié est conservé. @return array{merchants:int, shots:int}
  */
 function gmd_import_zip(string $slug, string $path): array
@@ -229,6 +273,12 @@ function gmd_import_zip(string $slug, string $path): array
                 if ($entry && $entry['size'] <= GMD_SHOT_MAX_BYTES) $merchant['shot'] = gmd_store_shot((string) $zip->getFromName($capture), $slug);
                 if ($merchant['shot'] !== '') $shots++;
             }
+            $merchant['logo'] = '';
+            $logo = is_array($row) ? (string) ($row['logo'] ?? '') : '';
+            if (preg_match('#^logos/[A-Za-z0-9._-]+\.(?:jpe?g|png|webp)$#i', $logo)) {
+                $entry = $zip->statName($logo);
+                if ($entry && $entry['size'] <= GMD_SHOT_MAX_BYTES) $merchant['logo'] = gmd_store_logo((string) $zip->getFromName($logo), $slug);
+            }
             $merchants[] = $merchant;
         }
     } finally {
@@ -237,8 +287,8 @@ function gmd_import_zip(string $slug, string $path): array
     if (!$merchants) throw new InvalidArgumentException('Aucune fiche avec un nom dans « annuaire.json ».');
     $old = gmd_load($slug);
     if (!gmd_save($slug, ['published' => $old['published'], 'merchants' => $merchants])) throw new RuntimeException('Enregistrement impossible.');
-    $kept = array_column($merchants, 'shot');
-    foreach (array_column($old['merchants'], 'shot') as $previous) {
+    $kept = array_merge(array_column($merchants, 'shot'), array_column($merchants, 'logo'));
+    foreach (array_merge(array_column($old['merchants'], 'shot'), array_column($old['merchants'], 'logo')) as $previous) {
         if ($previous !== '' && !in_array($previous, $kept, true)) gallery_image_delete($previous);
     }
     return ['merchants' => count($merchants), 'shots' => $shots];
@@ -249,8 +299,9 @@ function gmd_delete_all(string $slug): void
 {
     $file = gmd_file($slug);
     if ($file === '' || !is_file($file)) return;
-    foreach (array_column(gmd_load($slug)['merchants'], 'shot') as $shot) {
-        if ($shot !== '') gallery_image_delete($shot);
+    $merchants = gmd_load($slug)['merchants'];
+    foreach (array_merge(array_column($merchants, 'shot'), array_column($merchants, 'logo')) as $image) {
+        if ($image !== '') gallery_image_delete($image);
     }
     @unlink($file);
 }
