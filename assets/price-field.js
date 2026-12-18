@@ -34,7 +34,7 @@
     var row = form.querySelector('[data-promo-row]');
     var info = form.querySelector('[data-promo-info]');
     if (!price || !promo || !badge || !row) return;
-    var prev = badge.value === 'Promo' ? 'Chiné' : badge.value;
+    var prev = badge.value === 'Promo' ? '' : badge.value;
 
     function active() { return badge.value === 'Promo'; }
     function show() {
@@ -50,7 +50,7 @@
     btn.addEventListener('click', function () {
       if (active()) { badge.value = prev || ''; promo.value = ''; }
       else {
-        prev = badge.value || 'Chiné'; badge.value = 'Promo';
+        prev = badge.value; badge.value = 'Promo';
         var p = parseFloat(price.value);
         if (!promo.value && p > 0) promo.value = String(Math.round(p * 0.8 * 100) / 100);   // −20 % proposé
       }

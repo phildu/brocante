@@ -824,7 +824,7 @@ function product_card_html(array $p, int $i = 0): string
         <p class="desc">' . h($p['description']) . '</p>
         <div class="card-foot">
           <div class="card-price-line">
-            <span class="badge">' . h($p['badge']) . '</span>
+            ' . (trim((string) $p['badge']) !== '' ? '<span class="badge">' . h($p['badge']) . '</span>' : '<span></span>') . '
             <span class="price-group">' . $priceHtml . '</span>
           </div>
           <div class="card-actions">

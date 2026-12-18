@@ -38,7 +38,7 @@
   var champsDisponibles = [
     ['name', 'Nom'], ['ref', 'Référence'], ['category', 'Catégorie'], ['nature', 'Nature (type d\'objet)'], ['description', 'Description'],
     ['price', 'Prix'], ['old_price_text', 'Prix barré (« Au lieu de … »)'], ['new_price_text', 'Prix du neuf'], ['negotiable', 'Prix à débattre'],
-    ['badge', 'Badge (Promo, Chiné…)'], ['etat', 'État'], ['brand', 'Marque'], ['materials', 'Matières'], ['colors', 'Couleurs'],
+    ['badge', 'Badge (Promo, Rare…)'], ['etat', 'État'], ['brand', 'Marque'], ['materials', 'Matières'], ['colors', 'Couleurs'],
     ['size', 'Dimensions / taille'], ['weight', 'Poids'],
   ];
   var champsPiece = { id: 'id', nom: 'name', sousTitre: 'category', description: 'description', prix: 'price', photos: 'photos',

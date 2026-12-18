@@ -54,7 +54,7 @@ $stmt->execute([
     'extrait_url' => pricing_safe_url($_POST['extrait_url'] ?? '') ?: null,
     'price' => price_from_input($_POST['price'] ?? '', '0 €'),
     'new_price' => price_from_input($_POST['new_price'] ?? '') ?: null,
-    'badge' => trim((string) ($_POST['badge'] ?? '')) ?: 'Chiné',
+    'badge' => trim((string) ($_POST['badge'] ?? '')) ,
     'sort_order' => (int) db()->query('SELECT COALESCE(MAX(sort_order), 0) + 1 FROM products')->fetchColumn(),
     'cost_cents' => $costInput === null ? null : (int) round($costInput * 100),
 ]);

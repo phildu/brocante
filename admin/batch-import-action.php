@@ -422,7 +422,7 @@ switch ($action) {
             'weight_grams' => (int) ($sheet['weight_grams'] ?? 0),
             'weight_text' => product_weight_text((int) ($sheet['weight_grams'] ?? 0)),
             'price' => $sheet['price_hint'] ?: '0 €',
-            'badge' => 'Chiné',
+            'badge' => '',
             'sort_order' => (int) db()->query('SELECT COALESCE(MAX(sort_order), 0) + 1 FROM products')->fetchColumn(),
         ]);
 

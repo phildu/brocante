@@ -52,7 +52,7 @@
       "cat": "ceramique",
       "desc": "Trouvé sur un marché, glaçure mouchetée tourbillonnante du plus bel effet.",
       "price": "42 €",
-      "badge": "Chiné",
+      "badge": "",
       "photo": "uploads/product-014.jpg"
     },
     {
@@ -61,7 +61,7 @@
       "cat": "ceramique",
       "desc": "Étagère de bols et assiettes chinés, motifs fleuris et bleu marine.",
       "price": "28 €",
-      "badge": "Chiné",
+      "badge": "",
       "photo": "uploads/product-015.jpg"
     },
     {
@@ -70,7 +70,7 @@
       "cat": "ceramique",
       "desc": "Sélection de vases et pichets à motifs fleuris, toute une étagère à choisir.",
       "price": "dès 22 €",
-      "badge": "Chiné",
+      "badge": "",
       "photo": "uploads/product-016.jpg"
     },
     {
@@ -79,7 +79,7 @@
       "cat": "ceramique",
       "desc": "Poteries peintes à la main, rapportées de nos tournées chez les artisans du Maghreb.",
       "price": "68 €",
-      "badge": "Chiné",
+      "badge": "",
       "photo": "uploads/product-017.jpg"
     },
     {
@@ -88,7 +88,7 @@
       "cat": "bois",
       "desc": "Miroir ouvragé et objets de vitrine, dénichés aux Puces du Canal.",
       "price": "95 €",
-      "badge": "Chiné",
+      "badge": "",
       "photo": "uploads/product-023.jpg"
     },
     {
@@ -144,7 +144,7 @@
       "cat": "jardin",
       "desc": "Jarres en terre cuite émaillée, patine naturelle, parfaites en extérieur.",
       "price": "54 €",
-      "badge": "Chiné",
+      "badge": "",
       "photo": "uploads/product-061.jpg"
     },
     {

@@ -50,7 +50,7 @@ $products = $stmt->fetchAll();
 
 $missingNature = db()->query("SELECT ref FROM products WHERE nature IS NULL OR nature = '' ORDER BY ref")->fetchAll(PDO::FETCH_COLUMN);
 $currentUrl = '/admin/catalog.php?' . http_build_query(array_filter(['sort' => $sortKey, 'dir' => $dir, 'q' => $q, 'source' => $sourceId ?: null]));
-$badgeOptions = ['Chiné', 'Fait main', 'Pièce unique', 'Promo'];
+$badgeOptions = ['Fait main', 'Pièce unique', 'Promo'];
 // Compteurs des visuels promo (30 derniers jours) par article de cette boutique.
 $promoCounts = [];
 foreach (promo_stats(gmdate('Y-m-d', time() - 29 * 86400), gmdate('Y-m-d'), 'ref', ['shop' => tenant_slug()]) as $row) {
@@ -564,7 +564,7 @@ function catalog_sort_link(string $key, string $label, string $sortKey, string $
           <div class="field-row-3">
             <div class="field"><label>Taille <?= $aiBtn('size', 'Lire la taille sur l\'étiquette ou estimer les dimensions') ?></label><input type="text" name="size_text" placeholder="ex : 20 × 15 × 30 cm, M, 38"></div>
             <div class="field"><label>Poids (g) <?= $aiBtn('weight', 'Estimer le poids (à vérifier avec une balance)') ?></label><input type="number" name="weight_grams" min="0" step="1" placeholder="poids en g (frais de port)"><input type="hidden" name="weight_text" value=""></div>
-            <div class="field"><label>Mention</label><input type="text" name="badge" value="Chiné" list="badge-options"></div>
+            <div class="field"><label>Mention</label><input type="text" name="badge" value="" list="badge-options"></div>
           </div>
           <button type="submit" class="btn btn-primary">Ajouter cette pièce</button>
         </form>

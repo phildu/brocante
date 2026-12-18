@@ -96,7 +96,7 @@ switch ($action) {
                 'cat' => default_category_key(),
                 'description' => 'Description à compléter.',
                 'price' => '0 €',
-                'badge' => 'Chiné',
+                'badge' => '',
                 'sort_order' => (int) db()->query('SELECT COALESCE(MAX(sort_order), 0) + 1 FROM products')->fetchColumn(),
                 'nature' => ['vetement' => 'vetements', 'media' => 'livres_medias'][$kind] ?? null,
                 'barcode' => $barcode !== '' ? $barcode : null,
