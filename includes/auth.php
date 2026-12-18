@@ -602,6 +602,7 @@ function auth_nav_items(): array
         'dashboard' => ['/admin/dashboard.php', 'Tableau de bord', ['portail.tableau_bord.lire']],
         'catalogue' => ['/admin/catalog.php', 'Catalogue', ['boutique.produits.lire']],
         'batch' => ['/admin/batch-import.php', 'Import par lot', ['boutique.import_lot.lire']],
+        'import-medias' => ['/admin/media-import.php', 'Importer mes photos', ['boutique.import_lot.lire']],
         'connecteurs' => ['/admin/connectors.php', 'Boutiques connectées', ['boutique.connecteurs.lire']],
         'commandes' => ['/admin/orders.php', 'Commandes', ['boutique.commandes.lire']],
         'buvette' => ['/admin/buvette/index.php', 'Buvette', ['portail.buvette.lire']],
@@ -809,6 +810,10 @@ function auth_action_map(): array
             'upload' => 'boutique.import_lot.creer', 'regroup' => 'boutique.import_lot.creer', 'confirm_grouping' => 'boutique.import_lot.creer',
             'choose_photo' => 'boutique.import_lot.creer', 'skip_group' => 'boutique.import_lot.creer', 'process_group' => 'boutique.import_lot.creer',
             'finish' => 'boutique.import_lot.creer', 'ai_regroup_chunk' => 'boutique.import_lot.ia', 'suggest_best_photo' => 'boutique.import_lot.ia',
+        ],
+        'media-import-action.php' => [
+            'connect' => 'boutique.import_lot.creer', 'site' => 'boutique.import_lot.creer',
+            'import' => 'boutique.import_lot.creer', 'clear' => 'boutique.import_lot.creer',
         ],
         'dashboard-action.php' => [
             'cost_save' => [$dash . 'creer', $dash . 'modifier'], 'cost_delete' => $dash . 'supprimer', 'cost_toggle' => $dash . 'modifier',

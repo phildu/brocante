@@ -19,6 +19,15 @@ if (!$state || !$returnOk) {
 }
 
 $claims = ['aud' => $return, 'n' => (string) ($state['n'] ?? ''), 'c' => (string) ($state['c'] ?? ''), 'p' => (string) ($state['p'] ?? ''), 'm' => $mode];
+
+// « Importer mes photos » (admin/media-import.php) : pas de profil à lire, la boutique échange elle-même le code (usage unique).
+// Aucun jeton d'accès ne passe par l'adresse.
+if ($claims['c'] === 'media') {
+    if (!empty($in['error']) || empty($in['code'])) $claims['err'] = 'Connexion à Facebook annulée.';
+    else $claims['code'] = (string) $in['code'];
+    header('Location: ' . $return . '/admin/media-import-callback.php?a=' . oauth_sign($claims, 120, $mode === 'own' ? oauth_shop_config()['signing_key'] : oauth_config()['signing_key']), true, 303);
+    exit;
+}
 $creds = $mode === 'own' ? oauth_own_creds($claims['p']) : oauth_platform_creds($claims['p']);
 try {
     if (!$creds) throw new RuntimeException('Cette méthode de connexion n\'est plus disponible.');

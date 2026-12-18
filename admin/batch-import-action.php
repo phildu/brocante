@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../includes/session.php';
 require_once __DIR__ . '/../includes/functions.php';
+require_once __DIR__ . '/../includes/media-import.php';   // légende des publications importées
 require_admin();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -381,11 +382,13 @@ switch ($action) {
         $sheet = null;
         if (GEMINI_API_KEY) {
             $small = downscale_for_ai($chosenAbs) ?? $chosenAbs;
-            $text = gemini_describe_image($small, build_product_sheet_prompt());
+            // Photos reprises d'une publication : sa légende aide à décrire la pièce.
+            $caption = mi_batch_caption($batch, $group);
+            $text = gemini_describe_image($small, build_product_sheet_prompt(1, $caption));
             if ($small !== $chosenAbs) @unlink($small);
             $sheet = $text ? parse_product_sheet_response($text) : null;
         }
-        $sheet ??= ['name' => 'Pièce à décrire', 'description' => 'Description à compléter.', 'category' => default_category_key(), 'price_hint' => ''];
+        $sheet ??= ['name' => 'Pièce à décrire', 'description' => mi_batch_caption($batch, $group) ?: 'Description à compléter.', 'category' => default_category_key(), 'price_hint' => ''];
 
         // 3) Mise en situation à partir du détourage, format 3:2 ; la version
         // smartphone 9:16 suit à part (queue_mobile_variant).

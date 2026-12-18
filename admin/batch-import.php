@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../includes/session.php';
 require_once __DIR__ . '/../includes/functions.php';
+require_once __DIR__ . '/../includes/media-import.php';
 require_admin();
 
 $content = get_content();
@@ -69,6 +70,8 @@ $uploadLimits = [
       rédige une fiche produit — créée <strong>masquée</strong> pour relecture avant publication.
     </p>
 
+    <p class="hint">Vos photos sont déjà en ligne ? <a href="/admin/media-import.php">Importez-les depuis Instagram, Facebook ou votre site</a>.</p>
+
     <?php if ($flash): ?>
       <p class="publish-status" data-kind="<?= h($flash['kind']) ?>" style="margin:16px 0;"><?= h($flash['message']) ?></p>
     <?php endif; ?>
@@ -127,6 +130,9 @@ $uploadLimits = [
         <?php foreach ($batch['groups'] as $groupIndex => $group): ?>
           <div class="bi-group-card">
             <div class="bi-group-head"><h2>Groupe <?= $groupIndex + 1 ?> (<?= count($group['photos']) ?> photo<?= count($group['photos']) > 1 ? 's' : '' ?>)</h2></div>
+            <?php if ($caption = mi_batch_caption($batch, $group)): ?>
+              <p class="hint">Légende publiée : <?= h(mb_substr($caption, 0, 300)) ?></p>
+            <?php endif; ?>
             <div class="bi-photo-grid">
               <?php foreach ($group['photos'] as $photo): ?>
                 <div class="bi-photo-item">
@@ -162,6 +168,9 @@ $uploadLimits = [
               <span class="publish-status" data-kind="">Ignoré</span>
             <?php endif; ?>
           </div>
+          <?php if ($caption = mi_batch_caption($batch, $group)): ?>
+            <p class="hint">Légende publiée : <?= h(mb_substr($caption, 0, 300)) ?></p>
+          <?php endif; ?>
 
           <?php if ($group['status'] === 'pending'): ?>
             <form method="post" action="/admin/batch-import-action.php">
