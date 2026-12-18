@@ -316,3 +316,21 @@ html[data-layout="feuille"] .shop-locate-head h1 { font-style: italic; }
   .shop-locate-origin-row button { width: 100%; padding: 9px 12px; }
   .shop-locate-layers button { padding: 7px 9px; font-size: .72rem; }
 }
+
+/* Plan d'accès dans le marché (includes/shop-access.php) */
+.shop-access { margin: 36px 0 0; padding-top: 24px; border-top: 1px solid var(--line); scroll-margin-top: 90px; }
+.shop-access h2 { margin: 0 0 8px; font-size: 1.35rem; }
+.shop-access-where { margin: 0 0 12px; color: var(--ink-soft); }
+.shop-access-entrances { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.shop-access-entrances a { padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--sl-radius); text-decoration: none; font-size: .85rem; font-weight: 600; }
+.shop-access-entrances a[aria-current="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.shop-access ol { margin: 0 0 14px; padding-left: 20px; line-height: 1.6; }
+.shop-access-plan { display: block; width: 100%; max-width: 800px; height: auto; border: 1px solid var(--line); }
+.shop-access-note { margin: 8px 0 12px; font-size: .78rem; color: var(--ink-soft); }
+@media print {
+  body * { visibility: hidden; }
+  .shop-access, .shop-access * { visibility: visible; }
+  .shop-access { position: absolute; left: 0; top: 0; width: 100%; margin: 0; border: 0; }
+  .shop-access-entrances, .shop-access [data-access-print] { display: none; }
+  .shop-access-plan { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

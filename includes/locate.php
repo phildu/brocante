@@ -5,6 +5,7 @@
 // Pas de tuiles OpenStreetMap (compte banni) : plan et orthophoto viennent de data.geopf.fr, comme le plan des galeries.
 
 require_once __DIR__ . '/legal.php';
+require_once __DIR__ . '/shop-access.php';
 
 const SHOP_LOCATE_TILE_PLAN = 'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/png';
 const SHOP_LOCATE_TILE_SAT = 'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/jpeg';
@@ -122,10 +123,28 @@ function shop_locate_section_html(array $options = []): string
     $hasContact = $i['phone'] !== '' || $i['email'] !== '';
     $hasPoint = $i['point']['lat'] !== null && $i['point']['lng'] !== null;
 
+    // Boutique installée dans un marché dont le plan a une entrée : la carte et l'itinéraire mènent à cette entrée (étape 1),
+    // puis le plan d'accès à pied mène de l'entrée à la boutique (étape 2).
+    $access = shop_access_find((string) tenant_slug(), (string) ($options['entrance'] ?? (is_string($_GET['entree'] ?? null) ? $_GET['entree'] : '')),
+        $hasPoint ? $i['point'] : null);
+    $destName = $i['name'];
+    $destAddress = $i['address'];
+    $destPoint = $i['point'];
+    if ($access) {
+        $destName = $access['entrance']['label'] . ' · ' . $access['gallery']['name'];
+        if ($destAddress === '') $destAddress = $access['gallery']['name'];
+        $destPoint = ['lat' => $access['entrance']['pt'][0], 'lng' => $access['entrance']['pt'][1]];
+        $i['directions_google'] = 'https://www.google.com/maps/dir/?api=1&destination='
+            . number_format($destPoint['lat'], 6, '.', '') . ',' . number_format($destPoint['lng'], 6, '.', '');
+        $hasAddress = $hasPoint = true;
+    }
+    // La carte de visite garde le point de la boutique : l'entrée du marché n'y est pas recopiée.
+    $vcardAttr = $access ? '' : ' data-locate-vcard';
+
     $h = static fn ($v): string => h($v);
     $out = '<section class="' . $h($class) . '" id="' . $h($id) . '" data-shop-locate'
-        . ' data-address="' . $h($i['address']) . '" data-name="' . $h($i['name']) . '"'
-        . ($hasPoint ? ' data-lat="' . $h(number_format($i['point']['lat'], 6, '.', '')) . '" data-lng="' . $h(number_format($i['point']['lng'], 6, '.', '')) . '"' : '')
+        . ' data-address="' . $h($destAddress) . '" data-name="' . $h($destName) . '"'
+        . ($hasPoint ? ' data-lat="' . $h(number_format($destPoint['lat'], 6, '.', '')) . '" data-lng="' . $h(number_format($destPoint['lng'], 6, '.', '')) . '"' : '')
         . ' data-tiles-plan="' . $h(SHOP_LOCATE_TILE_PLAN) . '" data-tiles-sat="' . $h(SHOP_LOCATE_TILE_SAT) . '"'
         . ' data-geocode-url="' . $h(SHOP_LOCATE_GEOCODE_URL) . '" data-route-url="' . $h(SHOP_LOCATE_ROUTE_URL) . '"'
         . ' data-maps-google="' . $h($i['maps_google']) . '" data-maps-apple="' . $h($i['maps_apple']) . '"'
@@ -136,9 +155,9 @@ function shop_locate_section_html(array $options = []): string
     $out .= '<header class="shop-locate-head">'
         . '<p class="shop-locate-kicker">' . $h($kicker) . '</p>'
         . '<h1>Nous trouver</h1>';
-    if ($hasAddress) {
+    if ($i['address'] !== '') {
         $out .= '<p class="shop-locate-lead"><address>' . nl2br($h($i['address_full'])) . '</address></p>';
-    } else {
+    } elseif (!$access) {
         $out .= '<p class="shop-locate-lead">L\'adresse n\'est pas encore renseignée. '
             . ($hasContact ? 'Écrivez-nous ou appelez-nous pour préparer votre visite.' : 'Contactez la boutique pour connaître le lieu de retrait.') . '</p>';
     }
@@ -159,7 +178,7 @@ function shop_locate_section_html(array $options = []): string
 
     $out .= '<div class="shop-locate-grid">';
     $out .= '<div class="shop-locate-mapwrap"' . ($hasAddress ? '' : ' hidden') . '>'
-        . '<div class="shop-locate-map" data-locate-map role="region" aria-label="Carte IGN — ' . $h($i['name']) . '"></div>'
+        . '<div class="shop-locate-map" data-locate-map role="region" aria-label="Carte IGN — ' . $h($destName) . '"></div>'
         . '<div class="shop-locate-layers" data-locate-layers hidden role="group" aria-label="Fond de carte">'
         . '<button type="button" data-locate-layer="plan" aria-pressed="true">Plan IGN</button>'
         . '<button type="button" data-locate-layer="sat" aria-pressed="false">Photo aérienne</button></div>'
@@ -169,15 +188,15 @@ function shop_locate_section_html(array $options = []): string
     $out .= '<div class="shop-locate-side">';
     if ($hasAddress) {
         $out .= '<div class="shop-locate-actions shop-locate-actions-main">'
-            . '<button type="button" class="shop-locate-btn" data-locate-toggle aria-expanded="false" aria-controls="' . $h($uid) . '-route">Calculer l\'itinéraire</button>'
+            . '<button type="button" class="shop-locate-btn" data-locate-toggle aria-expanded="false" aria-controls="' . $h($uid) . '-route">' . ($access ? 'Étape 1 : itinéraire jusqu\'à l\'entrée' : 'Calculer l\'itinéraire') . '</button>'
             . '<a class="shop-locate-btn shop-locate-btn-alt" href="' . $h($i['maps_google']) . '" target="_blank" rel="noopener">Enregistrer dans Google Maps</a>'
             . '<a class="shop-locate-btn shop-locate-btn-alt" href="' . $h($i['maps_apple']) . '" target="_blank" rel="noopener" data-locate-apple hidden>Plans (Apple)</a>'
-            . '<a class="shop-locate-btn shop-locate-btn-alt" href="' . $h($i['vcard_url']) . '" download data-locate-vcard>Ajouter au carnet d\'adresses</a>'
+            . '<a class="shop-locate-btn shop-locate-btn-alt" href="' . $h($i['vcard_url']) . '" download' . $vcardAttr . '>Ajouter au carnet d\'adresses</a>'
             . '</div>'
             . '<p class="shop-locate-hint">Le bouton Google Maps ouvre la fiche du lieu : touchez ensuite <strong>Enregistrer</strong> pour l\'ajouter à vos favoris ou à une liste. Le fichier <strong>.vcf</strong> s\'importe dans iPhone, Android, Outlook et Google Contacts.</p>';
 
         $out .= '<form class="shop-locate-route" id="' . $h($uid) . '-route" data-locate-routeform hidden>'
-            . '<p class="shop-locate-route-title">Calculer l\'itinéraire</p>'
+            . '<p class="shop-locate-route-title">' . ($access ? 'Étape 1 — Jusqu\'à ' . $h($access['entrance']['label']) : 'Calculer l\'itinéraire') . '</p>'
             . '<label class="shop-locate-field" for="' . $h($uid) . '-origin"><span>Point de départ</span>'
             . '<span class="shop-locate-origin-row">'
             . '<input id="' . $h($uid) . '-origin" type="search" role="combobox" data-locate-origin placeholder="Adresse, ville ou code postal" autocomplete="off" aria-autocomplete="list" aria-expanded="false" aria-controls="' . $h($uid) . '-suggestions">'
@@ -208,6 +227,7 @@ function shop_locate_section_html(array $options = []): string
         $out .= '</div><p class="shop-locate-hint">Dès que l\'adresse sera renseignée dans l\'administration, la carte et le calcul d\'itinéraire apparaîtront ici.</p>';
     }
     $out .= '</div></div>';
+    if ($access) $out .= shop_access_html($access, $i['name']);
 
     $out .= '<noscript><p class="shop-locate-noscript">La carte interactive et le calcul d\'itinéraire demandent JavaScript. '
         . ($hasAddress ? 'L\'adresse reste disponible ci-dessus et le lien Google Maps fonctionne sans script.' : '') . '</p></noscript>';
