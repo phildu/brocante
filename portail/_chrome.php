@@ -152,6 +152,7 @@ function portail_nav_groups(): array
             ['href' => '/portail/sms.php', 'label' => 'SMS', 'icon' => 'message'],
             ['href' => '/portail/offres-galerie.php', 'label' => 'Types de galerie', 'icon' => 'layers'],
             ['href' => '/portail/offres.php', 'label' => 'Vitrine & annuaire', 'icon' => 'globe'],
+            ['href' => '/portail/grand-bazar.php', 'label' => 'Le Grand Bazar', 'icon' => 'layers'],
             ['href' => '/portail/promos.php', 'label' => 'Mises en avant', 'icon' => 'megaphone'],
             ['href' => '/portail/ctas.php', 'label' => 'Appels à l\'action', 'icon' => 'target'],
         ]],

@@ -65,6 +65,7 @@ Les autres commerces ont leur base dans `data/<slug>.db` et leurs clés dans
 | http://brocenstock.test                     | le portail (redirection, comme en ligne) |
 | http://brocenstock.test/exemple-librairie/  | la Librairie des Quais sous le domaine du portail (comme `bricbrok.com/<commerce>/`) |
 | http://brocenstock.test/galerie/<id>/       | une galerie commerciale (`/galerie/` : la liste des galeries publiées) |
+| http://brocenstock.test/grand-bazar/        | le Grand Bazar : les articles de toutes les boutiques (publication et choix : portail → Le Grand Bazar) |
 
 Le sous-domaine est l'identifiant du commerce (nom de son dossier dans
 `tenants/`) ; un sous-domaine inconnu affiche le commerce par défaut.

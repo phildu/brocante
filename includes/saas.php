@@ -19,7 +19,7 @@ require_once __DIR__ . '/tenant-factory.php';
 require_once __DIR__ . '/autofeed.php';
 require_once __DIR__ . '/oauth.php';
 
-const SAAS_RESERVED_SLUGS = ['galerie', 'annuaire', 'inscription', 'accueil', 'portail', 'admin', 'assets', 'uploads', 'includes', 'data', 'tenants',
+const SAAS_RESERVED_SLUGS = ['galerie', 'annuaire', 'grand-bazar', 'inscription', 'accueil', 'portail', 'admin', 'assets', 'uploads', 'includes', 'data', 'tenants',
     'var', 'scripts', 'api', 'modal', 'static', 'www', 'mail', 'test', 'demo', 'dossier', 'aide'];
 const SAAS_CACHE_TTL = 600;
 
@@ -1286,6 +1286,8 @@ function saas_page_start(string $title, string $description, string $active = ''
     $accent = $cfg['accent'];
     $ink = saas_ink_on($accent);
     $nav = ['accueil' => ['/', 'Accueil'], 'galeries' => ['/galerie/', 'Galeries'], 'annuaire' => ['/annuaire/', 'Annuaire']];
+    require_once __DIR__ . '/grand-bazar.php';
+    if (grand_bazar_settings()['published'] || $active === 'bazar') $nav['bazar'] = ['/grand-bazar/', 'Grand Bazar'];
     ?><!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -1319,11 +1321,12 @@ function saas_page_start(string $title, string $description, string $active = ''
 function saas_page_end(): void
 {
     $cfg = saas_config();
+    require_once __DIR__ . '/grand-bazar.php';
     ?>
 </main>
 <footer class="site-foot"><div class="wrap foot">
   <div><strong><?= saas_e($cfg['name']) ?></strong><br><span><?= saas_e($cfg['tagline']) ?></span></div>
-  <nav aria-label="Pied de page"><a href="/">Accueil</a><a href="/vide-greniers/">Organiser un vide-grenier</a><a href="/marche-aux-puces/">Gérer un marché aux puces</a><a href="/galerie-marchande/">Créer une galerie marchande</a><a href="/quartier-marchand/">Créer un quartier marchand</a><a href="/marche-de-noel/">Organiser un marché de Noël</a><a href="/marche-producteurs/">Créer un marché de producteurs</a><a href="/galerie/">Galeries</a><a href="/annuaire/">Annuaire</a><a href="/inscription/">Je veux vendre en ligne</a><a href="/dossier/">Dossier de subvention</a><a href="/aide/">Aide</a><a href="/accueil/conditions.php">Conditions d'utilisation</a><?php if ($cfg['contact'] !== ''): ?><a href="mailto:<?= saas_e($cfg['contact']) ?>">Contact</a><?php endif; ?></nav>
+  <nav aria-label="Pied de page"><a href="/">Accueil</a><a href="/vide-greniers/">Organiser un vide-grenier</a><a href="/marche-aux-puces/">Gérer un marché aux puces</a><a href="/galerie-marchande/">Créer une galerie marchande</a><a href="/quartier-marchand/">Créer un quartier marchand</a><a href="/marche-de-noel/">Organiser un marché de Noël</a><a href="/marche-producteurs/">Créer un marché de producteurs</a><a href="/galerie/">Galeries</a><a href="/annuaire/">Annuaire</a><?php if (grand_bazar_settings()['published']): ?><a href="/grand-bazar/">Le Grand Bazar</a><?php endif; ?><a href="/inscription/">Je veux vendre en ligne</a><a href="/dossier/">Dossier de subvention</a><a href="/aide/">Aide</a><a href="/accueil/conditions.php">Conditions d'utilisation</a><?php if ($cfg['contact'] !== ''): ?><a href="mailto:<?= saas_e($cfg['contact']) ?>">Contact</a><?php endif; ?></nav>
 </div></footer>
 <script src="/assets/pwd-toggle.js" defer></script>
 <script src="/assets/cta-track.js?v=1" defer></script>
