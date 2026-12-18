@@ -136,6 +136,12 @@ class LocalValetDriver extends BasicValetDriver
             return $this->run($sitePath, '/index.php', $query, $uri);
         }
 
+        // Annuaire des marchands d'une galerie : /galerie/<identifiant>/marchands/
+        if (preg_match('#^/galerie/([A-Za-z0-9][A-Za-z0-9-]*)/marchands/?$#', $uri, $m)) {
+            $_GET['g'] = strtolower($m[1]);
+            return $this->run($sitePath, '/galerie/marchands.php', 'g=' . $_GET['g'] . ($query !== '' ? '&' . $query : ''));
+        }
+
         // Galeries commerciales : /galerie/ et /galerie/<identifiant>/
         if (preg_match('#^/galerie(?:/([A-Za-z0-9][A-Za-z0-9-]*))?/?$#', $uri, $m)) {
             $_GET['g'] = strtolower($m[1] ?? '');

@@ -367,6 +367,7 @@
         ".fidelite.json",
         ".hours.json",
         ".json",
+        ".marchands.json",
         ".messages.json",
         ".slots.json",
         ".sponsors.json",

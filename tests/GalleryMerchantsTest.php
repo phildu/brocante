@@ -1,0 +1,61 @@
+<?php
+
+use PHPUnit\Framework\TestCase;
+
+require_once __DIR__ . '/../includes/gallery-merchants.php';
+
+/** Annuaire des marchands : ni e-mail ni téléphone, liens http(s) seulement, publication explicite, import .zip. */
+final class GalleryMerchantsTest extends TestCase
+{
+    private string $dir;
+
+    protected function setUp(): void
+    {
+        $this->dir = sys_get_temp_dir() . '/gmd-' . bin2hex(random_bytes(4));
+        mkdir($this->dir);
+        putenv('BROCANTE_GALLERIES_DIR=' . $this->dir);
+    }
+
+    protected function tearDown(): void
+    {
+        gmd_delete_all('essai-annuaire');
+        array_map('unlink', glob($this->dir . '/*') ?: []);
+        rmdir($this->dir);
+        putenv('BROCANTE_GALLERIES_DIR');
+    }
+
+    public function testContactsAndUnsafeLinksAreRemoved(): void
+    {
+        $m = gmd_normalize(['name' => ' Broc ', 'desc' => 'Vinyles +33(0)6 81 02 96 09 – nom@exemple.fr années 1950-1970', 'site' => 'javascript:alert(1)',
+            'instagram' => 'https://www.instagram.com/x/', 'email' => 'a@b.fr', 'phone' => '0600000000', 'shot' => '../../etc/passwd', 'goods' => ['Musique', 'Musique', '']]);
+        self::assertSame('Vinyles – années 1950-1970', $m['desc']);
+        self::assertSame(['', 'https://www.instagram.com/x/', ''], [$m['site'], $m['instagram'], $m['shot']]);
+        self::assertSame(['Musique'], $m['goods']);
+        self::assertArrayNotHasKey('email', $m);
+        self::assertArrayNotHasKey('phone', $m);
+        self::assertNull(gmd_normalize(['desc' => 'sans nom']));
+    }
+
+    public function testImportKeepsItHiddenUntilPublished(): void
+    {
+        $img = imagecreatetruecolor(1280, 800);
+        ob_start(); imagejpeg($img); $jpg = ob_get_clean();
+        $zipPath = $this->dir . '/a.zip';
+        $zip = new ZipArchive();
+        $zip->open($zipPath, ZipArchive::CREATE);
+        $zip->addFromString('annuaire.json', json_encode(['merchants' => [['name' => 'A', 'capture' => 'captures/a.jpg'], ['name' => 'B', 'capture' => '../x.jpg'], ['desc' => 'rien']]]));
+        $zip->addFromString('captures/a.jpg', $jpg);
+        $zip->close();
+
+        self::assertSame(['merchants' => 2, 'shots' => 1], gmd_import_zip('essai-annuaire', $zipPath));
+        $data = gmd_load('essai-annuaire');
+        $shot = dirname(__DIR__) . '/' . $data['merchants'][0]['shot'];
+        self::assertFileExists($shot);
+        self::assertSame(640, getimagesize($shot)[0]);
+        self::assertFalse(gmd_public('essai-annuaire'));
+        gmd_save('essai-annuaire', ['published' => true] + $data);
+        self::assertTrue(gmd_public('essai-annuaire'));
+        gmd_delete_all('essai-annuaire');
+        self::assertFileDoesNotExist($shot);
+    }
+}
