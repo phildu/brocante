@@ -64,7 +64,7 @@ ga_head('Annuaire des marchands');
     </section>
     <section class="gcard">
       <h2>Accords des <?= e(gt_word($gaGallery, 'members')) ?> (<?= count($consents) ?>)</h2>
-      <p class="meta">Sans accord, seuls le nom, l’emplacement, les catégories et les jours sont publiés, ici comme sur le plan. La présentation, l’image du site et les liens apparaissent quand le marchand l’autorise en créant son compte. Vérifiez que chaque accord vient bien de la bonne personne.</p>
+      <p class="meta">Sans accord, seuls le nom, l’emplacement, les catégories et les jours sont publiés, ici comme sur le plan. Sur le plan, le logo et un lien (site ou Instagram) restent affichés. La présentation, l’image du site et les autres liens apparaissent quand le marchand l’autorise en créant son compte. Vérifiez que chaque accord vient bien de la bonne personne.</p>
       <?php foreach ($consents as $id => $c): ?>
         <form method="post" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 0"><?= $hidden ?><input type="hidden" name="action" value="revoke"><input type="hidden" name="id" value="<?= e($id) ?>">
           <span><strong><?= e($names[$id] ?? $id) ?></strong> — <?= e($c['email'] ?? '') ?>, le <?= e(date('d/m/Y', (int) ($c['at'] ?? 0))) ?></span>
@@ -73,7 +73,7 @@ ga_head('Annuaire des marchands');
     </section>
     <section class="gcard">
       <h2><?= $count ? 'Remplacer la liste' : 'Importer la liste' ?></h2>
-      <p class="meta">Un fichier .zip contenant <code>annuaire.json</code> et, s’il y en a, les images dans <code>captures/</code>. Les e-mails et numéros de téléphone ne sont jamais affichés.</p>
+      <p class="meta">Un fichier .zip contenant <code>annuaire.json</code> et, s’il y en a, les images dans <code>captures/</code> et <code>logos/</code>. Les e-mails et numéros de téléphone ne sont jamais affichés.</p>
       <form method="post" enctype="multipart/form-data">
         <?= $hidden ?><input type="hidden" name="action" value="import">
         <input type="file" name="zip" accept=".zip,application/zip" required>

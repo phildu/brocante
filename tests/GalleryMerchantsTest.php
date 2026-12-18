@@ -64,6 +64,34 @@ final class GalleryMerchantsTest extends TestCase
         self::assertSame([], gmd_consents('essai-annuaire'));
     }
 
+    public function testPlanKeepsOneLinkWithoutConsent(): void
+    {
+        $fiche = ['name' => 'A', 'desc' => 'Texte', 'site' => 'https://exemple.fr', 'instagram' => 'https://www.instagram.com/a/', 'facebook' => 'https://facebook.com/a'];
+        $open = gmd_plan_fiche($fiche, false);
+        self::assertSame(['', 'https://exemple.fr', '', ''], [$open['desc'], $open['site'], $open['instagram'], $open['facebook']]);
+        $insta = gmd_plan_fiche(['site' => 'http://@compte'] + $fiche, false);
+        self::assertSame(['', 'https://www.instagram.com/a/'], [$insta['site'], $insta['instagram']]);
+        self::assertSame($fiche, gmd_plan_fiche($fiche, true));
+    }
+
+    public function testImportStoresLogos(): void
+    {
+        $img = imagecreatetruecolor(600, 600);
+        ob_start(); imagepng($img); $png = ob_get_clean();
+        $zipPath = $this->dir . '/l.zip';
+        $zip = new ZipArchive();
+        $zip->open($zipPath, ZipArchive::CREATE);
+        $zip->addFromString('annuaire.json', json_encode(['merchants' => [['name' => 'A', 'logo' => 'logos/a.png']]]));
+        $zip->addFromString('logos/a.png', $png);
+        $zip->close();
+        gmd_import_zip('essai-annuaire', $zipPath);
+        $logo = dirname(__DIR__) . '/' . gmd_load('essai-annuaire')['merchants'][0]['logo'];
+        self::assertFileExists($logo);
+        self::assertSame(120, getimagesize($logo)[1]);
+        gmd_delete_all('essai-annuaire');
+        self::assertFileDoesNotExist($logo);
+    }
+
     public function testImportKeepsItHiddenUntilPublished(): void
     {
         $img = imagecreatetruecolor(1280, 800);
