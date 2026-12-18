@@ -5,7 +5,8 @@
 // Pas de tuiles OpenStreetMap (compte banni) : plan et orthophoto viennent de data.geopf.fr, comme le plan des galeries.
 
 require_once __DIR__ . '/legal.php';
-require_once __DIR__ . '/shop-access.php';
+// Pendant un envoi FTP, ce fichier peut arriver avant shop-access.php : sans ce garde-fou, toutes les pages tombaient en erreur.
+if (is_file(__DIR__ . '/shop-access.php')) require_once __DIR__ . '/shop-access.php';
 
 const SHOP_LOCATE_TILE_PLAN = 'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/png';
 const SHOP_LOCATE_TILE_SAT = 'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/jpeg';
@@ -125,7 +126,7 @@ function shop_locate_section_html(array $options = []): string
 
     // Boutique installée dans un marché dont le plan a une entrée : la carte et l'itinéraire mènent à cette entrée (étape 1),
     // puis le plan d'accès à pied mène de l'entrée à la boutique (étape 2).
-    $access = shop_access_find((string) tenant_slug(), (string) ($options['entrance'] ?? (is_string($_GET['entree'] ?? null) ? $_GET['entree'] : '')),
+    $access = !function_exists('shop_access_find') ? null : shop_access_find((string) tenant_slug(), (string) ($options['entrance'] ?? (is_string($_GET['entree'] ?? null) ? $_GET['entree'] : '')),
         $hasPoint ? $i['point'] : null);
     $destName = $i['name'];
     $destAddress = $i['address'];
