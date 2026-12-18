@@ -55,6 +55,14 @@ if (preg_match('#^/galerie/([a-z0-9][a-z0-9-]*)/admin/?$#', $path, $m)) {
     return true;
 }
 
+// Annuaire des marchands d'une galerie : /galerie/<identifiant>/marchands/ (même règle que dans le .htaccess).
+if (preg_match('#^/galerie/([a-z0-9][a-z0-9-]*)/marchands/?$#', $path, $m)) {
+    $_GET['g'] = $m[1];
+    $_SERVER['SCRIPT_NAME'] = '/galerie/marchands.php';
+    require __DIR__ . '/galerie/marchands.php';
+    return true;
+}
+
 // Espace des bénévoles de la buvette d'une galerie : /galerie/<identifiant>/buvette/[<page>.php] (même règle que dans le .htaccess).
 if (preg_match('#^/galerie/([a-z0-9][a-z0-9-]*)/buvette(?:/(?:([a-z]+)\.php)?)?$#', $path, $m) && is_file(__DIR__ . '/buvette/' . ($m[2] ?? '') . (($m[2] ?? '') === '' ? 'index' : '') . '.php')) {
     $_GET['g'] = $m[1];

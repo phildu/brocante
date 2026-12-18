@@ -14,6 +14,7 @@ $navOn = static fn (string $f): bool => !$navG || gt_feature($navG, $f);        
 $navMod = static fn (string $m): bool => (bool) $navG && function_exists('gm_enabled') && gm_enabled($navG, $m);
 // Toujours proposé quand le type de galerie comprend un plan : la page explique comment activer l'option si elle est en veille.
 if ($navOn('plan')) $navBtn('galerie-plan.php', 'Plan');
+if ($navG && ($navMod('carte') || is_file(dirname(__DIR__) . '/data/galeries/' . $navSlug . '.marchands.json'))) $navBtn('galerie-marchands.php', 'Annuaire');
 if ($navOn('exposants')) $navBtn('galerie-exposants.php', $navG ? ucfirst(gt_word($navG, 'members')) : 'Exposants');
 if ($navG && $navMod('organisateur') && $navOn('exposants')) {
     $navBtn('galerie-evenement.php', 'Événement');

@@ -36,8 +36,8 @@ const EXCHANGE_SHOP_CONFIG_KEYS = ['name', 'tagline', 'presence_mode', 'logo', '
 /** Réglages d'une galerie qui voyagent. */
 const EXCHANGE_GALLERY_KEYS = ['name', 'tagline', 'description', 'presence_mode', 'accent', 'style', 'app_icons', 'members', 'type', 'event', 'map', 'promos'];
 
-/** Fichiers annexes d'une galerie (data/galeries/<id>…) qui voyagent : les horaires, les sponsors (sans leur note interne) et les réglages de la visite guidée. Les autres (inscriptions, attente, messages, fidélité, journal, base) restent sur place. */
-const EXCHANGE_GALLERY_FILES_CARRIED = ['.hours.json', '.sponsors.json', '.visite.json'];
+/** Fichiers annexes d'une galerie (data/galeries/<id>…) qui voyagent : les horaires, l'annuaire des marchands, les sponsors (sans leur note interne) et les réglages de la visite guidée. Les autres (inscriptions, attente, messages, fidélité, journal, base) restent sur place. */
+const EXCHANGE_GALLERY_FILES_CARRIED = ['.hours.json', '.marchands.json', '.sponsors.json', '.visite.json'];
 
 /** Tables de contenu d'une boutique, dans l'ordre d'écriture. */
 const EXCHANGE_SHOP_TABLES = ['content', 'products', 'product_photos', 'hero_slides', 'slideshow_slides', 'page_banners', 'media_library', 'shipping_carriers', 'shipping_rates', 'cart_discounts', 'settings'];
@@ -447,6 +447,11 @@ function exchange_shop_export(string $slug): array
     $tables = is_file($dbFile) ? exchange_db_snapshot(exchange_open_pdo($dbFile)) : [];
     $package = ['kind' => 'shop', 'slug' => $slug, 'name' => (string) $config['name'], 'config' => exchange_shop_config_pick($raw), 'tables' => $tables];
 
+    // Annuaire des marchands : contenu de présentation, sans e-mail ni téléphone ; les captures sont reprises par le balayage des chemins.
+    if (is_file(galleries_dir() . '/' . $slug . '.marchands.json')) {
+        require_once __DIR__ . '/gallery-merchants.php';
+        $package['merchants'] = gmd_load($slug);
+    }
     $files = $missing = [];
     foreach (exchange_scan_paths($package) as $path) {
         // Le logo d'une autre boutique ou un asset du dépôt ne se transfère pas : seuls assets/tenants/<cette boutique>/ et uploads/.
@@ -605,6 +610,12 @@ function exchange_gallery_import(array $package): array
         if ($sponsorsFile !== '' && is_file($sponsorsFile)) copy($sponsorsFile, $sponsorsFile . '.bak-' . date('Ymd-His'));
         $list = array_map(static fn ($f) => is_array($f) ? array_diff_key($f, ['note' => 1]) + ['note' => (string) ($notes[$f['id'] ?? ''] ?? '')] : $f, $package['sponsors']);
         if (!gsp_save($slug, $list)) $warnings[] = 'sponsors non enregistrés (droits sur data/galeries)';
+    }
+    if (isset($package['merchants']) && is_array($package['merchants'])) {
+        require_once __DIR__ . '/gallery-merchants.php';
+        $merchantsFile = gmd_file($slug);
+        if ($merchantsFile !== '' && is_file($merchantsFile)) copy($merchantsFile, $merchantsFile . '.bak-' . date('Ymd-His'));
+        if (!gmd_save($slug, $package['merchants'])) $warnings[] = 'annuaire des marchands non enregistré (droits sur data/galeries)';
     }
     if (isset($package['visite']) && is_array($package['visite'])) {
         require_once __DIR__ . '/gallery-visit.php';

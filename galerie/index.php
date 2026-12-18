@@ -11,6 +11,7 @@ require_once __DIR__ . '/../includes/gallery-bourse.php';
 require_once __DIR__ . '/../includes/gallery-modules.php';
 require_once __DIR__ . '/../includes/gallery-sponsors.php';
 require_once __DIR__ . '/../includes/gallery-visit.php';
+require_once __DIR__ . '/../includes/gallery-merchants.php';
 require_once __DIR__ . '/../includes/share.php';
 require_once __DIR__ . '/../includes/promo.php';
 require_once __DIR__ . '/../includes/banner-slides.php';
@@ -393,6 +394,9 @@ $metaDescription = $sector ? ($sector['note'] !== '' ? $sector['note'] : $sector
           <ul><?php foreach ($vApps as $vs): ?><li><a href="<?= e($vs['visitor_url']) ?>" target="_blank" rel="noopener"><?= e($vs['name']) ?> ↗</a></li><?php endforeach; ?></ul></details><?php endif; ?>
       </div>
     <?php endif; ?>
+    <?php if (gmd_public($gallery['slug'])): /* annuaire des marchands (includes/gallery-merchants.php) */ ?>
+      <div class="hero-app"><a class="app-btn" href="/galerie/<?= e($gallery['slug']) ?>/marchands/">📇 Annuaire des <?= e($vocab['members'] ?? 'marchands') ?></a></div>
+    <?php endif; ?>
     <?php if (gv_visible($gallery, $data['shops'])): /* extension « Visite guidée » (includes/gallery-visit.php) */ ?>
       <div class="hero-app"><a class="app-btn" href="/galerie/visite.php?g=<?= e($gallery['slug']) ?>">🧭 Visite guidée · <?= $sectors ? 'hall après hall' : e($vocab['members'] ?? 'commerces') . ' après ' . e($vocab['member'] ?? 'commerce') ?></a></div>
     <?php endif; ?>
@@ -554,6 +558,17 @@ $metaDescription = $sector ? ($sector['note'] !== '' ? $sector['note'] : $sector
       foreach (($planMap['items'] ?? []) as $pi) if ($pi['role'] === 'zone') $zoneNames[$pi['id']] = gallery_zone_name($pi, gt_locations($gallery));
       $sectorUrls = [];
       foreach ($sectors as $sec) $sectorUrls[$sec['id']] = gal_url(['secteur' => $sec['slug'], 'commerce' => null, 'page' => null]) . '#contenu';
+      // Vendeurs du plan : sans son accord, seul le nom est publié (includes/gallery-merchants.php) ; lien vers sa fiche si l'annuaire est publié.
+      $directory = gmd_load($gallery['slug']);
+      $consents = gmd_consents($gallery['slug']);
+      $anchors = gmd_anchors($directory['merchants']);
+      $directoryUrl = '/galerie/' . rawurlencode($gallery['slug']) . '/marchands/' . ($preview ? '?apercu=' . rawurlencode(gallery_preview_token($gallery)) : '');
+      $withSheet = static function (array $fiche, string $num) use ($directory, $consents, $anchors, $directoryUrl, $preview): array {
+          $i = gmd_find($directory['merchants'], (string) $fiche['name'], $num);
+          $out = gmd_publishable($fiche, $i !== null && isset($consents[gmd_id($directory['merchants'][$i])]));
+          if ($i !== null && ($directory['published'] || $preview)) $out['annuaire'] = $directoryUrl . '#' . $anchors[$i];
+          return $out;
+      };
       foreach (($planMap['items'] ?? []) as $pi) {
           $ps = $shops[$pi['shop']] ?? null;
           $isSlot = $pi['role'] === 'slot';
@@ -564,7 +579,7 @@ $metaDescription = $sector ? ($sector['note'] !== '' ? $sector['note'] : $sector
               'ztype' => $pi['role'] === 'zone' ? gt_location_label($gallery, (string) $pi['ztype']) : '', 'zone' => $isSlot ? ($zoneNames[$pi['zone']] ?? '') : '',
               'price' => $isSlot && $withPrices ? gallery_map_slot_price($planMap, $pi, false) : null, 'price_pro' => $isSlot && $withPrices ? gallery_map_slot_price($planMap, $pi, true) : null,
               'state' => $isSlot && !empty($bk['enabled']) ? ($pi['shop'] !== '' ? 'taken' : ($slotStates[$pi['id']] ?? 'free')) : '', 'free' => $free,
-              'sector' => $sectorUrls[$pi['id']] ?? '', 'usage' => (string) ($pi['usage'] ?? ''), 'service' => (string) ($pi['service'] ?? ''), 'fiches' => $pi['fiches'] ?? [], 'logo' => $ps ? (string) ($ps['logo'] ?? '') : '', 'shop' => $ps ? $ps['name'] : '', 'url' => $ps ? ($ps['url'] !== '' ? $ps['url'] : gal_url(['commerce' => $pi['shop']]) . '#pieces') : ''];
+              'sector' => $sectorUrls[$pi['id']] ?? '', 'usage' => (string) ($pi['usage'] ?? ''), 'service' => (string) ($pi['service'] ?? ''), 'fiches' => array_map(static fn (array $f) => $withSheet($f, (string) $pi['num']), $pi['fiches'] ?? []), 'logo' => $ps ? (string) ($ps['logo'] ?? '') : '', 'shop' => $ps ? $ps['name'] : '', 'url' => $ps ? ($ps['url'] !== '' ? $ps['url'] : gal_url(['commerce' => $pi['shop']]) . '#pieces') : ''];
       }
       $planData = $carteOn && $planItems ? ['center' => $planMap['center'], 'zoom' => $planMap['zoom'], 'base' => $planMap['base'], 'items' => $planItems,
           'tiles' => ['osm' => GALLERY_MAP_TILE_PLAN, 'sat' => GALLERY_MAP_TILE_SAT],
@@ -701,17 +716,18 @@ $metaDescription = $sector ? ($sector['note'] !== '' ? $sector['note'] : $sector
         if(bookMode&&it.role==='slot'&&it.state){var st={free:'#2e8b57',pending:'#e08a1e',taken:'#9a9a9a'}[it.state];o={color:st,weight:2,fillColor:st,fillOpacity:it.state==='free'?.45:.35}}
         l.setStyle(o)}
       function popup(it){
-        var p=document.createElement('div'),h=document.createElement('strong'),t=[];
-        if(it.role==='zone')t.push((it.ztype&&(it.label||'').toLowerCase().indexOf(it.ztype.toLowerCase())!==0?it.ztype+' ':'')+(it.label||''));else{if(it.num)t.push(placeWord+' '+it.num);if(!(it.fiches&&it.fiches.length)&&it.label)t.push(it.label);if(!t.length)t.push(it.shop||'Commerce')}
-        h.textContent=t.join(' — ');p.appendChild(h);
+        var p=document.createElement('div'),h=document.createElement('strong'),t=[],sold=!!(it.fiches&&it.fiches.length);
+        if(it.role==='zone')t.push((it.ztype&&(it.label||'').toLowerCase().indexOf(it.ztype.toLowerCase())!==0?it.ztype+' ':'')+(it.label||''));else if(!sold||bookMode){if(it.num)t.push(placeWord+' '+it.num);if(!sold&&it.label)t.push(it.label);if(!t.length)t.push(it.shop||'Commerce')}
+        if(t.length){h.textContent=t.join(' — ');p.appendChild(h)}
         var add=function(x){var n=document.createElement('div');n.textContent=x;p.appendChild(n)};
         if(it.zone)add(it.zone);if(it.note)add(it.note);
         if(it.role==='slot'&&it.price!=null)add('Tarif : '+eur(it.price)+(it.price_pro!=null&&it.price_pro!==it.price?' (entreprise : '+eur(it.price_pro)+')':''));
         if(it.role==='slot'&&it.state)add({free:placeWord+' libre',pending:'Demande en cours',taken:placeWord+' indisponible'}[it.state]);
-        (it.fiches||[]).forEach(function(f){var c=document.createElement('div');c.style.cssText='margin-top:6px;padding-top:6px;border-top:1px solid #ddd';
+        (it.fiches||[]).forEach(function(f){var c=document.createElement('div');if(p.firstChild)c.style.cssText='margin-top:6px;padding-top:6px;border-top:1px solid #ddd';
           var n=document.createElement('strong');n.textContent=f.name;c.appendChild(n);
           if(f.desc){var ds=document.createElement('div');ds.textContent=f.desc;ds.style.cssText='font-size:.85em;color:#444';c.appendChild(ds)}
           [['site','Site'],['instagram','Instagram'],['facebook','Facebook']].forEach(function(k){if(!f[k[0]])return;var l=document.createElement('a');l.href=f[k[0]];l.target='_blank';l.rel='noopener noreferrer';l.textContent=k[1]+' ↗';l.style.cssText='display:inline-block;margin:2px 10px 0 0';c.appendChild(l)});
+          if(f.annuaire){var an=document.createElement('a');an.href=f.annuaire;an.target='_blank';an.rel='noopener';an.textContent='Voir la fiche annuaire →';an.style.cssText='display:block;margin-top:4px;font-weight:700';c.appendChild(an)}
           p.appendChild(c)});
         if(it.sector){var sa=document.createElement('a');sa.href=it.sector;sa.textContent='Voir ce secteur →';sa.style.display='block';p.appendChild(sa)}
         if(it.url){var a=document.createElement('a');a.href=it.url;a.target='_blank';a.rel='noopener';a.textContent=it.shop?'Boutique '+it.shop+' ↗':'Boutique ↗';a.style.display='block';p.appendChild(a)}

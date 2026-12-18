@@ -6,6 +6,7 @@
 // La page n'est accessible qu'avec le lien personnel (r = demande, k = jeton secret). Le mot de passe n'est conservé que haché.
 require_once __DIR__ . '/../includes/saas.php';
 require_once __DIR__ . '/../includes/branding-services.php';
+require_once __DIR__ . '/../includes/gallery-merchants.php';
 
 session_start();
 if (empty($_SESSION['saas_csrf'])) $_SESSION['saas_csrf'] = bin2hex(random_bytes(16));
@@ -235,11 +236,25 @@ saas_page_start('Ma boutique — ' . $cfg['name'], 'Dernière étape : le nom et
             ?>
             <label class="field full<?= isset($errors['terms']) ? ' has-error' : '' ?>" style="grid-template-columns:auto 1fr;align-items:start;gap:10px">
                 <input type="checkbox" name="terms" value="1" style="width:auto;margin-top:4px"<?= !empty($_POST['terms']) ? ' checked' : '' ?>>
-                <span style="font-weight:400">J'accepte les <a href="/accueil/conditions.php" target="_blank" rel="noopener">conditions d'utilisation de la plateforme</a>, d'être contacté(e) pour la création de mon <?= $creerWord ?> et que mes informations servent à ce seul usage.<?= $err('terms') ?></span>
+                <span style="font-weight:400">J'accepte les <a href="/accueil/conditions.php" target="_blank" rel="noopener">conditions d'utilisation de la plateforme</a>, d'être contacté(e) pour la création de mon <?= $creerWord ?? 'boutique' ?> et que mes informations servent à ce seul usage.<?= $err('terms') ?></span>
               </label>
             <?php endif; ?>
           </div>
-          <p style="margin:22px 0 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" type="submit">Créer mon <?= $creerWord ?></button>
+          <?php $sheets = !empty($req['gallery']) ? gmd_load((string) $req['gallery'])['merchants'] : [];
+          if ($sheets):
+              $guess = gmd_find($sheets, $v['shop_name']);
+              $chosen = (string) ($_POST['directory_sheet'] ?? ($guess !== null ? gmd_id($sheets[$guess]) : ''));
+              usort($sheets, static fn (array $a, array $b): int => strnatcmp(gallery_slugify($a['name']), gallery_slugify($b['name']))); ?>
+            <label class="field full" style="grid-template-columns:auto 1fr;align-items:start;gap:10px">
+              <input type="checkbox" name="directory_ok" value="1" style="width:auto;margin-top:4px"<?= !empty($_POST['directory_ok']) ? ' checked' : '' ?>>
+              <span style="font-weight:400"><?= saas_e(GMD_CONSENT_TEXT) ?></span>
+            </label>
+            <label class="field full<?= isset($errors['directory_sheet']) ? ' has-error' : '' ?>"><span>Ma fiche dans l’annuaire</span>
+              <select name="directory_sheet"><option value="">— Je ne suis pas dans la liste —</option>
+                <?php foreach ($sheets as $s): $id = gmd_id($s); ?><option value="<?= saas_e($id) ?>"<?= $chosen === $id ? ' selected' : '' ?>><?= saas_e($s['name'] . ($s['places'] ? ' — ' . implode(', ', $s['places']) : '')) ?></option><?php endforeach; ?>
+              </select><?= $err('directory_sheet') ?></label>
+          <?php endif; ?>
+          <p style="margin:22px 0 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn" type="submit">Créer mon <?= $creerWord ?? 'boutique' ?></button>
             <?php if ($status === 'draft'): ?><a class="btn ghost" href="/inscription/design.php?r=<?= rawurlencode((string) $req['id']) ?>&amp;k=<?= rawurlencode((string) $req['token']) ?>">← Retour au design</a><?php endif; ?></p>
         </form>
         <?php if ($status === 'draft'): ?>

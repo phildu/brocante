@@ -717,9 +717,12 @@ function saas_request_complete(array $req, array $in): array
     if ($social && $password === '' && (string) ($in['password2'] ?? '') === '') { $password = bin2hex(random_bytes(16)); $generated = true; }
     if (mb_strlen($password) < 8) $err['password'] = 'Choisissez un mot de passe d\'au moins 8 caractères.';
     elseif (!$generated && $password !== (string) ($in['password2'] ?? '')) $err['password2'] = 'Les deux mots de passe ne sont pas identiques.';
+    // Accord facultatif de publication dans l'annuaire de la galerie (includes/gallery-merchants.php).
+    $sheet = !empty($in['directory_ok']) ? mb_substr((string) ($in['directory_sheet'] ?? ''), 0, 80) : '';
+    if (!empty($in['directory_ok']) && $sheet === '') $err['directory_sheet'] = 'Choisissez votre fiche dans la liste, ou décochez l’autorisation.';
     if ($err) return ['ok' => false, 'errors' => $err];
 
-    $req = array_merge($req, ['email' => $email, 'terms_accepted' => !empty($req['terms_accepted']) ? (int) $req['terms_accepted'] : time(), 'shop_name' => $shopName, 'slug' => $slug, 'first_name' => $first, 'last_name' => $last, 'phone' => $phone,
+    $req = array_merge($req, ['directory_sheet' => $sheet, 'email' => $email, 'terms_accepted' => !empty($req['terms_accepted']) ? (int) $req['terms_accepted'] : time(), 'shop_name' => $shopName, 'slug' => $slug, 'first_name' => $first, 'last_name' => $last, 'phone' => $phone,
         'password_hash' => password_hash($password, PASSWORD_DEFAULT), 'password_set' => !$generated, 'autofeed' => !empty($in['autofeed']), 'about' => $about, 'gallery' => $gallery, 'template' => $template, 'details_at' => time()]);
     return saas_request_save($req) ? ['ok' => true, 'request' => $req] : ['ok' => false, 'errors' => ['form' => "Impossible d'enregistrer pour le moment : réessayez dans quelques minutes."]];
 }
@@ -830,6 +833,10 @@ function saas_generate_shop(array $req, string $origin, string $galleryOverride 
             $settings['shops'][$slug] = false;
             return $settings;
         });
+    }
+    if (!empty($req['directory_sheet']) && !empty($req['gallery'])) {
+        require_once __DIR__ . '/gallery-merchants.php';
+        gmd_consent_record((string) $req['gallery'], (string) $req['directory_sheet'], (string) $req['email'], (string) $req['shop_name']);
     }
     @unlink(saas_data_dir() . '/saas/cache.json');
     $shopUrl = rtrim(gallery_local_shop_url($slug, tenant_load($slug), $origin), '/') . '/';
