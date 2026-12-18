@@ -558,14 +558,16 @@ $metaDescription = $sector ? ($sector['note'] !== '' ? $sector['note'] : $sector
       foreach (($planMap['items'] ?? []) as $pi) if ($pi['role'] === 'zone') $zoneNames[$pi['id']] = gallery_zone_name($pi, gt_locations($gallery));
       $sectorUrls = [];
       foreach ($sectors as $sec) $sectorUrls[$sec['id']] = gal_url(['secteur' => $sec['slug'], 'commerce' => null, 'page' => null]) . '#contenu';
-      // Annuaire des marchands : chaque vendeur du plan renvoie à sa fiche (annuaire publié, ou aperçu de la galerie).
+      // Vendeurs du plan : sans son accord, seul le nom est publié (includes/gallery-merchants.php) ; lien vers sa fiche si l'annuaire est publié.
       $directory = gmd_load($gallery['slug']);
-      if (!$directory['published'] && !$preview) $directory['merchants'] = [];
+      $consents = gmd_consents($gallery['slug']);
       $anchors = gmd_anchors($directory['merchants']);
       $directoryUrl = '/galerie/' . rawurlencode($gallery['slug']) . '/marchands/' . ($preview ? '?apercu=' . rawurlencode(gallery_preview_token($gallery)) : '');
-      $withSheet = static function (array $fiche, string $num) use ($directory, $anchors, $directoryUrl): array {
-          $anchor = gmd_anchor_for($directory['merchants'], $anchors, (string) $fiche['name'], $num);
-          return $anchor !== '' ? $fiche + ['annuaire' => $directoryUrl . '#' . $anchor] : $fiche;
+      $withSheet = static function (array $fiche, string $num) use ($directory, $consents, $anchors, $directoryUrl, $preview): array {
+          $i = gmd_find($directory['merchants'], (string) $fiche['name'], $num);
+          $out = gmd_publishable($fiche, $i !== null && isset($consents[gmd_id($directory['merchants'][$i])]));
+          if ($i !== null && ($directory['published'] || $preview)) $out['annuaire'] = $directoryUrl . '#' . $anchors[$i];
+          return $out;
       };
       foreach (($planMap['items'] ?? []) as $pi) {
           $ps = $shops[$pi['shop']] ?? null;

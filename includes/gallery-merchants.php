@@ -5,11 +5,19 @@
 //
 // Stockage : data/galeries/<identifiant>.marchands.json = {"published": bool, "merchants": [...]} ; captures d'écran sous uploads/galeries/.
 // Jamais d'e-mail, de téléphone ni de nom de contact : ils sont retirés des descriptions et ne font pas partie des champs.
+//
+// Consentement : sans accord explicite du marchand, seules les informations de base sont publiées (nom, emplacement, catégories, jours).
+// La présentation, la capture et les liens (GMD_CONSENT_FIELDS) attendent l'accord donné à la validation de la création de son compte
+// (inscription/creer.php), enregistré dans data/galeries/<identifiant>.consentements.json. Ce fichier contient des e-mails : il ne voyage pas.
 
 require_once __DIR__ . '/galleries.php';
 
 const GMD_MAX = 600;
 const GMD_SHOT_MAX_BYTES = 3145728;   // 3 Mo par capture dans le fichier importé
+
+/** Ce qui n'est publié qu'avec l'accord du marchand. */
+const GMD_CONSENT_FIELDS = ['desc', 'shot', 'site', 'facebook', 'instagram'];
+const GMD_CONSENT_TEXT = 'J’autorise l’organisateur à publier, dans son annuaire et sur son plan, ma présentation, l’image de mon site et mes liens (site, Instagram, Facebook). Facultatif : je peux retirer cet accord à tout moment auprès de lui.';
 
 /** Critères de tri (listes de valeurs) : clé => titre du filtre. */
 const GMD_FACETS = [
@@ -100,17 +108,70 @@ function gmd_anchors(array $merchants): array
     return $out;
 }
 
-/** Ancre de la fiche d'un vendeur du plan (même nom ; entre homonymes, celui de cet emplacement), '' s'il n'est pas dans l'annuaire. */
-function gmd_anchor_for(array $merchants, array $anchors, string $name, string $place = ''): string
+/** Rang de la fiche d'un vendeur du plan : même nom, et cet emplacement ; sans emplacement concordant, seulement s'il n'y a pas d'homonyme. */
+function gmd_find(array $merchants, string $name, string $place = ''): ?int
 {
     $key = gallery_slugify($name);
-    $found = '';
+    $same = [];
     foreach ($merchants as $i => $m) {
         if (gallery_slugify($m['name']) !== $key) continue;
-        if ($place !== '' && in_array($place, $m['places'], true)) return $anchors[$i];
-        if ($found === '') $found = $anchors[$i];
+        if ($place !== '' && in_array($place, $m['places'], true)) return $i;
+        $same[] = $i;
     }
-    return $found;
+    return count($same) === 1 ? $same[0] : null;
+}
+
+/** Identifiant d'une fiche, stable d'un import à l'autre : sert à y rattacher un accord. */
+function gmd_id(array $merchant): string
+{
+    return gallery_slugify($merchant['name']) . '@' . ($merchant['places'][0] ?? '');
+}
+
+/** La fiche telle qu'on peut la publier : sans accord, les champs soumis à consentement sont vidés. */
+function gmd_publishable(array $merchant, bool $authorized): array
+{
+    if (!$authorized) {
+        foreach (GMD_CONSENT_FIELDS as $key) {
+            if (isset($merchant[$key])) $merchant[$key] = '';
+        }
+    }
+    return $merchant;
+}
+
+function gmd_consent_file(string $slug): string
+{
+    return gallery_slug_valid($slug) ? galleries_dir() . '/' . $slug . '.consentements.json' : '';
+}
+
+/** @return array<string, array{email:string, shop:string, at:int, text:string}> accords par identifiant de fiche */
+function gmd_consents(string $slug): array
+{
+    $file = gmd_consent_file($slug);
+    $data = $file !== '' && is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
+    return is_array($data) ? $data : [];
+}
+
+function gmd_consents_write(string $slug, array $consents): bool
+{
+    $file = gmd_consent_file($slug);
+    return $file !== '' && @file_put_contents($file, json_encode($consents, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT), LOCK_EX) !== false;
+}
+
+/** Enregistre l'accord donné pour une fiche de l'annuaire (un accord déjà en place n'est pas remplacé). */
+function gmd_consent_record(string $slug, string $id, string $email, string $shop): bool
+{
+    if (!in_array($id, array_map('gmd_id', gmd_load($slug)['merchants']), true)) return false;
+    $consents = gmd_consents($slug);
+    if (isset($consents[$id])) return false;
+    $consents[$id] = ['email' => $email, 'shop' => $shop, 'at' => time(), 'text' => GMD_CONSENT_TEXT];
+    return gmd_consents_write($slug, $consents);
+}
+
+function gmd_consent_revoke(string $slug, string $id): bool
+{
+    $consents = gmd_consents($slug);
+    unset($consents[$id]);
+    return gmd_consents_write($slug, $consents);
 }
 
 /** La galerie a-t-elle un annuaire affiché au public ? */
@@ -192,4 +253,12 @@ function gmd_delete_all(string $slug): void
         if ($shot !== '') gallery_image_delete($shot);
     }
     @unlink($file);
+}
+
+/** Galerie supprimée : l'annuaire, ses captures et les accords. */
+function gmd_delete_gallery(string $slug): void
+{
+    gmd_delete_all($slug);
+    $consents = gmd_consent_file($slug);
+    if ($consents !== '' && is_file($consents)) @unlink($consents);
 }

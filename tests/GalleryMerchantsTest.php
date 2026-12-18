@@ -41,9 +41,27 @@ final class GalleryMerchantsTest extends TestCase
         $list = array_map('gmd_normalize', [['name' => 'Jean', 'places' => ['A3']], ['name' => 'Ô Déco'], ['name' => 'Jean', 'places' => ['V14']]]);
         $anchors = gmd_anchors($list);
         self::assertSame(['m-jean', 'm-o-deco', 'm-jean-2'], $anchors);
-        self::assertSame('m-jean-2', gmd_anchor_for($list, $anchors, 'JEAN ', 'V14'));
-        self::assertSame('m-jean', gmd_anchor_for($list, $anchors, 'Jean'));
-        self::assertSame('', gmd_anchor_for($list, $anchors, 'Stand à louer', 'A3'));
+        self::assertSame(2, gmd_find($list, 'JEAN ', 'V14'));
+        self::assertNull(gmd_find($list, 'Jean'));   // homonymes sans emplacement : on ne devine pas
+        self::assertSame(1, gmd_find($list, 'Ô déco', 'Z9'));
+        self::assertNull(gmd_find($list, 'Stand à louer', 'A3'));
+    }
+
+    public function testNothingPersonalIsPublishedWithoutConsent(): void
+    {
+        $sheet = gmd_normalize(['name' => 'A', 'places' => ['B2'], 'desc' => 'Texte', 'site' => 'https://exemple.fr', 'goods' => ['Art']]);
+        $hidden = gmd_publishable($sheet, false);
+        self::assertSame(['', '', ''], [$hidden['desc'], $hidden['site'], $hidden['instagram']]);
+        self::assertSame(['A', ['B2'], ['Art']], [$hidden['name'], $hidden['places'], $hidden['goods']]);
+        self::assertSame('Texte', gmd_publishable($sheet, true)['desc']);
+
+        gmd_save('essai-annuaire', ['published' => true, 'merchants' => [$sheet]]);
+        self::assertFalse(gmd_consent_record('essai-annuaire', 'inconnu@', 'a@b.fr', 'X'));
+        self::assertTrue(gmd_consent_record('essai-annuaire', gmd_id($sheet), 'a@b.fr', 'A'));
+        self::assertFalse(gmd_consent_record('essai-annuaire', gmd_id($sheet), 'autre@b.fr', 'A'));
+        self::assertSame('a@b.fr', gmd_consents('essai-annuaire')['a@B2']['email']);
+        self::assertTrue(gmd_consent_revoke('essai-annuaire', 'a@B2'));
+        self::assertSame([], gmd_consents('essai-annuaire'));
     }
 
     public function testImportKeepsItHiddenUntilPublished(): void

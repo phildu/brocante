@@ -25,6 +25,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $data['published'] = $action === 'publish';
             if (!gmd_save($gaSlug, $data)) throw new RuntimeException('Enregistrement impossible.');
             portail_flash($data['published'] ? 'Annuaire publié.' : 'Annuaire retiré de la page publique.', 'ok');
+        } elseif ($action === 'revoke') {
+            if (!gmd_consent_revoke($gaSlug, (string) ($_POST['id'] ?? ''))) throw new RuntimeException('Enregistrement impossible.');
+            portail_flash('Accord retiré : seules les informations de base restent publiées.', 'ok');
         } elseif ($action === 'delete') {
             gmd_delete_all($gaSlug);
             portail_flash('Annuaire supprimé.', 'ok');
@@ -38,6 +41,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $data = gmd_load($gaSlug);
 $count = count($data['merchants']);
+$consents = gmd_consents($gaSlug);
+$names = [];
+foreach ($data['merchants'] as $m) $names[gmd_id($m)] = $m['name'];
 $publicUrl = '/galerie/' . rawurlencode($gaSlug) . '/marchands/' . ($data['published'] ? '' : '?apercu=' . rawurlencode(gallery_preview_token($gaGallery)));
 $hidden = '<input type="hidden" name="csrf" value="' . e(csrf_token()) . '">' . ($limited ? '' : '<input type="hidden" name="g" value="' . e($gaSlug) . '">');
 
@@ -55,6 +61,15 @@ ga_head('Annuaire des marchands');
       <?php else: ?>
         <p class="meta">Aucune fiche pour le moment. Importez votre liste : la page publique, avec recherche et filtres, reste cachée tant que vous ne la publiez pas.</p>
       <?php endif; ?>
+    </section>
+    <section class="gcard">
+      <h2>Accords des <?= e(gt_word($gaGallery, 'members')) ?> (<?= count($consents) ?>)</h2>
+      <p class="meta">Sans accord, seuls le nom, l’emplacement, les catégories et les jours sont publiés, ici comme sur le plan. La présentation, l’image du site et les liens apparaissent quand le marchand l’autorise en créant son compte. Vérifiez que chaque accord vient bien de la bonne personne.</p>
+      <?php foreach ($consents as $id => $c): ?>
+        <form method="post" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 0"><?= $hidden ?><input type="hidden" name="action" value="revoke"><input type="hidden" name="id" value="<?= e($id) ?>">
+          <span><strong><?= e($names[$id] ?? $id) ?></strong> — <?= e($c['email'] ?? '') ?>, le <?= e(date('d/m/Y', (int) ($c['at'] ?? 0))) ?></span>
+          <button class="btn small ghost" type="submit">Retirer l’accord</button></form>
+      <?php endforeach; ?>
     </section>
     <section class="gcard">
       <h2><?= $count ? 'Remplacer la liste' : 'Importer la liste' ?></h2>

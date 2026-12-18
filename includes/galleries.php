@@ -363,7 +363,7 @@ function gallery_delete(string $slug): bool
     require_once __DIR__ . '/gallery-sponsors.php';
     gsp_delete_all($slug);   // fiches et logos de l'extension « Sponsors & partenaires » (includes/gallery-sponsors.php)
     require_once __DIR__ . '/gallery-merchants.php';
-    gmd_delete_all($slug);   // annuaire des marchands et ses captures
+    gmd_delete_gallery($slug);   // annuaire des marchands, captures et accords
     require_once __DIR__ . '/gallery-visit.php';
     gv_delete_all($slug);   // réglages de l'extension « Visite guidée » (includes/gallery-visit.php)
     @unlink(galleries_dir() . '/' . $slug . '.hours.json');   // horaires et journal des alertes de fermeture (includes/gallery-hours.php)

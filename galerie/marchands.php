@@ -21,8 +21,14 @@ if (!$gallery || !$directory['merchants'] || (!$preview && (!go_is_live($gallery
     return;
 }
 
-$merchants = $directory['merchants'];
-foreach (gmd_anchors($merchants) as $i => $anchor) $merchants[$i]['anchor'] = $anchor;
+$consents = gmd_consents($slug);
+$anchors = gmd_anchors($directory['merchants']);
+$merchants = [];
+foreach ($directory['merchants'] as $i => $m) {
+    $authorized = isset($consents[gmd_id($m)]);
+    $merchants[] = gmd_publishable($m, $authorized) + ['anchor' => $anchors[$i], 'authorized' => $authorized];
+}
+$canSignup = is_file(__DIR__ . '/../inscription/index.php') && !empty($gallery['published']);
 usort($merchants, static fn (array $a, array $b): int => strnatcmp(gallery_slugify($a['name']), gallery_slugify($b['name'])));
 
 // Valeurs proposées par chaque filtre, avec leur effectif.
@@ -104,16 +110,19 @@ $title = 'Annuaire des ' . $members . ' — ' . $gallery['name'];
   <p><a href="<?= $e($home) ?>">← <?= $e($gallery['name']) ?></a><?= $directory['published'] ? '' : ' · aperçu non publié' ?></p>
   <h1>Annuaire des <?= $e($members) ?></h1>
   <p><?= count($merchants) ?> <?= $e($members) ?><?= $withSite ? ', dont ' . $withSite . ' avec un site web' : '' ?>.</p>
+  <?php if ($canSignup): ?><p>Vous êtes sur cette liste ? <a href="/inscription/?galerie=<?= $e($slug) ?>">Créez votre compte</a> pour afficher votre présentation et vos liens.</p><?php endif; ?>
 </header>
 <main class="wrap layout">
   <aside aria-label="Filtres">
   <details id="filtres" open>
     <summary>Filtres</summary>
     <input type="search" id="q" placeholder="Nom, objet, emplacement…" aria-label="Rechercher">
+    <?php if ($withSite): ?>
     <fieldset>
       <legend>En ligne</legend>
       <label><input type="checkbox" data-facet="web" value="1"> Avec un site web <span><?= $withSite ?></span></label>
     </fieldset>
+    <?php endif; ?>
     <?php foreach ($facets as $key => $facet): ?>
       <fieldset>
         <legend><?= $e($facet['label']) ?></legend>

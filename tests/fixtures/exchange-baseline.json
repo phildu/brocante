@@ -363,6 +363,7 @@
     "gallery_files": [
         ".audit.jsonl",
         ".bourse-rate.json",
+        ".consentements.json",
         ".db",
         ".fidelite.json",
         ".hours.json",
