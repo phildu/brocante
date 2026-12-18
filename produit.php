@@ -153,7 +153,7 @@ if ($view = shop_view('product')) {
         </span>
       </div>
       <h1 style="font-size:clamp(1.6rem,3vw,2.2rem);margin:8px 0 14px;"><?= h($product['name']) ?></h1>
-      <span class="badge" style="margin-bottom:16px;display:inline-block;"><?= h($product['badge']) ?></span>
+      <?php if (trim((string) $product['badge']) !== ''): ?><span class="badge" style="margin-bottom:16px;display:inline-block;"><?= h($product['badge']) ?></span><?php endif; ?>
       <p class="lede" style="margin-bottom:24px;"><?= nl2br(h($product['description'])) ?></p>
 
       <?php $etat = product_condition($product['etat'] ?? ''); $nature = product_nature_labels($product['nature'] ?? '', $product['sous_categorie'] ?? ''); ?>

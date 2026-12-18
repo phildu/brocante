@@ -296,7 +296,7 @@ $shareAttrs = ' data-share-url="' . h($studioUrl) . '" data-share-title="' . h($
       <label class="qa-field">État <button type="button" class="ai-btn" data-ai-field="etat" title="Estimer l'état d'après les photos">↻ IA</button><select id="sr-etat" data-ai-input="etat"><?= product_condition_select_html(null) ?></select></label>
       <label class="qa-field">Nature <button type="button" class="ai-btn" data-ai-field="nature" title="Détecter la nature et la sous-catégorie">↻ IA</button><select id="sr-nature" data-ai-input="nature"><?= product_nature_select_html(null) ?></select></label>
       <label class="qa-field">Sous-catégorie<select id="sr-sous" data-ai-input="sous_categorie"><?= product_subcategory_select_html(null) ?></select></label>
-      <label class="qa-field">Étiquette<input type="text" id="sr-badge" maxlength="30" placeholder="Chiné, Rare, Coup de cœur…"></label>
+      <label class="qa-field">Étiquette<input type="text" id="sr-badge" maxlength="30" placeholder="Rare, Coup de cœur…"></label>
       <label class="qa-switch"><input type="checkbox" id="sr-publish"> <span>Visible dans la boutique<br><small class="qa-note">Sinon la fiche reste masquée.</small></span></label>
       <details class="sr-pack" id="sp">
         <summary>📦 Export formaté pour plateformes de seconde main</summary>

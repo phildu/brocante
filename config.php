@@ -87,6 +87,14 @@ if (is_file(__DIR__ . '/config.local.php')) {
     define('FFPROBE_BIN', '');
 }
 
+/** Vide la mention « Chiné » des fiches ; une seule fois, pour respecter une saisie volontaire ensuite. */
+function product_badge_drop_chine(PDO $pdo): void
+{
+    if ($pdo->query("SELECT 1 FROM settings WHERE name = 'badge_chine_removed'")->fetchColumn()) return;
+    $pdo->exec("UPDATE products SET badge = '' WHERE badge = 'Chiné'");
+    $pdo->exec("INSERT OR REPLACE INTO settings (name, value) VALUES ('badge_chine_removed', '1')");
+}
+
 function db(): PDO
 {
     // Traitement d'un événement Stripe Connect pour une autre boutique : les
@@ -234,6 +242,8 @@ SQL);
         if ($productColumns && !in_array('extrait_texte', $productColumns, true)) {
             $pdo->exec('ALTER TABLE products ADD COLUMN extrait_texte TEXT');
         }
+        // L'ancienne mention par défaut « Chiné », jugée obscure, est retirée des fiches existantes, une fois.
+        if ($productColumns) product_badge_drop_chine($pdo);
         // Bases créées avant l'ajout des visuels en deux formats.
         $photoColumns = $pdo->query('PRAGMA table_info(product_photos)')->fetchAll(PDO::FETCH_COLUMN, 1);
         if ($photoColumns && !in_array('path_mobile', $photoColumns, true)) {

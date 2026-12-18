@@ -476,7 +476,7 @@
       $('f-cat').value = sheet.category;
       if (sheet.barcode) $('f-barcode').value = sheet.barcode;
     }
-    $('f-badge').value = 'Chiné';
+    $('f-badge').value = '';
     show('panel-review', 3);
     mainBtn.disabled = false;
     mainBtn.textContent = 'Enregistrer la fiche';

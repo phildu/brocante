@@ -245,6 +245,7 @@
         "available_note",
         "available_until",
         "avatars",
+        "badge_chine_removed",
         "badge_secret",
         "canceled_at",
         "catalog_alerts",

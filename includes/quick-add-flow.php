@@ -136,7 +136,7 @@ $conditionRatesJson = json_encode(product_condition_price_rates(), JSON_HEX_APOS
     <label class="qa-field">Nature <button type="button" class="ai-btn" data-ai-field="nature" title="Détecter la nature et la sous-catégorie">↻ IA</button><select id="f-nature" data-ai-input="nature"><?= product_nature_select_html(null) ?></select></label>
     <label class="qa-field">Sous-catégorie<select id="f-sous" data-ai-input="sous_categorie"><?= product_subcategory_select_html(null) ?></select></label>
     <label class="qa-field">Code-barres / ISBN<input type="text" id="f-barcode" data-ai-input="barcode" maxlength="20" inputmode="numeric" placeholder="rempli par le scanner (livres, CD, vinyles…)"></label>
-    <label class="qa-field">Étiquette<input type="text" id="f-badge" maxlength="30" placeholder="Chiné, Rare, Coup de cœur…"></label>
+    <label class="qa-field">Étiquette<input type="text" id="f-badge" maxlength="30" placeholder="Rare, Coup de cœur…"></label>
     <label class="qa-switch"><input type="checkbox" id="f-publish"> <span>Publier tout de suite<br><small class="qa-note">Sinon la fiche reste masquée, à relire dans le catalogue.</small></span></label>
   </section>
 

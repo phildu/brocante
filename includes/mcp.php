@@ -187,7 +187,7 @@ function mcp_product_fields(): array
         'description' => 'Description (texte)',
         'price' => 'Prix en euros (« 25 », « 25,50 »)',
         'promo_price' => 'Prix promo, inférieur au prix ; vide = retirer la promo (le badge « Promo » suit)',
-        'badge' => 'Mention affichée sur la fiche (« Chiné », « Promo », « Nouveau »…)',
+        'badge' => 'Mention affichée sur la fiche (« Promo », « Nouveau »…)',
         'stock' => 'Stock (entier ≥ 0)',
         'is_hidden' => 'true = masquer la fiche du site',
         'featured' => 'true = mettre en avant (3 maximum)',
@@ -407,7 +407,7 @@ function mcp_tools(): array
             'run' => static function (array $a): array {
                 $f = $a['fields'] ?? null;
                 if (!is_array($f) || empty($f['name']) || !array_key_exists('price', $f)) throw new McpToolError('« fields.name » et « fields.price » sont obligatoires.');
-                $f += ['is_hidden' => true, 'cat' => default_category_key(), 'description' => 'Description à compléter.', 'badge' => 'Chiné'];
+                $f += ['is_hidden' => true, 'cat' => default_category_key(), 'description' => 'Description à compléter.', 'badge' => ''];
                 $new = mcp_product_clean($f);
                 mcp_backup_before_write();
                 $ref = next_ref();
