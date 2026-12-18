@@ -88,6 +88,31 @@ function gmd_save(string $slug, array $data): bool
     return @file_put_contents($file, json_encode($clean, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT), LOCK_EX) !== false;
 }
 
+/** Ancre de chaque fiche dans la page de l'annuaire, dans l'ordre enregistré (deux homonymes restent distincts). @return list<string> */
+function gmd_anchors(array $merchants): array
+{
+    $seen = $out = [];
+    foreach ($merchants as $m) {
+        $base = 'm-' . gallery_slugify($m['name']);
+        $seen[$base] = ($seen[$base] ?? 0) + 1;
+        $out[] = $seen[$base] > 1 ? $base . '-' . $seen[$base] : $base;
+    }
+    return $out;
+}
+
+/** Ancre de la fiche d'un vendeur du plan (même nom ; entre homonymes, celui de cet emplacement), '' s'il n'est pas dans l'annuaire. */
+function gmd_anchor_for(array $merchants, array $anchors, string $name, string $place = ''): string
+{
+    $key = gallery_slugify($name);
+    $found = '';
+    foreach ($merchants as $i => $m) {
+        if (gallery_slugify($m['name']) !== $key) continue;
+        if ($place !== '' && in_array($place, $m['places'], true)) return $anchors[$i];
+        if ($found === '') $found = $anchors[$i];
+    }
+    return $found;
+}
+
 /** La galerie a-t-elle un annuaire affiché au public ? */
 function gmd_public(string $slug): bool
 {

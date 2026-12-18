@@ -22,7 +22,8 @@ if (!$gallery || !$directory['merchants'] || (!$preview && (!go_is_live($gallery
 }
 
 $merchants = $directory['merchants'];
-usort($merchants, static fn (array $a, array $b): int => strcasecmp(iconv('UTF-8', 'ASCII//TRANSLIT', $a['name']), iconv('UTF-8', 'ASCII//TRANSLIT', $b['name'])));
+foreach (gmd_anchors($merchants) as $i => $anchor) $merchants[$i]['anchor'] = $anchor;
+usort($merchants, static fn (array $a, array $b): int => strnatcmp(gallery_slugify($a['name']), gallery_slugify($b['name'])));
 
 // Valeurs proposées par chaque filtre, avec leur effectif.
 $facets = [];
@@ -87,6 +88,7 @@ $title = 'Annuaire des ' . $members . ' — ' . $gallery['name'];
   .tags li { background: var(--surface-2); border-radius: 999px; padding: 2px 9px; font-size: .76rem; }
   .links { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: auto 0 0; padding-top: 6px; font-size: .88rem; font-weight: 600; }
   .empty { display: none; padding: 40px 16px; text-align: center; border: 1px dashed var(--line); border-radius: 14px; color: var(--ink-soft); }
+  .m { scroll-margin-top: 12px; } .m:target { outline: 3px solid var(--accent); }
   [hidden] { display: none !important; }
   @media (max-width: 800px) {
     .layout { grid-template-columns: 1fr; }
@@ -142,7 +144,7 @@ $title = 'Annuaire des ' . $members . ' — ' . $gallery['name'];
           $where = implode(' · ', array_filter([implode(', ', $m['quarter']), $m['places'] ? 'emplacement ' . implode(', ', $m['places']) : '']));
           $link = static fn (string $url, string $label): string => $url === '' ? '' : '<a href="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . '" target="_blank" rel="noopener noreferrer nofollow">' . $label . '</a>';
       ?>
-        <article class="m" data-f="<?= $e(json_encode($data, JSON_UNESCAPED_UNICODE)) ?>" data-text="<?= $e(mb_strtolower($text)) ?>" data-name="<?= $i ?>" data-place="<?= $e($m['places'][0] ?? '') ?>">
+        <article class="m" id="<?= $e($m['anchor']) ?>" data-f="<?= $e(json_encode($data, JSON_UNESCAPED_UNICODE)) ?>" data-text="<?= $e(mb_strtolower($text)) ?>" data-name="<?= $i ?>" data-place="<?= $e($m['places'][0] ?? '') ?>">
           <?php if ($m['shot'] !== ''): ?>
             <?php if ($m['site'] !== ''): ?><a href="<?= $e($m['site']) ?>" target="_blank" rel="noopener noreferrer nofollow"><?php endif; ?>
             <img src="/<?= $e($m['shot']) ?>" alt="Aperçu du site de <?= $e($m['name']) ?>" loading="lazy" width="640" height="400">
